@@ -6,7 +6,27 @@ export interface FormatterTemplate {
   defaults: Record<string, string>;
   normalizeMahindraModels?: boolean;
   normalizeToyotaModels?: boolean;
+  splitBySheet?: boolean;
+  splitByColumn?: string;
 }
+
+const anantSalesBase: Omit<FormatterTemplate, 'label'> = {
+  sourceToTarget: {
+    'Customer Name': 'person_name',
+    'Customer Phone': 'phone_number',
+    'Product Family': 'interested_vehicle_name',
+  },
+  multiSource: {
+    showroom_code: ['showroom_code', 'Showroom Code'],
+    person_name: ['person_name', 'Person Name'],
+    phone_number: ['phone_number', 'Phone Number', 'Customer Mobile', 'Mobile', 'Phone', 'Mobile Number', 'PHONE NUMBER', 'PHONE NO', 'CONTACT NUMBER', 'CONTACT NO'],
+    interested_vehicle_name: ['interested_vehicle_name', 'Interested Vehicle Name', 'Vehicle Model', 'MODEL', 'Product', 'Interested Vehicle', 'VARIANT'],
+    interested_vehicle_brand_name: ['interested_vehicle_brand_name', 'Brand'],
+  },
+  outputOrder: ['showroom_code', 'region_name', 'dealership_id', 'person_name', 'phone_number', 'interested_vehicle_name', 'interested_vehicle_brand_name', 'seating_capacity_preference', 'city', 'pincode', 'subdivision_name', 'alt_phone_number_2', 'lead_source'],
+  defaults: { interested_vehicle_brand_name: 'Mahindra' },
+  normalizeMahindraModels: true,
+};
 
 export const TEMPLATES: Record<string, FormatterTemplate> = {
   bullmenn_service: {
@@ -90,18 +110,31 @@ export const TEMPLATES: Record<string, FormatterTemplate> = {
   },
   anant_sales: {
     label: 'Anant Cars - Sales / Lead Campaign',
+    ...anantSalesBase,
+  },
+  anant_sales_multisheet: {
+    label: 'Anant Cars - Multi-Sheet Branches',
+    ...anantSalesBase,
+    splitBySheet: true,
+  },
+  anant_insurance_postsales: {
+    label: 'Anant Cars - Insurance Post-Sales',
     sourceToTarget: {
-      'Customer Name': 'person_name',
-      'Customer Phone': 'phone_number',
-      'Product Family': 'interested_vehicle_name',
+      'Contact Name': 'person_name',
+      'Phone No': 'phone_number',
+      'Model Name': 'vehicle_model',
+      'Reg No': 'reg_number',
+      'Enquiry Renewal Date': 'next_service_due',
     },
     multiSource: {
-      phone_number: ['Customer Mobile', 'Mobile', 'Phone', 'Mobile Number', 'PHONE NUMBER', 'PHONE NO', 'CONTACT NUMBER', 'CONTACT NO'],
-      interested_vehicle_name: ['Vehicle Model', 'MODEL', 'Product', 'Interested Vehicle', 'VARIANT'],
+      phone_number: ['Phone Number', 'Mobile No', 'Mobile Number', 'Customer Phone'],
+      reg_number: ['Register Number', 'Registration No', 'Registration Number'],
+      vehicle_model: ['Model', 'Product Family'],
+      person_name: ['Customer Name'],
     },
-    outputOrder: ['showroom_code', 'region_name', 'dealership_id', 'person_name', 'phone_number', 'interested_vehicle_name', 'interested_vehicle_brand_name', 'seating_capacity_preference', 'city', 'pincode', 'subdivision_name', 'alt_phone_number_2', 'lead_source'],
-    defaults: { interested_vehicle_brand_name: 'Mahindra' },
-    normalizeMahindraModels: true,
+    outputOrder: ['person_name', 'phone_number', 'vehicle_model', 'reg_number', 'next_service_due'],
+    defaults: {},
+    splitByColumn: 'Assigned To',
   },
   singhal_sales: {
     label: 'Singhal - Sales / Lead Campaign',
@@ -313,6 +346,21 @@ export const TEMPLATES: Record<string, FormatterTemplate> = {
     outputOrder: ['showroom_code', 'person_name', 'phone_number', 'interested_vehicle_name', 'interested_vehicle_brand_name'],
     defaults: {},
   },
+};
+
+export const ANANT_POSTSALES_MULTISHEET: FormatterTemplate = {
+  label: 'Anant Cars - Multi-Sheet Branches (Post-Sales)',
+  sourceToTarget: TEMPLATES.anant_insurance_postsales.sourceToTarget,
+  multiSource: {
+    person_name: ['person_name', 'Person Name', 'Customer Name', 'Cust. Name'],
+    phone_number: ['phone_number', 'Phone Number', 'Mobile No', 'Mobile Number', 'Customer Phone', 'Contact Number'],
+    vehicle_model: ['vehicle_model', 'Vehicle Model', 'Model', 'Product Family'],
+    reg_number: ['reg_number', 'Register Number', 'Registration No', 'Registration Number'],
+    next_service_due: ['next_service_due', 'Next Service Due', 'Next Service Date', 'Due Date', 'Service Due Date'],
+  },
+  outputOrder: TEMPLATES.anant_insurance_postsales.outputOrder,
+  defaults: TEMPLATES.anant_insurance_postsales.defaults,
+  splitBySheet: true,
 };
 
 /** Fortune Toyota model normalization */

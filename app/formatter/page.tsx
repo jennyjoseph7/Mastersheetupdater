@@ -8,7 +8,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 import ProcessingOverlay from '@/components/ProcessingOverlay';
 import { readFileAsArrayBuffer, esc, excelSafe, validateFileSync } from '@/lib/data-pipeline';
 import * as XLSX from 'xlsx';
-import { TEMPLATES, FormatterTemplate, buildTargetSources, normalizeHeader, normalizeToyotaVehicleModel, normalizeMahindraVehicleName, canonicalHeader, cleanPhoneNumber } from './templates';
+import { TEMPLATES, ANANT_POSTSALES_MULTISHEET, FormatterTemplate, buildTargetSources, normalizeHeader, normalizeToyotaVehicleModel, normalizeMahindraVehicleName, canonicalHeader, cleanPhoneNumber } from './templates';
 import styles from './formatter.module.css';
 
 const AE_BATCH_STORAGE_KEY = 'jejo-ae-batch-export-v1';
@@ -30,6 +30,11 @@ interface MappingAudit {
   sections: AuditSection[];
 }
 
+interface GroupedSet {
+  name: string;
+  rows: Record<string, string>[];
+}
+
 export default function FormatterPage() {
   const log = (...args) => console.log('[Formatter]', ...args);
   log('Page mounted');
@@ -38,7 +43,9 @@ export default function FormatterPage() {
 
   const [rawFile, setRawFile] = useState<File | null>(null);
   const [templateId, setTemplateId] = useState<string>('bullmenn_service');
+  const [multiSheetMode, setMultiSheetMode] = useState<'presales' | 'postsales'>('presales');
   const [outputRows, setOutputRows] = useState<Record<string, string>[]>([]);
+  const [groupedSets, setGroupedSets] = useState<GroupedSet[]>([]);
   const [inputRowCount, setInputRowCount] = useState(0);
   const [mappedCells, setMappedCells] = useState(0);
   const [defaultCells, setDefaultCells] = useState(0);
@@ -46,6 +53,7 @@ export default function FormatterPage() {
   const [statusType, setStatusType] = useState('');
   const [fileStatus, setFileStatus] = useState('No file selected');
   const [processing, setProcessing] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [startLead, setStartLead] = useState(1);
   const [numBatches, setNumBatches] = useState(1);
   const [batchSize, setBatchSize] = useState(100);
@@ -73,7 +81,7 @@ export default function FormatterPage() {
   }, [loading, isAuthenticated, router]);
   if (!isAuthenticated && !loading) return null;
 
-  const template = TEMPLATES[templateId];
+  const template = templateId === 'anant_sales_multisheet' && multiSheetMode === 'postsales' ? ANANT_POSTSALES_MULTISHEET : TEMPLATES[templateId];
 
   function readAeBatchStore(): Record<string, unknown> {
     try { return JSON.parse(localStorage.getItem(AE_BATCH_STORAGE_KEY) || '{}'); }
@@ -135,7 +143,7 @@ export default function FormatterPage() {
   }
 
   function buildMappingHint() {
-    const t = TEMPLATES[templateId];
+    const t = template;
     const lines: string[] = [];
     for (const [src, trg] of Object.entries(t.sourceToTarget || {})) lines.push(src + ' -> ' + trg);
     if (t.multiSource) {
@@ -147,36 +155,23 @@ export default function FormatterPage() {
     return lines.join(' | ');
   }
 
-  function parseSheet(ab: ArrayBuffer, tmpl: FormatterTemplate): ParsedResult {
-    const wb = XLSX.read(ab, { type: 'array', raw: true, cellText: false, cellDates: false, codepage: 65001 });
-    const targetSources = buildTargetSources(tmpl);
-    const allTargetKeys = new Set<string>();
-    for (const keys of Object.values(targetSources)) keys.forEach(k => allTargetKeys.add(k));
+  function extractSheetRows(ws: XLSX.WorkSheet, allTargetKeys: Set<string>): ParsedResult & { maxMatches: number } {
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true }) as unknown[][];
+    if (rows.length < 1) return { data: [], rawHeaders: [], maxMatches: -1 };
 
-    let bestRows: unknown[][] = [];
     let bestHeaderIndex = 0;
     let maxMatches = -1;
-
-    for (const sheetName of wb.SheetNames) {
-      const ws = wb.Sheets[sheetName];
-      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true }) as unknown[][];
-      if (rows.length < 1) continue;
-      for (let i = 0; i < Math.min(rows.length, 25); i++) {
-        const candidateHeaders = rows[i].map(cellToString).map(normalizeHeader);
-        const matches = candidateHeaders.filter(h => h && allTargetKeys.has(h)).length;
-        if (matches > maxMatches) {
-          maxMatches = matches;
-          bestRows = rows;
-          bestHeaderIndex = i;
-        }
+    for (let i = 0; i < Math.min(rows.length, 25); i++) {
+      const candidateHeaders = rows[i].map(cellToString).map(normalizeHeader);
+      const matches = candidateHeaders.filter(h => h && allTargetKeys.has(h)).length;
+      if (matches > maxMatches) {
+        maxMatches = matches;
+        bestHeaderIndex = i;
       }
-      if (maxMatches >= 3) break;
     }
 
-    if (!bestRows.length || maxMatches === 0) {
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true }) as unknown[][];
-      if (rows.length < 2) return { data: [], rawHeaders: [] };
+    if (maxMatches === 0) {
+      if (rows.length < 2) return { data: [], rawHeaders: [], maxMatches: 0 };
       const rawHeaders = rows[0].map(cellToString);
       const headers = rawHeaders.map(normalizeHeader);
       const data: Record<string, string>[] = [];
@@ -187,14 +182,14 @@ export default function FormatterPage() {
         for (let j = 0; j < headers.length; j++) obj[headers[j]] = cellToString(raw[j]);
         data.push(obj);
       }
-      return { data, rawHeaders };
+      return { data, rawHeaders, maxMatches: 0 };
     }
 
-    const rawHeaders = bestRows[bestHeaderIndex].map(cellToString);
+    const rawHeaders = rows[bestHeaderIndex].map(cellToString);
     const headers = rawHeaders.map(normalizeHeader);
     const data: Record<string, string>[] = [];
-    for (let i = bestHeaderIndex + 1; i < bestRows.length; i++) {
-      const raw = bestRows[i] as unknown[];
+    for (let i = bestHeaderIndex + 1; i < rows.length; i++) {
+      const raw = rows[i] as unknown[];
       if (!raw || raw.every(c => cellToString(c) === '')) continue;
       const obj: Record<string, string> = {};
       for (let j = 0; j < headers.length; j++) {
@@ -202,7 +197,46 @@ export default function FormatterPage() {
       }
       data.push(obj);
     }
-    return { data, rawHeaders };
+    return { data, rawHeaders, maxMatches };
+  }
+
+  function parseSheet(ab: ArrayBuffer, tmpl: FormatterTemplate): ParsedResult {
+    const wb = XLSX.read(ab, { type: 'array', raw: true, cellText: false, cellDates: false, codepage: 65001 });
+    const targetSources = buildTargetSources(tmpl);
+    const allTargetKeys = new Set<string>();
+    for (const keys of Object.values(targetSources)) keys.forEach(k => allTargetKeys.add(k));
+
+    let bestResult: (ParsedResult & { maxMatches: number }) | null = null;
+    for (const sheetName of wb.SheetNames) {
+      const res = extractSheetRows(wb.Sheets[sheetName], allTargetKeys);
+      if (res.maxMatches < 0) continue;
+      if (!bestResult || res.maxMatches > bestResult.maxMatches) {
+        bestResult = res;
+      }
+      if (res.maxMatches >= 3) break;
+    }
+
+    if (!bestResult || bestResult.maxMatches === 0) {
+      const fallback = extractSheetRows(wb.Sheets[wb.SheetNames[0]], allTargetKeys);
+      return { data: fallback.data, rawHeaders: fallback.rawHeaders };
+    }
+    return { data: bestResult.data, rawHeaders: bestResult.rawHeaders };
+  }
+
+  function parseAllSheets(ab: ArrayBuffer, tmpl: FormatterTemplate): { sheetName: string; parsed: ParsedResult }[] {
+    const wb = XLSX.read(ab, { type: 'array', raw: true, cellText: false, cellDates: false, codepage: 65001 });
+    const targetSources = buildTargetSources(tmpl);
+    const allTargetKeys = new Set<string>();
+    for (const keys of Object.values(targetSources)) keys.forEach(k => allTargetKeys.add(k));
+
+    const results: { sheetName: string; parsed: ParsedResult }[] = [];
+    for (const sheetName of wb.SheetNames) {
+      const res = extractSheetRows(wb.Sheets[sheetName], allTargetKeys);
+      if (res.data.length > 0) {
+        results.push({ sheetName, parsed: { data: res.data, rawHeaders: res.rawHeaders } });
+      }
+    }
+    return results;
   }
 
   function firstMappedCell(inputRow: Record<string, string>, canonicalKeys: string[]): string {
@@ -243,6 +277,47 @@ export default function FormatterPage() {
     };
   }
 
+  function formatParsedRows(
+    data: Record<string, string>[],
+    tmpl: FormatterTemplate,
+    targetSources: Record<string, string[]>,
+  ): { rows: Record<string, string>[]; mappedCount: number; defaultCount: number } {
+    const rows: Record<string, string>[] = [];
+    let mappedCount = 0;
+    let defaultCount = 0;
+
+    for (const inputRow of data) {
+      const out: Record<string, string> = {};
+      for (const key of tmpl.outputOrder) {
+        const keys = targetSources[key];
+        const rawVal = keys?.length ? firstMappedCell(inputRow, keys) : '';
+        if (rawVal !== '') {
+          out[key] = key.includes('phone') ? cleanPhoneNumber(rawVal) : rawVal;
+          mappedCount++;
+        } else if (tmpl.defaults[key] !== undefined) {
+          out[key] = tmpl.defaults[key];
+          defaultCount++;
+        } else {
+          out[key] = '';
+        }
+      }
+      if (tmpl.normalizeToyotaModels && out.vehicle_model) {
+        out.vehicle_model = normalizeToyotaVehicleModel(out.vehicle_model);
+      }
+      if (tmpl.normalizeMahindraModels && out.interested_vehicle_name) {
+        out.interested_vehicle_name = normalizeMahindraVehicleName(out.interested_vehicle_name);
+      }
+      rows.push(out);
+    }
+    return { rows, mappedCount, defaultCount };
+  }
+
+  function extractAgentName(raw: string): string {
+    const m = raw.match(/\(([^)]*)\)/);
+    const inside = m ? m[1].trim() : '';
+    return inside || raw.replace(/\([^)]*\)/g, '').trim() || 'Unassigned';
+  }
+
   async function processFile() {
     if (!rawFile) return;
     setProcessing(true);
@@ -251,64 +326,148 @@ export default function FormatterPage() {
 
     try {
       const ab = await readFileAsArrayBuffer(rawFile);
-      const parsed = parseSheet(ab, template);
-      if (!parsed.data.length) {
-        setStatusMsg('No data rows found in file.');
-        setStatusType('err');
-        setOutputRows([]);
-        setInputRowCount(0);
-        setProcessing(false);
-        return;
-      }
-
       const targetSources = buildTargetSources(template);
-      const rows: Record<string, string>[] = [];
-      let mappedCount = 0;
-      let defaultCount = 0;
 
-      for (const inputRow of parsed.data) {
-        const out: Record<string, string> = {};
-        for (const key of template.outputOrder) {
-          const keys = targetSources[key];
-          const rawVal = keys?.length ? firstMappedCell(inputRow, keys) : '';
-          if (rawVal !== '') {
-            out[key] = key.includes('phone') ? cleanPhoneNumber(rawVal) : rawVal;
-            mappedCount++;
-          } else if (template.defaults[key] !== undefined) {
-            out[key] = template.defaults[key];
-            defaultCount++;
-          } else {
-            out[key] = '';
+      if (template.splitBySheet) {
+        const sheets = parseAllSheets(ab, template);
+        if (!sheets.length) {
+          setStatusMsg('No data rows found in file.');
+          setStatusType('err');
+          setOutputRows([]);
+          setGroupedSets([]);
+          setInputRowCount(0);
+          setProcessing(false);
+          return;
+        }
+
+        const sets: GroupedSet[] = [];
+        const rows: Record<string, string>[] = [];
+        const mergedHeaders: string[] = [];
+        const seenHeaders = new Set<string>();
+        const allInputData: Record<string, string>[] = [];
+        let mappedCount = 0;
+        let defaultCount = 0;
+        let totalInputRows = 0;
+
+        for (const s of sheets) {
+          const res = formatParsedRows(s.parsed.data, template, targetSources);
+          sets.push({ name: s.sheetName, rows: res.rows });
+          rows.push(...res.rows);
+          for (const h of s.parsed.rawHeaders) {
+            if (!seenHeaders.has(h)) {
+              seenHeaders.add(h);
+              mergedHeaders.push(h);
+            }
           }
+          allInputData.push(...s.parsed.data);
+          mappedCount += res.mappedCount;
+          defaultCount += res.defaultCount;
+          totalInputRows += s.parsed.data.length;
         }
-        if (template.normalizeToyotaModels && out.vehicle_model) {
-          out.vehicle_model = normalizeToyotaVehicleModel(out.vehicle_model);
+
+        setOutputRows(rows);
+        setGroupedSets(sets);
+        setInputRowCount(totalInputRows);
+        setMappedCells(mappedCount);
+        setDefaultCells(defaultCount);
+
+        const mappingAudit = buildMappingAudit(template, { data: allInputData, rawHeaders: mergedHeaders }, rows);
+        setAudit(mappingAudit);
+
+        batchFingerprintRef.current = fileBatchFingerprint(rawFile, totalInputRows);
+        batchInputRowCountRef.current = totalInputRows;
+        batchTemplateIdRef.current = templateId;
+        setStartLead(1);
+        setNumBatches(1);
+
+        setStatusMsg(mappingAudit.hasWarnings
+          ? `Formatted ${rows.length} row(s) across ${sets.length} sheet(s). Review mapping audit before download.`
+          : `Formatted ${rows.length} row(s) across ${sets.length} sheet(s). Ready to download.`,
+        );
+        setStatusType(mappingAudit.hasWarnings ? 'warn' : 'ok');
+      } else if (template.splitByColumn) {
+        const parsed = parseSheet(ab, template);
+        if (!parsed.data.length) {
+          setStatusMsg('No data rows found in file.');
+          setStatusType('err');
+          setOutputRows([]);
+          setGroupedSets([]);
+          setInputRowCount(0);
+          setProcessing(false);
+          return;
         }
-        if (template.normalizeMahindraModels && out.interested_vehicle_name) {
-          out.interested_vehicle_name = normalizeMahindraVehicleName(out.interested_vehicle_name);
+
+        const { rows, mappedCount, defaultCount } = formatParsedRows(parsed.data, template, targetSources);
+        const colKey = canonicalHeader(template.splitByColumn);
+        const groupMap = new Map<string, Record<string, string>[]>();
+
+        for (let i = 0; i < rows.length; i++) {
+          const agent = extractAgentName(parsed.data[i]?.[colKey] || '');
+          const list = groupMap.get(agent);
+          if (list) list.push(rows[i]);
+          else groupMap.set(agent, [rows[i]]);
         }
-        rows.push(out);
+
+        const sets: GroupedSet[] = Array.from(groupMap.entries()).map(([name, groupRows]) => ({
+          name,
+          rows: groupRows,
+        }));
+
+        setOutputRows(rows);
+        setGroupedSets(sets);
+        setInputRowCount(parsed.data.length);
+        setMappedCells(mappedCount);
+        setDefaultCells(defaultCount);
+
+        const mappingAudit = buildMappingAudit(template, parsed, rows);
+        setAudit(mappingAudit);
+
+        batchFingerprintRef.current = fileBatchFingerprint(rawFile, parsed.data.length);
+        batchInputRowCountRef.current = parsed.data.length;
+        batchTemplateIdRef.current = templateId;
+        setStartLead(1);
+        setNumBatches(1);
+
+        setStatusMsg(mappingAudit.hasWarnings
+          ? `Formatted ${rows.length} row(s) across ${sets.length} set(s). Review mapping audit before download.`
+          : `Formatted ${rows.length} row(s) across ${sets.length} set(s). Ready to download.`,
+        );
+        setStatusType(mappingAudit.hasWarnings ? 'warn' : 'ok');
+      } else {
+        const parsed = parseSheet(ab, template);
+        if (!parsed.data.length) {
+          setStatusMsg('No data rows found in file.');
+          setStatusType('err');
+          setOutputRows([]);
+          setGroupedSets([]);
+          setInputRowCount(0);
+          setProcessing(false);
+          return;
+        }
+
+        const { rows, mappedCount, defaultCount } = formatParsedRows(parsed.data, template, targetSources);
+
+        setOutputRows(rows);
+        setGroupedSets([]);
+        setInputRowCount(parsed.data.length);
+        setMappedCells(mappedCount);
+        setDefaultCells(defaultCount);
+
+        const mappingAudit = buildMappingAudit(template, parsed, rows);
+        setAudit(mappingAudit);
+
+        batchFingerprintRef.current = fileBatchFingerprint(rawFile, parsed.data.length);
+        batchInputRowCountRef.current = parsed.data.length;
+        batchTemplateIdRef.current = templateId;
+        setStartLead(1);
+        setNumBatches(1);
+
+        setStatusMsg(mappingAudit.hasWarnings
+          ? `Formatted ${rows.length} row(s). Review mapping audit before download.`
+          : `Formatted ${rows.length} row(s). Ready to download.`,
+        );
+        setStatusType(mappingAudit.hasWarnings ? 'warn' : 'ok');
       }
-
-      setOutputRows(rows);
-      setInputRowCount(parsed.data.length);
-      setMappedCells(mappedCount);
-      setDefaultCells(defaultCount);
-
-      const mappingAudit = buildMappingAudit(template, parsed, rows);
-      setAudit(mappingAudit);
-
-      batchFingerprintRef.current = fileBatchFingerprint(rawFile, parsed.data.length);
-      batchInputRowCountRef.current = parsed.data.length;
-      batchTemplateIdRef.current = templateId;
-      setStartLead(1);
-      setNumBatches(1);
-
-      setStatusMsg(mappingAudit.hasWarnings
-        ? `Formatted ${rows.length} row(s). Review mapping audit before download.`
-        : `Formatted ${rows.length} row(s). Ready to download.`,
-      );
-      setStatusType(mappingAudit.hasWarnings ? 'warn' : 'ok');
     } catch (err: unknown) {
       setStatusMsg('Error processing request.');
       setStatusType('err');
@@ -316,76 +475,134 @@ export default function FormatterPage() {
     setProcessing(false);
   }
 
-  function downloadOutput() {
-    if (!outputRows.length) return;
+  function downloadCsvSlice(fileName: string, headers: string[], slice: Record<string, string>[]) {
+    const aoa: string[][] = [headers];
+    for (const row of slice) aoa.push(headers.map(h => row[h] || ''));
+    const csvRows = aoa.map(row => row.map(c => {
+      const s = excelSafe(c);
+      return /[\",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }).join(','));
+    const bom = '\uFEFF';
+    const blob = new Blob([bom + csvRows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    try {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } finally {
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  }
 
-    const total = outputRows.length;
-    const effectiveBatchSize = Math.max(1, batchSize || 100);
-    let start = startLead || 1;
-    if (start < 1) start = 1;
-    if (start > total) { setStatusMsg(`Start lead must be between 1 and ${total}.`); setStatusType('err'); return; }
-    const remaining = total - start + 1;
-    if (remaining < 1) { setStatusMsg('Nothing left to export.'); setStatusType('err'); return; }
-    const maxBatches = Math.ceil(remaining / effectiveBatchSize);
-    let num = numBatches || 1;
-    if (num < 1) num = 1;
-    if (num > maxBatches) num = maxBatches;
-
+  async function exportSetFiles(set: GroupedSet, effectiveBatchSize: number, startDelayMs = 80, safeSetNameOverride?: string): Promise<{ filesWritten: number; exported: number }> {
     const headers = template.outputOrder;
     const dateStr = new Date().toISOString().slice(0, 10);
-    const safeName = template.label.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '');
-
-    let exported = 0;
+    const safeSetName = safeSetNameOverride ?? (set.name.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '') || 'Set');
+    const total = set.rows.length;
+    const num = Math.max(1, Math.ceil(total / effectiveBatchSize));
     let filesWritten = 0;
+    let exported = 0;
 
     for (let b = 0; b < num; b++) {
-      const sliceStartIdx = start - 1 + b * effectiveBatchSize;
-      if (sliceStartIdx >= total) break;
-      const sliceLen = Math.min(effectiveBatchSize, total - sliceStartIdx);
-      const slice = outputRows.slice(sliceStartIdx, sliceStartIdx + sliceLen);
-      const aoa: string[][] = [headers];
-      for (const row of slice) aoa.push(headers.map(h => row[h] || ''));
-      const part = num > 1 ? '_batch' + (b + 1) : '';
-      const fileName = safeName + '_AutoEngage_' + dateStr + part + '.csv';
-      const csvRows = aoa.map(row => row.map(c => {
-        const s = excelSafe(c);
-        return /[\",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-      }).join(','));
-      const bom = '\uFEFF';
-      const blob = new Blob([bom + csvRows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      try {
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      } finally {
-        URL.revokeObjectURL(url);
+      if (filesWritten > 0 && startDelayMs > 0) {
+        await new Promise(r => setTimeout(r, startDelayMs));
       }
-      exported += sliceLen;
+      const sliceStartIdx = b * effectiveBatchSize;
+      const slice = set.rows.slice(sliceStartIdx, sliceStartIdx + effectiveBatchSize);
+      const part = num > 1 ? '_batch' + (b + 1) : '';
+      const fileName = template.splitByColumn
+        ? `Insurance_${safeSetName}_${dateStr}${part}.csv`
+        : `${safeSetName}_AutoEngage_${dateStr}${part}.csv`;
+      downloadCsvSlice(fileName, headers, slice);
+      exported += slice.length;
       filesWritten++;
     }
+    return { filesWritten, exported };
+  }
 
-    const nextLeadIndex = start + exported;
-    if (batchFingerprintRef.current && batchTemplateIdRef.current) {
-      saveBatchProgress(batchFingerprintRef.current, batchTemplateIdRef.current, batchInputRowCountRef.current, nextLeadIndex);
+  async function downloadOutput() {
+    if (!outputRows.length || exporting) return;
+    setExporting(true);
+    try {
+      const effectiveBatchSize = Math.max(1, batchSize || 100);
+
+      if (groupedSets.length > 0) {
+        let totalFiles = 0;
+        let totalExported = 0;
+        const usedNames = new Set<string>();
+        for (let i = 0; i < groupedSets.length; i++) {
+          if (i > 0) await new Promise(r => setTimeout(r, 80));
+          const base = groupedSets[i].name.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '') || 'Set';
+          let uniqueName = base;
+          let suffix = 2;
+          while (usedNames.has(uniqueName)) {
+            uniqueName = `${base}_${suffix++}`;
+          }
+          usedNames.add(uniqueName);
+          const res = await exportSetFiles(groupedSets[i], effectiveBatchSize, 80, uniqueName);
+          totalFiles += res.filesWritten;
+          totalExported += res.exported;
+        }
+        setStatusMsg(`Downloaded ${totalFiles} file(s) across ${groupedSets.length} set(s), ${totalExported} lead(s).`);
+        setStatusType('ok');
+        return;
+      }
+
+      const total = outputRows.length;
+      let start = startLead || 1;
+      if (start < 1) start = 1;
+      if (start > total) { setStatusMsg(`Start lead must be between 1 and ${total}.`); setStatusType('err'); return; }
+      const remaining = total - start + 1;
+      if (remaining < 1) { setStatusMsg('Nothing left to export.'); setStatusType('err'); return; }
+      const maxBatches = Math.ceil(remaining / effectiveBatchSize);
+      let num = numBatches || 1;
+      if (num < 1) num = 1;
+      if (num > maxBatches) num = maxBatches;
+
+      const headers = template.outputOrder;
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const safeName = template.label.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '');
+
+      let exported = 0;
+      let filesWritten = 0;
+
+      for (let b = 0; b < num; b++) {
+        const sliceStartIdx = start - 1 + b * effectiveBatchSize;
+        if (sliceStartIdx >= total) break;
+        const sliceLen = Math.min(effectiveBatchSize, total - sliceStartIdx);
+        const slice = outputRows.slice(sliceStartIdx, sliceStartIdx + sliceLen);
+        const part = num > 1 ? '_batch' + (b + 1) : '';
+        const fileName = safeName + '_AutoEngage_' + dateStr + part + '.csv';
+        downloadCsvSlice(fileName, headers, slice);
+        exported += sliceLen;
+        filesWritten++;
+      }
+
+      const nextLeadIndex = start + exported;
+      if (batchFingerprintRef.current && batchTemplateIdRef.current) {
+        saveBatchProgress(batchFingerprintRef.current, batchTemplateIdRef.current, batchInputRowCountRef.current, nextLeadIndex);
+      }
+      if (nextLeadIndex <= total) {
+        setStartLead(nextLeadIndex);
+        const rem = total - nextLeadIndex + 1;
+        setNumBatches(Math.max(1, Math.ceil(rem / effectiveBatchSize)));
+      } else {
+        setStartLead(1);
+        setNumBatches(1);
+      }
+      setStatusMsg(`Downloaded ${filesWritten} file(s), ${exported} lead(s).`);
+      setStatusType('ok');
+    } finally {
+      setExporting(false);
     }
-    if (nextLeadIndex <= total) {
-      setStartLead(nextLeadIndex);
-      const rem = total - nextLeadIndex + 1;
-      setNumBatches(Math.max(1, Math.ceil(rem / effectiveBatchSize)));
-    } else {
-      setStartLead(1);
-      setNumBatches(1);
-    }
-    setStatusMsg(`Downloaded ${filesWritten} file(s), ${exported} lead(s).`);
-    setStatusType('ok');
   }
 
   function clearOutput() {
     setOutputRows([]);
+    setGroupedSets([]);
     setInputRowCount(0);
     setMappedCells(0);
     setDefaultCells(0);
@@ -422,6 +639,12 @@ export default function FormatterPage() {
     setTemplateId(val);
     clearOutput();
     if (rawFile) { setStatusMsg('Template changed. Click Format File again.'); setStatusType('warn'); }
+  }
+
+  function handleMultiSheetModeChange(mode: 'presales' | 'postsales') {
+    setMultiSheetMode(mode);
+    clearOutput();
+    if (rawFile) { setStatusMsg('Mode changed. Click Format File again.'); setStatusType('warn'); }
   }
 
   const mappingHint = buildMappingHint();
@@ -462,9 +685,27 @@ export default function FormatterPage() {
                 <option key={key} value={key}>{tpl.label}</option>
               ))}
             </select>
+            {templateId === 'anant_sales_multisheet' && (
+              <div role="group" aria-label="Multi-sheet mode" style={{ display: 'inline-flex', gap: 4 }}>
+                <button
+                  type="button"
+                  className={`${styles.btn} ${multiSheetMode === 'presales' ? styles['btn-primary'] : styles['btn-secondary']}`}
+                  onClick={() => handleMultiSheetModeChange('presales')}
+                >
+                  Pre-Sales
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.btn} ${multiSheetMode === 'postsales' ? styles['btn-primary'] : styles['btn-secondary']}`}
+                  onClick={() => handleMultiSheetModeChange('postsales')}
+                >
+                  Post-Sales
+                </button>
+              </div>
+            )}
             <button className={`${styles.btn} ${styles['btn-upload']}`} onClick={() => fileInputRef.current?.click()}>Upload Sheet</button>
             <button className={`${styles.btn} ${styles['btn-primary']}`} onClick={processFile} disabled={!rawFile || processing}>Format File</button>
-            <button className={`${styles.btn} ${styles['btn-secondary']}`} onClick={downloadOutput} disabled={!outputRows.length}>Export Batches</button>
+            <button className={`${styles.btn} ${styles['btn-secondary']}`} onClick={downloadOutput} disabled={!outputRows.length || exporting}>Export Batches</button>
           </div>
 
           <div
@@ -493,7 +734,7 @@ export default function FormatterPage() {
             <div className={styles['batch-panel-note']}>
               Each file uses a <strong>header row</strong> plus up to <strong>{batchSize || 100} leads</strong> per batch.
             </div>
-            {resumeData && resumeData.nextLeadIndex > 1 && (
+            {groupedSets.length === 0 && resumeData && resumeData.nextLeadIndex > 1 && (
               <>
                 <div className={`${styles['resume-banner']} ${styles['show']}`}>
                   {resumeData.nextLeadIndex <= outputRows.length
@@ -522,14 +763,18 @@ export default function FormatterPage() {
               </>
             )}
             <div className={styles['batch-row']}>
-              <div className={styles['batch-field']}>
-                <label>Start at lead #</label>
-                <input type="number" min={1} value={startLead || ''} onChange={e => setStartLead(Math.max(0, parseInt(e.target.value, 10) || 0))} onBlur={() => { if (startLead < 1) setStartLead(1); }} />
-              </div>
-              <div className={styles['batch-field']}>
-                <label>Batches to download</label>
-                <input type="number" min={1} value={numBatches || ''} onChange={e => setNumBatches(Math.max(0, parseInt(e.target.value, 10) || 0))} onBlur={() => { if (numBatches < 1) setNumBatches(1); }} />
-              </div>
+              {groupedSets.length === 0 && (
+                <>
+                  <div className={styles['batch-field']}>
+                    <label>Start at lead #</label>
+                    <input type="number" min={1} value={startLead || ''} onChange={e => setStartLead(Math.max(0, parseInt(e.target.value, 10) || 0))} onBlur={() => { if (startLead < 1) setStartLead(1); }} />
+                  </div>
+                  <div className={styles['batch-field']}>
+                    <label>Batches to download</label>
+                    <input type="number" min={1} value={numBatches || ''} onChange={e => setNumBatches(Math.max(0, parseInt(e.target.value, 10) || 0))} onBlur={() => { if (numBatches < 1) setNumBatches(1); }} />
+                  </div>
+                </>
+              )}
               <div className={styles['batch-field']}>
                 <label>Batch size</label>
                 <input type="number" min={1} max={500} value={batchSize || ''} onChange={e => { const v = Math.max(0, parseInt(e.target.value, 10) || 0); setBatchSize(v); if (v >= 1) { try { localStorage.setItem(AE_BATCH_SIZE_KEY, String(v)); } catch {} } }} onBlur={() => { const v = batchSize < 1 ? 100 : Math.min(500, batchSize); setBatchSize(v); try { localStorage.setItem(AE_BATCH_SIZE_KEY, String(v)); } catch {} }} />
@@ -538,11 +783,13 @@ export default function FormatterPage() {
             <div className={`${styles['batch-hint']} ${styles.mono}`}>
               {outputRows.length > 0 && `${outputRows.length} lead(s) formatted.`}
             </div>
-            <button className={styles['batch-forget']} onClick={() => {
-              if (batchFingerprintRef.current) clearBatchProgressForFingerprint(batchFingerprintRef.current);
-              setStatusMsg('Forgot saved batch progress.');
-              setStatusType('ok');
-            }}>Forget saved progress</button>
+            {groupedSets.length === 0 && (
+              <button className={styles['batch-forget']} onClick={() => {
+                if (batchFingerprintRef.current) clearBatchProgressForFingerprint(batchFingerprintRef.current);
+                setStatusMsg('Forgot saved batch progress.');
+                setStatusType('ok');
+              }}>Forget saved progress</button>
+            )}
           </div>
         </section>
 
@@ -570,6 +817,41 @@ export default function FormatterPage() {
                       <div key={i} className={`${styles['audit-item']} ${styles[s.level]}`}>
                         <strong>{s.title}</strong>
                         {s.rows.map((r, j) => <div key={j}>{r}</div>)}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {groupedSets.length > 0 && (
+                <div className={styles['audit-card']} style={{ display: 'block', marginBottom: '1rem' }}>
+                  <div className={styles['audit-title']}>Split sets ({groupedSets.length})</div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '0.5rem', marginTop: '0.5rem' }}>
+                    {groupedSets.map((set, idx) => (
+                      <div key={idx} className={styles['audit-item']} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', padding: '0.5rem 0.75rem' }}>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{set.name}</div>
+                          <div style={{ fontSize: '0.8rem', opacity: 0.8 }}>{set.rows.length} lead(s)</div>
+                        </div>
+                        <button
+                          className={`${styles.btn} ${styles['btn-secondary']}`}
+                          style={{ padding: '0.3rem 0.65rem', fontSize: '0.8rem', flexShrink: 0 }}
+                          disabled={exporting}
+                          onClick={async () => {
+                            if (exporting) return;
+                            setExporting(true);
+                            try {
+                              const effectiveBatchSize = Math.max(1, batchSize || 100);
+                              const res = await exportSetFiles(set, effectiveBatchSize, 80);
+                              setStatusMsg(`Downloaded ${res.filesWritten} file(s) for ${set.name}, ${res.exported} lead(s).`);
+                              setStatusType('ok');
+                            } finally {
+                              setExporting(false);
+                            }
+                          }}
+                        >
+                          Download
+                        </button>
                       </div>
                     ))}
                   </div>
