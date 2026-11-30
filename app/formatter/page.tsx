@@ -320,13 +320,14 @@ export default function FormatterPage() {
     if (!outputRows.length) return;
 
     const total = outputRows.length;
-    let start = startLead;
+    const effectiveBatchSize = Math.max(1, batchSize || 100);
+    let start = startLead || 1;
     if (start < 1) start = 1;
     if (start > total) { setStatusMsg(`Start lead must be between 1 and ${total}.`); setStatusType('err'); return; }
     const remaining = total - start + 1;
     if (remaining < 1) { setStatusMsg('Nothing left to export.'); setStatusType('err'); return; }
-    const maxBatches = Math.ceil(remaining / batchSize);
-    let num = numBatches;
+    const maxBatches = Math.ceil(remaining / effectiveBatchSize);
+    let num = numBatches || 1;
     if (num < 1) num = 1;
     if (num > maxBatches) num = maxBatches;
 
@@ -338,9 +339,9 @@ export default function FormatterPage() {
     let filesWritten = 0;
 
     for (let b = 0; b < num; b++) {
-      const sliceStartIdx = start - 1 + b * batchSize;
+      const sliceStartIdx = start - 1 + b * effectiveBatchSize;
       if (sliceStartIdx >= total) break;
-      const sliceLen = Math.min(batchSize, total - sliceStartIdx);
+      const sliceLen = Math.min(effectiveBatchSize, total - sliceStartIdx);
       const slice = outputRows.slice(sliceStartIdx, sliceStartIdx + sliceLen);
       const aoa: string[][] = [headers];
       for (const row of slice) aoa.push(headers.map(h => row[h] || ''));
@@ -374,7 +375,7 @@ export default function FormatterPage() {
     if (nextLeadIndex <= total) {
       setStartLead(nextLeadIndex);
       const rem = total - nextLeadIndex + 1;
-      setNumBatches(Math.max(1, Math.ceil(rem / batchSize)));
+      setNumBatches(Math.max(1, Math.ceil(rem / effectiveBatchSize)));
     } else {
       setStartLead(1);
       setNumBatches(1);
@@ -490,7 +491,7 @@ export default function FormatterPage() {
           <div className={styles['batch-panel']} style={{ display: outputRows.length ? 'block' : 'none' }}>
             <div className={styles['batch-panel-title']}>Batch download</div>
             <div className={styles['batch-panel-note']}>
-              Each file uses a <strong>header row</strong> plus up to <strong>{batchSize} leads</strong> per batch.
+              Each file uses a <strong>header row</strong> plus up to <strong>{batchSize || 100} leads</strong> per batch.
             </div>
             {resumeData && resumeData.nextLeadIndex > 1 && (
               <>
@@ -505,7 +506,7 @@ export default function FormatterPage() {
                     <button className={`${styles.btn} ${styles['btn-primary']}`} onClick={() => {
                       setStartLead(resumeData.nextLeadIndex);
                       const rem = outputRows.length - resumeData.nextLeadIndex + 1;
-                      setNumBatches(Math.max(1, Math.ceil(rem / batchSize)));
+                      setNumBatches(Math.max(1, Math.ceil(rem / (batchSize || 100))));
                     }}>
                       Continue from lead {resumeData.nextLeadIndex}
                     </button>
@@ -523,15 +524,15 @@ export default function FormatterPage() {
             <div className={styles['batch-row']}>
               <div className={styles['batch-field']}>
                 <label>Start at lead #</label>
-                <input type="number" min={1} value={startLead} onChange={e => setStartLead(parseInt(e.target.value) || 1)} />
+                <input type="number" min={1} value={startLead || ''} onChange={e => setStartLead(Math.max(0, parseInt(e.target.value, 10) || 0))} onBlur={() => { if (startLead < 1) setStartLead(1); }} />
               </div>
               <div className={styles['batch-field']}>
                 <label>Batches to download</label>
-                <input type="number" min={1} value={numBatches} onChange={e => setNumBatches(parseInt(e.target.value) || 1)} />
+                <input type="number" min={1} value={numBatches || ''} onChange={e => setNumBatches(Math.max(0, parseInt(e.target.value, 10) || 0))} onBlur={() => { if (numBatches < 1) setNumBatches(1); }} />
               </div>
               <div className={styles['batch-field']}>
                 <label>Batch size</label>
-                <input type="number" min={1} max={500} value={batchSize} onChange={e => { const v = parseInt(e.target.value) || 100; setBatchSize(v); try { localStorage.setItem(AE_BATCH_SIZE_KEY, String(v)); } catch {} }} />
+                <input type="number" min={1} max={500} value={batchSize || ''} onChange={e => { const v = Math.max(0, parseInt(e.target.value, 10) || 0); setBatchSize(v); if (v >= 1) { try { localStorage.setItem(AE_BATCH_SIZE_KEY, String(v)); } catch {} } }} onBlur={() => { const v = batchSize < 1 ? 100 : Math.min(500, batchSize); setBatchSize(v); try { localStorage.setItem(AE_BATCH_SIZE_KEY, String(v)); } catch {} }} />
               </div>
             </div>
             <div className={`${styles['batch-hint']} ${styles.mono}`}>

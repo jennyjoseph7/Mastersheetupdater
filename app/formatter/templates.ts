@@ -296,6 +296,23 @@ export const TEMPLATES: Record<string, FormatterTemplate> = {
       service_plan_type: 'PMS',
     },
   },
+  zedex_presales: {
+    label: 'Zedex - Pre-Sales / Lead Campaign',
+    sourceToTarget: {
+      showroom_code: 'showroom_code',
+      person_name: 'person_name',
+      phone_number: 'phone_number',
+      booked_model: 'interested_vehicle_name',
+    },
+    multiSource: {
+      showroom_code: ['showroom_name', 'booked_showroom', 'Showroom', 'Location Name'],
+      person_name: ['CUSTOMER NAME', 'ENQUIRY NAME', 'First Name'],
+      phone_number: ['MOBILE NO', 'MOBILE NUMBER', 'MOBILE', 'CONTACT NUMBER', 'CONTACT NO'],
+      interested_vehicle_name: ['interested_vehicle_brand_name', 'interested_vehicle_name', 'Model', 'VEHICLE MODEL'],
+    },
+    outputOrder: ['showroom_code', 'person_name', 'phone_number', 'interested_vehicle_name', 'interested_vehicle_brand_name'],
+    defaults: {},
+  },
 };
 
 /** Fortune Toyota model normalization */
