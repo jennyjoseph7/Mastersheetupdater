@@ -497,9 +497,19 @@ export default function FormatterPage() {
     }
   }
 
+  function buildSetFileBase(safeSetName: string): string {
+    const now = new Date();
+    const dateStr = now.toISOString().slice(0, 10);
+    const shortDate = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][now.getMonth()] + now.getDate();
+    return template.shortDateFilename
+      ? `${safeSetName}_${shortDate}`
+      : template.splitByColumn
+        ? `Insurance_${safeSetName}_${dateStr}`
+        : `${safeSetName}_AutoEngage_${dateStr}`;
+  }
+
   async function exportSetFiles(set: GroupedSet, effectiveBatchSize: number, startDelayMs = 80, safeSetNameOverride?: string): Promise<{ filesWritten: number; exported: number }> {
     const headers = template.outputOrder;
-    const dateStr = new Date().toISOString().slice(0, 10);
     const safeSetName = safeSetNameOverride ?? (set.name.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '') || 'Set');
     const total = set.rows.length;
     const num = Math.max(1, Math.ceil(total / effectiveBatchSize));
@@ -513,9 +523,7 @@ export default function FormatterPage() {
       const sliceStartIdx = b * effectiveBatchSize;
       const slice = set.rows.slice(sliceStartIdx, sliceStartIdx + effectiveBatchSize);
       const part = num > 1 ? '_batch' + (b + 1) : '';
-      const fileName = template.splitByColumn
-        ? `Insurance_${safeSetName}_${dateStr}${part}.csv`
-        : `${safeSetName}_AutoEngage_${dateStr}${part}.csv`;
+      const fileName = `${buildSetFileBase(safeSetName)}${part}.csv`;
       downloadCsvSlice(fileName, headers, slice);
       exported += slice.length;
       filesWritten++;
@@ -826,11 +834,14 @@ export default function FormatterPage() {
               {groupedSets.length > 0 && (
                 <div className={styles['audit-card']} style={{ display: 'block', marginBottom: '1rem' }}>
                   <div className={styles['audit-title']}>Split sets ({groupedSets.length})</div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '0.5rem', marginTop: '0.5rem' }}>
-                    {groupedSets.map((set, idx) => (
-                      <div key={idx} className={styles['audit-item']} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', padding: '0.5rem 0.75rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))', gap: '0.5rem', marginTop: '0.5rem' }}>
+                    {groupedSets.map((set, idx) => {
+                      const safeSetName = set.name.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '') || 'Set';
+                      const displayFileName = `${buildSetFileBase(safeSetName)}.csv`;
+                      return (
+                      <div key={idx} className={styles['audit-item']} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', padding: '0.5rem 0.75rem', minWidth: 0 }}>
                         <div style={{ minWidth: 0 }}>
-                          <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{set.name}</div>
+                          <div title={displayFileName} style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{displayFileName}</div>
                           <div style={{ fontSize: '0.8rem', opacity: 0.8 }}>{set.rows.length} lead(s)</div>
                         </div>
                         <button
@@ -853,7 +864,8 @@ export default function FormatterPage() {
                           Download
                         </button>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}

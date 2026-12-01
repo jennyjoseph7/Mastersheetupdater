@@ -8,6 +8,7 @@ export interface FormatterTemplate {
   normalizeToyotaModels?: boolean;
   splitBySheet?: boolean;
   splitByColumn?: string;
+  shortDateFilename?: boolean;
 }
 
 const anantSalesBase: Omit<FormatterTemplate, 'label'> = {
@@ -135,6 +136,21 @@ export const TEMPLATES: Record<string, FormatterTemplate> = {
     outputOrder: ['person_name', 'phone_number', 'vehicle_model', 'reg_number', 'next_service_due'],
     defaults: {},
     splitByColumn: 'Assigned To',
+  },
+  autoengage_marketing_multisheet: {
+    label: 'AutoEngage Marketing - Multi-Sheet (Pre-Sales)',
+    sourceToTarget: {
+      'Name': 'person_name',
+      'WhatsApp / Phone Number': 'phone_number',
+    },
+    multiSource: {
+      person_name: ['Contact Name', 'Customer Name'],
+      phone_number: ['Phone Number', 'WhatsApp', 'Mobile', 'Phone', 'Mobile Number'],
+    },
+    outputOrder: ['showroom_code', 'person_name', 'phone_number', 'interested_vehicle_name', 'city', 'pincode'],
+    defaults: {},
+    splitBySheet: true,
+    shortDateFilename: true,
   },
   singhal_sales: {
     label: 'Singhal - Sales / Lead Campaign',
