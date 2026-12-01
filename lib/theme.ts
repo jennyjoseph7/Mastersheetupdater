@@ -13,7 +13,13 @@ export function applyTheme(theme: 'dark' | 'light'): void {
 export function toggleTheme(): void {
   const current = getStoredTheme();
   const next = current === 'dark' ? 'light' : 'dark';
+  if (typeof document !== 'undefined') {
+    document.documentElement.classList.add('theme-switching');
+  }
   applyTheme(next);
+  if (typeof document !== 'undefined') {
+    requestAnimationFrame(() => document.documentElement.classList.remove('theme-switching'));
+  }
 }
 
 const PREFIX = process.env.NODE_ENV === 'development' ? '' : '/Mastersheetupdater';
