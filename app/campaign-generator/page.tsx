@@ -1278,7 +1278,7 @@ export default function CampaignGeneratorPage() {
                       <span className={styles['tpl-meta-item']}>{CAMPAIGN_FAMILIES[tpl.familyId]?.label || tpl.familyId}</span>
                     </div>
                     {loadConfirmId === tpl.id && (
-                      <div className={styles['tpl-confirm']}>Click again to load &rarr;</div>
+                      <div className={styles['tpl-confirm']}>Click again to load</div>
                     )}
                   </div>
                   <button

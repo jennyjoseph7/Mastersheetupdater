@@ -95,7 +95,7 @@ export default function LandingPage() {
             <div className={`tool-icon ${t.color}`}>{t.icon}</div>
             <div className="tool-name">{t.name}</div>
             <div className="tool-desc">{t.desc}</div>
-            <div className="tool-arrow">Open tool →</div>
+            <div className="tool-arrow">Open tool</div>
           </Link>
         ))}
       </div>
