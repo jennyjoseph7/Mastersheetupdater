@@ -848,7 +848,7 @@ export default function DashboardPage() {
                         <input className={styles['kpi-edit-input']} type="text" inputMode="numeric" value={editState.inputValue} onChange={e => handleKpiEditChange(card.label, e.target.value)} onKeyDown={e => { if (e.key === 'Enter') handleKpiEditApply(card.label); if (e.key === 'Escape') handleKpiEditCancel(card.label); }} autoFocus />
                         <div className={styles['kpi-edit-actions']}>
                           <button className={styles['kpi-btn-apply']} onClick={() => handleKpiEditApply(card.label)}>Apply</button>
-                          <button className={styles['kpi-btn-reset']} onClick={() => handleKpiEditReset(card.label, card.value)}>Reset</button>
+                          <button className={styles['kpi-btn-reset']} style={{ marginLeft: 'auto' }} onClick={() => handleKpiEditReset(card.label, card.value)}>Reset</button>
                           <button className={styles['kpi-btn-cancel']} onClick={() => handleKpiEditCancel(card.label)}>Cancel</button>
                         </div>
                       </div>

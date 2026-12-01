@@ -883,7 +883,7 @@ export default function SessionReportPage() {
                 <button className={`${styles.btn} ${styles['btn-secondary']}`} onClick={copyData}>
                   Copy All Data
                 </button>
-                <button className={`${styles.btn} ${styles['btn-secondary']}`} onClick={resetAll}>
+                <button className={`${styles.btn} ${styles['btn-secondary']}`} onClick={resetAll} style={{ marginLeft: 'auto' }}>
                   Reset
                 </button>
               </>

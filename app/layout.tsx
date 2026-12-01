@@ -6,6 +6,11 @@ import { ToastProvider } from '@/components/Toast';
 export const metadata: Metadata = {
   title: 'AutoNage — Lead Operations',
   description: 'AutoNage Lead Operations Automation tools.',
+  openGraph: {
+    title: 'AutoNage — Lead Operations',
+    description: 'AutoNage Lead Operations Automation tools.',
+    images: ['/images/AN.png'],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

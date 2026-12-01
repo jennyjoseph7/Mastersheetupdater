@@ -10,11 +10,19 @@ export const useTheme = () => useContext(ThemeCtx);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>('dark');
-  
-  useEffect(() => { setTheme(getStoredTheme()); }, []);
-  useEffect(() => { applyTheme(theme); }, [theme]);
-  
-  const toggle = () => setTheme(p => p === 'dark' ? 'light' : 'dark');
+  useEffect(() => {
+    const stored = getStoredTheme();
+    setTheme(stored);
+    applyTheme(stored);
+  }, []);
+
+  const toggle = () => {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.classList.add('theme-switching');
+    setTheme(next);
+    applyTheme(next);
+    requestAnimationFrame(() => document.documentElement.classList.remove('theme-switching'));
+  };
   
   return <ThemeCtx.Provider value={{ theme, toggleTheme: toggle }}>{children}</ThemeCtx.Provider>;
 }

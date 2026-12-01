@@ -530,6 +530,7 @@
   box-shadow: 0 0 0 2px var(--cg-accent-soft);
 }
 .obj-remove {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -543,6 +544,11 @@
   font-size: 1rem;
   transition: all 0.15s;
   flex-shrink: 0;
+}
+.obj-remove::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
 }
 .obj-remove:hover {
   background: rgba(239, 68, 68, 0.08);
@@ -1213,6 +1219,7 @@
   color: var(--cg-text);
 }
 .tpl-dialog-close {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1224,6 +1231,11 @@
   color: var(--cg-text-muted);
   cursor: pointer;
   transition: all 0.15s;
+}
+.tpl-dialog-close::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
 }
 .tpl-dialog-close:hover {
   background: var(--cg-surface2);

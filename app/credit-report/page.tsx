@@ -874,7 +874,7 @@ export default function CreditReportPage() {
               {/* Action Button */}
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
                 {metrics && (
-                  <button type="button" onClick={handleReset} className={styles['btn-secondary']}>
+                  <button type="button" onClick={handleReset} className={styles['btn-secondary']} style={{ marginLeft: 'auto' }}>
                     Clear Results
                   </button>
                 )}
@@ -977,7 +977,7 @@ export default function CreditReportPage() {
 
                 <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
                   {file && (
-                    <button type="button" onClick={handleReset} className={styles['btn-secondary']}>
+                    <button type="button" onClick={handleReset} className={styles['btn-secondary']} style={{ marginLeft: 'auto' }}>
                       Reset
                     </button>
                   )}
