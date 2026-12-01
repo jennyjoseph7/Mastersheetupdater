@@ -35,27 +35,4 @@ Before presenting any completed change to the user:
 
 ## Implementation Workflow (Mandatory)
 
-1. **Explain Understanding**: First explain what you understood from the task using `what-the` (who, what, where, why, when).
-2. **Check Graphify + cavecrew-investigator**: Trace call sites and dependencies via knowledge graph. If targeted file search needed, spawn `cavecrew-investigator` — do not grep inline.
-3. **Pre-Planning Gate (Four-Way Consensus Debate)**:
-   Each of the four perspectives independently proposes a solution (caveman-compressed), then they debate until all four agree on ONE approach. Only then proceed to the plan.
-   - **Elephant (Context Holder)**: Proposes solution using deep repo history, existing patterns, and specific target lines.
-   - **Goldfish (Fresh-Eye Auditor)**: Proposes independently with zero conversational bias. Challenges unstated assumptions, hidden coupling, and edge case traps.
-   - **Lazy Senior Dev / Ponytail**: Proposes the laziest correct solution. Asks: "Can this be 1 line? Does standard library handle it? YAGNI — did the user ask for this?"
-   - **Karpathy (Surgical Precision)**: Proposes with strict goal-driven framing. Defines exact success criteria. Challenges any line not directly traceable to the user's request.
-   - **Consensus Rule**: The four debate. Any disagreement kills the proposal. The plan only proceeds when ALL FOUR agree. If they disagree, the simplest agreeable solution wins.
-4. **Implementation Plan**: Present the agreed consensus diff only (`make-plan`), with step-by-step verification checks.
-5. **Wait for Approval**: ONLY start implementing after the user explicitly approves ("proceed").
-6. **Execution**: Delegate edits to `cavecrew-builder`. After edit, run `cavecrew-reviewer` to verify diff before presenting to user.
-7. **Verification**: Execute pre-acceptance verification gate. Run `npx tsc --noEmit` for frontend. `graphify update .` after any code change.
-8. **Commit Handoff**: After verification passes, present the user with ready-to-run commands:
-   ```
-   git add <changed files>
-   git commit -m "<message>"
-   ```
-   Commit message rules (no-ai-slop enforced):
-   - Max 2 lines. Plain English. Active voice. State what changed and why, nothing more.
-   - Banned words: fix bug, refactor, enhance, implement, leverage, streamline, robust, update, improve.
-   - Good: `restore is_master flag when loading objective for edit`
-   - Bad: `fix: restore isMaster state to correctly reflect objective type on load`
-   - Never run `git add` or `git commit` automatically — always show commands for user to run.
+> **Single source of truth**: Follow `.agents/rules/before.md` for workflow steps, repo invariants, risk tiers, and GSD/Impeccable routing. After `Small`/`Risky` tasks, failures, or user corrections, run `.agents/workflows/after.md`. Keep the Pre-Acceptance 10-point checklist and Git Etiquette above enforced on every task.

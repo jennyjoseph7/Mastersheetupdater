@@ -41,5 +41,6 @@ tsconfig.tsbuildinfo
 # Agent scratch scripts & skills
 .agents/
 .agent/
+.codex/
 skills/
 skill-observations/

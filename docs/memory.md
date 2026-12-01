@@ -297,3 +297,9 @@ images: { unoptimized: true },                 // No Next.js image optimization
 
 *Last updated: 2026-10-15*
 *Migration complete — Next.js static export on GitHub Pages.*
+
+---
+
+## Experience Ledger
+
+<!-- Evidence-gated lessons from `.agents/skills/harness-reflect/SKILL.md`. Record only verified `Cue / Lesson / Evidence / Confidence` entries when a task reveals a reusable contrast; emit `NO_ENTRY` otherwise. -->
