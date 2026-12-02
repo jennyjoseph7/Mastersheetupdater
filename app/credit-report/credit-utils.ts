@@ -423,6 +423,20 @@ export function processCreditData(
         detectedClientName = 'Anant Cars';
         break;
       }
+      if (desc.includes('anand cars') || desc.includes('anand')) {
+        detectedClientName = 'Anand Cars';
+        break;
+      }
+    }
+  }
+  if (!detectedClientName) {
+    const firstDealerId = normalizedRows.find(r => r['dealership_id'])?.['dealership_id'];
+    if (firstDealerId) {
+      detectedClientName = String(firstDealerId)
+        .replace(/-private-limited.*$/i, '')
+        .replace(/[-_]/g, ' ')
+        .replace(/\b\w/g, c => c.toUpperCase())
+        .trim();
     }
   }
   if (!detectedClientName) detectedClientName = 'Dealership Client';
@@ -1137,6 +1151,37 @@ const ICON_SWAP_WHITE = svgToDataUri(
   </svg>`
 );
 
+// Clean 3-tier geometric platform vector graphic for Cover Slide (light theme)
+const COVER_STACK_GRAPHIC_DATA = svgToDataUri(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420">
+    <defs>
+      <linearGradient id="cg1" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#EA431F"/>
+        <stop offset="55%" stop-color="#5B107D"/>
+        <stop offset="100%" stop-color="#2B0A6B"/>
+      </linearGradient>
+      <linearGradient id="cg2" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#EA431F" stop-opacity="0.16"/>
+        <stop offset="100%" stop-color="#5B107D" stop-opacity="0.16"/>
+      </linearGradient>
+    </defs>
+    <!-- Bottom Isometric Tier: Channels (Voice & WhatsApp) -->
+    <polygon points="210,365 375,285 210,205 45,285" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+    <polygon points="210,365 375,285 210,205 45,285" fill="url(#cg2)"/>
+    <!-- Middle Isometric Tier: Dealership Operations -->
+    <polygon points="210,285 375,205 210,125 45,205" fill="#FFFFFF" stroke="#5B107D" stroke-width="2"/>
+    <circle cx="210" cy="205" r="28" fill="none" stroke="#EA431F" stroke-width="2.5"/>
+    <circle cx="210" cy="205" r="10" fill="#5B107D"/>
+    <!-- Top Isometric Tier: AutoNgage / DaveAI Intelligence -->
+    <polygon points="210,205 375,125 210,45 45,125" fill="url(#cg1)"/>
+    <text x="210" y="132" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#FFFFFF">AutoNgage</text>
+    <!-- Vertical Connector Lines -->
+    <line x1="210" y1="235" x2="210" y2="285" stroke="#EA431F" stroke-width="2" stroke-dasharray="4,4"/>
+    <circle cx="145" cy="285" r="14" fill="#5B107D"/>
+    <circle cx="275" cy="285" r="14" fill="#059669"/>
+  </svg>`
+);
+
 /**
  * Generates PowerPoint deck adhering strictly to Requirements 1 through 9
  * with clean Swiss-editorial DaveAI / AutoNgage styling.
@@ -1154,9 +1199,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
   pptx.defineLayout({ name: 'WIDE_13_333_7_5', width: 13.333, height: 7.5 });
   pptx.layout = 'WIDE_13_333_7_5';
 
-  // Swiss-Editorial DaveAI / AutoNgage Tokens
-  const DARK_BG = '0D0B14';         // Deep midnight canvas for Cover & Closing
-  const DARK_RULE = '2A2438';       // Hairline on dark slides
+  // Swiss-Editorial DaveAI / AutoNgage Tokens (Strict Light Theme)
   const BRAND_ORANGE = 'EA431F';    // DaveAI coral-orange accent
   const BRAND_PURPLE = '5B107D';    // DaveAI deep purple (Voice)
   const BRAND_INDIGO = '2B0A6B';    // DaveAI deep indigo
@@ -1171,7 +1214,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
   const ACCENT_EMERALD = '059669';  // WhatsApp emerald
   const ACCENT_TEAL = '0D9488';     // Post-sales teal
   const ACCENT_VIOLET = '7C3AED';   // Pre-sales violet
-  const FONT_FACE = 'Calibri';
+  const FONT_FACE = 'Arial';
 
   const MARGIN_LEFT = 0.65;
   const MARGIN_RIGHT = 12.683;
@@ -1401,28 +1444,40 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
   const totB: [pptxgen.BorderProps, pptxgen.BorderProps, pptxgen.BorderProps, pptxgen.BorderProps] = [TOTAL_TOP_BORDER, NO_BORDER, TOTAL_TOP_BORDER, NO_BORDER];
 
   // ═════════════════════════════════════════════════════════════════
-  // SLIDE 1: Dark Editorial Cover Slide
+  // SLIDE 1: Editorial Cover Slide (Strict Light Theme)
   // ═════════════════════════════════════════════════════════════════
   slideCounter++;
   const coverSlide = pptx.addSlide();
-  coverSlide.background = { color: DARK_BG };
+  coverSlide.background = { color: CANVAS_BG };
 
-  coverSlide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 4.444, h: 0.06, fill: { color: BRAND_ORANGE }, line: { color: BRAND_ORANGE, width: 0 } });
-  coverSlide.addShape(pptx.ShapeType.rect, { x: 4.444, y: 0, w: 4.444, h: 0.06, fill: { color: BRAND_PURPLE }, line: { color: BRAND_PURPLE, width: 0 } });
-  coverSlide.addShape(pptx.ShapeType.rect, { x: 8.888, y: 0, w: 4.445, h: 0.06, fill: { color: BRAND_INDIGO }, line: { color: BRAND_INDIGO, width: 0 } });
+  coverSlide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 4.444, h: 0.045, fill: { color: BRAND_ORANGE }, line: { color: BRAND_ORANGE, width: 0 } });
+  coverSlide.addShape(pptx.ShapeType.rect, { x: 4.444, y: 0, w: 4.444, h: 0.045, fill: { color: BRAND_PURPLE }, line: { color: BRAND_PURPLE, width: 0 } });
+  coverSlide.addShape(pptx.ShapeType.rect, { x: 8.888, y: 0, w: 4.445, h: 0.045, fill: { color: BRAND_INDIGO }, line: { color: BRAND_INDIGO, width: 0 } });
 
+  // DaveAI Logo + Wordmark Lockup
   coverSlide.addImage({
     data: DAVEAI_LOGO_DATA,
     x: 0.85,
-    y: 0.9,
-    w: 1.0,
-    h: 0.9,
+    y: 0.72,
+    w: 0.82,
+    h: 0.74,
+  });
+  coverSlide.addText('DaveAi', {
+    x: 0.85,
+    y: 1.5,
+    w: 1.8,
+    h: 0.34,
+    fontSize: 16,
+    bold: true,
+    color: TEXT_MAIN,
+    fontFace: FONT_FACE,
   });
 
+  // Left Column: Executive Typography
   coverSlide.addText(metrics.periodStr.toUpperCase(), {
     x: 0.85,
-    y: 2.55,
-    w: 11.4,
+    y: 2.35,
+    w: 6.8,
     h: 0.28,
     fontSize: 11,
     bold: true,
@@ -1430,14 +1485,19 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     fontFace: FONT_FACE,
   });
 
-  coverSlide.addText('Credit Utilisation & Channel Performance', {
+  const hasSpecificDealer = metrics.clientName && metrics.clientName !== 'Dealership Client';
+  const coverHeadline = hasSpecificDealer
+    ? `How ${metrics.clientName} used AutoNgage across Voice & WhatsApp`
+    : 'How your dealership used AutoNgage across Voice & WhatsApp';
+
+  coverSlide.addText(coverHeadline, {
     x: 0.85,
-    y: 2.95,
-    w: 11.4,
-    h: 1.15,
-    fontSize: 38,
+    y: 2.72,
+    w: 6.9,
+    h: 1.85,
+    fontSize: 34,
     bold: true,
-    color: 'FFFFFF',
+    color: TEXT_MAIN,
     fontFace: FONT_FACE,
   });
 
@@ -1445,14 +1505,24 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     `${metrics.clientName}  |  ${formatNum(Math.round(metrics.totalCredits))} credits across ${metrics.objectives.length} objectives`,
     {
       x: 0.85,
-      y: 4.2,
-      w: 11.4,
-      h: 0.45,
-      fontSize: 16,
-      color: 'CBD5E1',
+      y: 4.72,
+      w: 6.9,
+      h: 0.42,
+      fontSize: 14.5,
+      bold: true,
+      color: TEXT_SECONDARY,
       fontFace: FONT_FACE,
     }
   );
+
+  // Right Column: Geometric Platform Vector Graphic
+  coverSlide.addImage({
+    data: COVER_STACK_GRAPHIC_DATA,
+    x: 8.15,
+    y: 1.45,
+    w: 4.35,
+    h: 4.35,
+  });
 
   const nowMonthYear = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   coverSlide.addShape(pptx.ShapeType.line, {
@@ -1460,7 +1530,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     y: 6.45,
     w: 11.633,
     h: 0,
-    line: { color: DARK_RULE, width: 0.75 },
+    line: { color: HAIRLINE, width: 0.75 },
   });
   coverSlide.addText(`Presented to the Dealer Principal  |  ${nowMonthYear}`, {
     x: 0.85,
@@ -1468,7 +1538,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     w: 9.0,
     h: 0.3,
     fontSize: 10.5,
-    color: '94A3B8',
+    color: TEXT_MUTED,
     fontFace: FONT_FACE,
   });
   coverSlide.addText('AutoNgage, DaveAI', {
@@ -1478,7 +1548,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     h: 0.3,
     fontSize: 10.5,
     bold: true,
-    color: 'E2E8F0',
+    color: TEXT_MAIN,
     align: 'right',
     fontFace: FONT_FACE,
   });
@@ -1491,14 +1561,14 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     'Credits used across voice and WhatsApp'
   );
 
-  // Clean flat dark hero strip (no rounded border clutter)
+  // Clean flat tinted hero strip matching strict light theme
   slide2Overview.addShape(pptx.ShapeType.rect, {
     x: MARGIN_LEFT,
     y: 1.48,
     w: SLIDE_USABLE_WIDTH,
     h: 1.42,
-    fill: { color: DARK_BG },
-    line: { color: DARK_BG, width: 0 },
+    fill: { color: TINT_SURFACE },
+    line: { color: HAIRLINE, width: 0.75 },
   });
   slide2Overview.addText('TOTAL CREDITS USED', {
     x: MARGIN_LEFT + 0.4,
@@ -1517,7 +1587,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     h: 0.72,
     fontSize: 40,
     bold: true,
-    color: 'FFFFFF',
+    color: TEXT_MAIN,
     fontFace: FONT_FACE,
   });
   slide2Overview.addText(metrics.periodStr, {
@@ -1527,7 +1597,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     h: 0.3,
     fontSize: 13,
     bold: true,
-    color: 'FFFFFF',
+    color: TEXT_MAIN,
     align: 'right',
     fontFace: FONT_FACE,
   });
@@ -1539,7 +1609,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
       w: 5.4,
       h: 0.28,
       fontSize: 10.5,
-      color: 'CBD5E1',
+      color: TEXT_SECONDARY,
       align: 'right',
       fontFace: FONT_FACE,
     }
@@ -1709,6 +1779,8 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
       chartColors: [BRAND_ORANGE],
       showValue: true,
       dataLabelFontSize: 11,
+      dataLabelColor: TEXT_MAIN,
+      dataLabelPosition: 'outEnd',
       dataLabelFormatCode: '#,##,##0',
       valAxisMinVal: 0,
       catAxisLabelColor: TEXT_MAIN,
@@ -1786,6 +1858,8 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
       chartColors: [BRAND_PURPLE],
       showValue: true,
       dataLabelFontSize: 11,
+      dataLabelColor: TEXT_MAIN,
+      dataLabelPosition: 'outEnd',
       dataLabelFormatCode: '#,##,##0',
       valAxisMinVal: 0,
       catAxisLabelColor: TEXT_MAIN,
@@ -1859,6 +1933,8 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
       chartColors: [ACCENT_EMERALD],
       showValue: true,
       dataLabelFontSize: 11,
+      dataLabelColor: TEXT_MAIN,
+      dataLabelPosition: 'outEnd',
       dataLabelFormatCode: '#,##,##0',
       valAxisMinVal: 0,
       catAxisLabelColor: TEXT_MAIN,
@@ -1930,6 +2006,8 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
       chartColors: [ACCENT_TEAL],
       showValue: true,
       dataLabelFontSize: 11,
+      dataLabelColor: TEXT_MAIN,
+      dataLabelPosition: 'outEnd',
       dataLabelFormatCode: '#,##,##0',
       valAxisMinVal: 0,
       catAxisLabelColor: TEXT_MAIN,
@@ -2052,20 +2130,30 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     ]);
   } else {
     const s5Headline = `Monthly credits peaked in ${peakMonth.monthLabel} at ${formatNum(Math.round(peakMonth.totalCredits))} credits`;
-    const slide5 = createSlide('Monthly Trend', s5Headline, 'Month-over-month trajectory across Voice and WhatsApp channels.');
+    const hasVoiceM = metrics.voiceCredits >= 1;
+    const hasWaM = metrics.whatsAppCredits >= 1;
 
-    const s5ChartData = [
-      {
+    const s5Sub = 'Month-over-month Voice vs WhatsApp credit comparison (each channel starts from 0).';
+    const slide5 = createSlide('Monthly Trend', s5Headline, s5Sub);
+
+    const s5ChartData: { name: string; labels: string[]; values: number[] }[] = [];
+    const s5Colors: string[] = [];
+    if (hasVoiceM) {
+      s5ChartData.push({
         name: 'Voice Credits',
         labels: metrics.monthlyTrends.map(m => m.monthLabel),
         values: metrics.monthlyTrends.map(m => Math.round(m.voiceCredits)),
-      },
-      {
+      });
+      s5Colors.push(BRAND_PURPLE);
+    }
+    if (hasWaM) {
+      s5ChartData.push({
         name: 'WhatsApp Credits',
         labels: metrics.monthlyTrends.map(m => m.monthLabel),
         values: metrics.monthlyTrends.map(m => Math.round(m.whatsAppCredits)),
-      },
-    ];
+      });
+      s5Colors.push(ACCENT_EMERALD);
+    }
 
     slide5.addChart(pptx.ChartType.bar, s5ChartData, {
       x: MARGIN_LEFT,
@@ -2073,16 +2161,18 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
       w: SLIDE_USABLE_WIDTH,
       h: 5.15,
       barDir: 'col',
-      barGrouping: 'stacked',
-      chartColors: [BRAND_PURPLE, ACCENT_EMERALD],
+      barGrouping: 'clustered',
+      chartColors: s5Colors,
       showValue: true,
       dataLabelFontSize: 10,
+      dataLabelColor: TEXT_MAIN,
+      dataLabelPosition: 'outEnd',
       dataLabelFormatCode: '#,##,##0',
       valAxisLabelFormatCode: '#,##,##0',
       valAxisMinVal: 0,
       catAxisLabelColor: TEXT_MAIN,
       valGridLine: { style: 'none' },
-      showLegend: true,
+      showLegend: s5ChartData.length > 1,
       legendPos: 't',
       legendFontSize: 11,
       legendColor: TEXT_MAIN,
@@ -2160,37 +2250,50 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
   });
 
   const topChartReversed = [...top8Objs].reverse();
+  const hasVoiceTop = topChartReversed.some(o => Math.round(o.voiceCredits) > 0);
+  const hasWaTop = topChartReversed.some(o => Math.round(o.whatsAppCredits) > 0);
+  const topChartSeries: { name: string; labels: string[]; values: number[] }[] = [];
+  const topChartColors: string[] = [];
+
+  if (hasVoiceTop) {
+    topChartSeries.push({
+      name: 'Voice',
+      labels: topChartReversed.map(o => o.objective.length > 26 ? o.objective.slice(0, 24) + '…' : o.objective),
+      values: topChartReversed.map(o => Math.round(o.voiceCredits)),
+    });
+    topChartColors.push(BRAND_PURPLE);
+  }
+  if (hasWaTop) {
+    topChartSeries.push({
+      name: 'WhatsApp',
+      labels: topChartReversed.map(o => o.objective.length > 26 ? o.objective.slice(0, 24) + '…' : o.objective),
+      values: topChartReversed.map(o => Math.round(o.whatsAppCredits)),
+    });
+    topChartColors.push(ACCENT_EMERALD);
+  }
+
   slideTopObj.addChart(
     pptx.ChartType.bar,
-    [
-      {
-        name: 'Voice',
-        labels: topChartReversed.map(o => o.objective.length > 26 ? o.objective.slice(0, 24) + '…' : o.objective),
-        values: topChartReversed.map(o => Math.round(o.voiceCredits)),
-      },
-      {
-        name: 'WhatsApp',
-        labels: topChartReversed.map(o => o.objective.length > 26 ? o.objective.slice(0, 24) + '…' : o.objective),
-        values: topChartReversed.map(o => Math.round(o.whatsAppCredits)),
-      },
-    ],
+    topChartSeries,
     {
       x: MARGIN_LEFT,
       y: 1.9,
       w: TOP_LEFT_W,
       h: 4.8,
       barDir: 'bar',
-      barGrouping: 'stacked',
-      chartColors: [BRAND_PURPLE, ACCENT_EMERALD],
+      barGrouping: 'clustered',
+      chartColors: topChartColors,
       showValue: true,
-      dataLabelFontSize: 9,
+      dataLabelFontSize: 9.5,
+      dataLabelColor: TEXT_MAIN,
+      dataLabelPosition: 'outEnd',
       dataLabelFormatCode: '#,##,##0',
       valAxisMinVal: 0,
       catAxisLabelColor: TEXT_MAIN,
       catAxisLabelFontSize: 9.5,
       valAxisLabelColor: TEXT_MUTED,
       valGridLine: { style: 'none' },
-      showLegend: true,
+      showLegend: topChartSeries.length > 1,
       legendPos: 't',
       legendFontSize: 10,
       legendColor: TEXT_MAIN,
@@ -2286,15 +2389,15 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     }
   );
 
-  // Right Dark Summary Panel (Matches "AMOUNT PAYABLE" box in Shared PDF Slide 9)
+  // Right Summary Panel (Strict Light Theme)
   const billRightX = MARGIN_LEFT + BILL_LEFT_W + 0.55;
   slideBilling.addShape(pptx.ShapeType.rect, {
     x: billRightX,
     y: 1.6,
     w: BILL_RIGHT_W,
     h: 4.9,
-    fill: { color: DARK_BG },
-    line: { color: DARK_BG, width: 0 },
+    fill: { color: TINT_SURFACE },
+    line: { color: HAIRLINE, width: 0.75 },
   });
   slideBilling.addText('AUDITED TOTAL CREDITS', {
     x: billRightX + 0.35,
@@ -2313,7 +2416,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     h: 0.65,
     fontSize: 34,
     bold: true,
-    color: 'FFFFFF',
+    color: TEXT_MAIN,
     fontFace: FONT_FACE,
   });
   slideBilling.addText(`by ${metrics.clientName}`, {
@@ -2322,7 +2425,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     w: BILL_RIGHT_W - 0.7,
     h: 0.3,
     fontSize: 12,
-    color: 'CBD5E1',
+    color: TEXT_SECONDARY,
     fontFace: FONT_FACE,
   });
   slideBilling.addShape(pptx.ShapeType.line, {
@@ -2330,7 +2433,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     y: 3.52,
     w: BILL_RIGHT_W - 0.7,
     h: 0,
-    line: { color: DARK_RULE, width: 0.75 },
+    line: { color: HAIRLINE, width: 0.75 },
   });
   slideBilling.addText(`Voice: ${metrics.voiceShare.toFixed(1)}% (${formatNum(Math.round(metrics.voiceCredits))} credits)`, {
     x: billRightX + 0.35,
@@ -2339,7 +2442,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     h: 0.28,
     fontSize: 11,
     bold: true,
-    color: 'FFFFFF',
+    color: BRAND_PURPLE,
     fontFace: FONT_FACE,
   });
   slideBilling.addText(`WhatsApp: ${metrics.whatsAppShare.toFixed(1)}% (${formatNum(Math.round(metrics.whatsAppCredits))} credits)`, {
@@ -2349,7 +2452,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     h: 0.28,
     fontSize: 11,
     bold: true,
-    color: 'FFFFFF',
+    color: ACCENT_EMERALD,
     fontFace: FONT_FACE,
   });
   slideBilling.addText(`Pre-sales ${metrics.preSalesShare.toFixed(1)}%  |  Post-sales ${metrics.postSalesShare.toFixed(1)}%`, {
@@ -2358,7 +2461,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     w: BILL_RIGHT_W - 0.7,
     h: 0.28,
     fontSize: 10.5,
-    color: '94A3B8',
+    color: TEXT_SECONDARY,
     fontFace: FONT_FACE,
   });
   slideBilling.addText(`Period: ${metrics.periodStr}`, {
@@ -2367,7 +2470,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     w: BILL_RIGHT_W - 0.7,
     h: 0.28,
     fontSize: 10,
-    color: '94A3B8',
+    color: TEXT_MUTED,
     fontFace: FONT_FACE,
   });
 
@@ -2440,15 +2543,15 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
   }
 
   // ═════════════════════════════════════════════════════════════════
-  // FINAL SLIDE: Dark Editorial Next Steps & Thank You
+  // FINAL SLIDE: Editorial Next Steps & Thank You (Strict Light Theme)
   // ═════════════════════════════════════════════════════════════════
   slideCounter++;
   const closingSlide = pptx.addSlide();
-  closingSlide.background = { color: DARK_BG };
+  closingSlide.background = { color: CANVAS_BG };
 
-  closingSlide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 4.444, h: 0.06, fill: { color: BRAND_ORANGE }, line: { color: BRAND_ORANGE, width: 0 } });
-  closingSlide.addShape(pptx.ShapeType.rect, { x: 4.444, y: 0, w: 4.444, h: 0.06, fill: { color: BRAND_PURPLE }, line: { color: BRAND_PURPLE, width: 0 } });
-  closingSlide.addShape(pptx.ShapeType.rect, { x: 8.888, y: 0, w: 4.445, h: 0.06, fill: { color: BRAND_INDIGO }, line: { color: BRAND_INDIGO, width: 0 } });
+  closingSlide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 4.444, h: 0.045, fill: { color: BRAND_ORANGE }, line: { color: BRAND_ORANGE, width: 0 } });
+  closingSlide.addShape(pptx.ShapeType.rect, { x: 4.444, y: 0, w: 4.444, h: 0.045, fill: { color: BRAND_PURPLE }, line: { color: BRAND_PURPLE, width: 0 } });
+  closingSlide.addShape(pptx.ShapeType.rect, { x: 8.888, y: 0, w: 4.445, h: 0.045, fill: { color: BRAND_INDIGO }, line: { color: BRAND_INDIGO, width: 0 } });
 
   closingSlide.addImage({
     data: DAVEAI_LOGO_DATA,
@@ -2476,7 +2579,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     h: 0.75,
     fontSize: 38,
     bold: true,
-    color: 'FFFFFF',
+    color: TEXT_MAIN,
     fontFace: FONT_FACE,
   });
 
@@ -2513,7 +2616,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
         y: nsY - 0.14,
         w: 11.633,
         h: 0,
-        line: { color: DARK_RULE, width: 0.75 },
+        line: { color: HAIRLINE, width: 0.75 },
       });
     }
     addIconMark(closingSlide, 0.85, nsY + 0.04, 0.44, step.color, step.icon);
@@ -2524,7 +2627,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
       h: 0.3,
       fontSize: 13.5,
       bold: true,
-      color: 'FFFFFF',
+      color: TEXT_MAIN,
       fontFace: FONT_FACE,
     });
     closingSlide.addText(step.desc, {
@@ -2533,7 +2636,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
       w: 10.8,
       h: 0.28,
       fontSize: 10.5,
-      color: 'CBD5E1',
+      color: TEXT_SECONDARY,
       fontFace: FONT_FACE,
     });
     nsY += 1.02;
@@ -2544,7 +2647,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     y: 6.55,
     w: 11.633,
     h: 0,
-    line: { color: DARK_RULE, width: 0.75 },
+    line: { color: HAIRLINE, width: 0.75 },
   });
   closingSlide.addText(`${metrics.clientName}  |  AutoNgage, DaveAI`, {
     x: 0.85,
@@ -2553,7 +2656,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     h: 0.3,
     fontSize: 10.5,
     bold: true,
-    color: 'CBD5E1',
+    color: TEXT_MAIN,
     fontFace: FONT_FACE,
   });
   closingSlide.addText(String(slideCounter), {
@@ -2563,7 +2666,7 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     h: 0.3,
     fontSize: 10,
     bold: true,
-    color: '94A3B8',
+    color: TEXT_MUTED,
     align: 'right',
     fontFace: FONT_FACE,
   });

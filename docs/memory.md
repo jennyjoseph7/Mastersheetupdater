@@ -303,3 +303,15 @@ images: { unoptimized: true },                 // No Next.js image optimization
 ## Experience Ledger
 
 <!-- Evidence-gated lessons from `.agents/skills/harness-reflect/SKILL.md`. Record only verified `Cue / Lesson / Evidence / Confidence` entries when a task reveals a reusable contrast; emit `NO_ENTRY` otherwise. -->
+
+### 2026-12-02 — Autobot Billing API (`api.autongage.com`) Origin, CSP & Pagination Cap
+- **Cue:** Adding or modifying direct browser fetches to `api.autongage.com` (or any Gryd DB endpoint) in `Mastersheetupdater`.
+- **Lesson:** In this workspace: (1) `proxy.ts` CSP `connect-src` must whitelist the domain; (2) `api.autongage.com` rejects `Origin: http://localhost:3000` with `412 Precondition Failed`, so dev must route through Next.js server-side `rewrites()` in `next.config.ts` (`/api-proxy/billing`), while static prod uses `https://api.autongage.com` directly; (3) never hardcode a low `maxPages` cap (e.g. `50`) — compute the ceiling dynamically from `total_number` on page 1.
+- **Evidence:** User hit CSP block, then `412 Unknown Origin: http://localhost:3000`, then silent 5,000-row truncation (`12,252` API vs `13,839` CSV across `5,509` debits).
+- **Confidence:** high — verified live against `api.autongage.com`, `next.config.ts`, and `app/credit-report/billing-api.ts`.
+
+### 2026-12-02 — PPTX (`pptxgenjs`) Editorial Theme & Clustered Zero-Based Charts
+- **Cue:** Generating or modifying PowerPoint decks in `app/credit-report/credit-utils.ts` (or any `pptxgenjs` export).
+- **Lesson:** Apply `.agents/rules/ui-design-standards.md` §4 (no rounded card wrappers, top accent bars, or pill badges) and enforce one strict canvas theme across Cover, data, and Closing slides (`#FFFFFF` + `0.75pt #E5E7EB` hairlines). For multi-channel `pptxgenjs` bar/column charts, use `barGrouping: 'clustered'` with `dataLabelPosition: 'outEnd'` and `dataLabelColor: '#0F172A'` instead of `'stacked'` so every series starts from `0` and low-share series (e.g. WhatsApp <2%) remain visible without clipped labels.
+- **Evidence:** User corrected AI-slop cards/pills, dark-vs-light Cover/Closing mismatch, invisible `<1px` stacked WhatsApp bars (`65` vs `41,351`), and `1,530` floating above `24,548` on Slide 7.
+- **Confidence:** high — verified via `JSZip` XML inspection (`Charts: 6, Stacked charts: 0`) and `npm run build`.
