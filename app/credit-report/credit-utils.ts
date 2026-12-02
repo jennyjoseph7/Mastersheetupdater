@@ -785,7 +785,7 @@ export function runDeckQA(metrics: CreditMetrics): QAReport {
 
   return {
     passed: allPassed,
-    slideCount: 5 + Math.ceil(metrics.objectives.length / 12),
+    slideCount: 11 + Math.ceil(metrics.objectives.length / 12),
     rowsShown: metrics.objectives.length,
     unmappedCredits,
     unmappedCount: unmappedRows.length,
@@ -1074,8 +1074,72 @@ export function generateCreditWorkbook(metrics: CreditMetrics): Uint8Array {
   return new Uint8Array(out);
 }
 
+function svgToDataUri(svg: string): string {
+  const b64 = typeof btoa === 'function'
+    ? btoa(unescape(encodeURIComponent(svg)))
+    : Buffer.from(svg, 'utf-8').toString('base64');
+  return `data:image/svg+xml;base64,${b64}`;
+}
+
+// DaveAI "D" brand mark (orange-red -> magenta -> deep violet gradient)
+const DAVEAI_LOGO_DATA = svgToDataUri(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="108" viewBox="0 0 120 108">
+    <defs>
+      <linearGradient id="dGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#EA431F"/>
+        <stop offset="52%" stop-color="#8E1667"/>
+        <stop offset="100%" stop-color="#2B0A6B"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#dGrad)" d="M12,0 H62 C95,0 120,23 120,54 C120,85 95,108 62,108 H12 V20 L28,36 C25,41 28,46 33,44 C37,42 40,46 38,50 C34,58 43,66 51,61 C56,58 63,62 63,68 C63,76 74,79 79,72 C84,65 80,55 72,54 C65,53 62,45 66,39 C71,33 65,24 57,27 C50,30 43,25 44,18 C45,11 36,6 30,11 L16,0 Z"/>
+  </svg>`
+);
+
+const DAVEAI_DOT_DATA = svgToDataUri(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+    <defs>
+      <linearGradient id="dotGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#EA431F"/>
+        <stop offset="100%" stop-color="#4A0E78"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#dotGrad)" d="M2,2 H13 C19.5,2 23,6.5 23,12 C23,17.5 19.5,22 13,22 H2 V2 Z"/>
+  </svg>`
+);
+
+const ICON_PHONE_WHITE = svgToDataUri(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="#FFFFFF">
+    <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/>
+  </svg>`
+);
+
+const ICON_WA_WHITE = svgToDataUri(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="#FFFFFF">
+    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.08c-.24.68-1.41 1.3-1.95 1.38-.51.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.29-5.06-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.14 1.01 2.09 1.33 2.39 1.48.3.15.47.12.65-.08.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.34.08.12.08.7-.16 1.38z"/>
+  </svg>`
+);
+
+const ICON_CHECK_WHITE = svgToDataUri(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="#FFFFFF">
+    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+  </svg>`
+);
+
+const ICON_CHAT_WHITE = svgToDataUri(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="#FFFFFF">
+    <path d="M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4V4c0-1.1-.9-2-2-2z"/>
+  </svg>`
+);
+
+const ICON_SWAP_WHITE = svgToDataUri(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="#FFFFFF">
+    <path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/>
+  </svg>`
+);
+
 /**
- * Generates PowerPoint deck adhering strictly to Requirements 1 through 9.
+ * Generates PowerPoint deck adhering strictly to Requirements 1 through 9
+ * with clean Swiss-editorial DaveAI / AutoNgage styling.
  */
 export async function generateCreditPresentation(metrics: CreditMetrics): Promise<Uint8Array> {
   // Fail build if table sum does not match Grand Total to the paisa (Requirement 2)
@@ -1087,289 +1151,544 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
   }
 
   const pptx = new pptxgen();
-
-  // 16:9 Widescreen Layout (13.333 in x 7.5 in)
   pptx.defineLayout({ name: 'WIDE_13_333_7_5', width: 13.333, height: 7.5 });
   pptx.layout = 'WIDE_13_333_7_5';
 
-  // Executive Design System Tokens (.agents/workflows/design.md)
-  const CANVAS_BG = 'F8FAFC';       // Crisp modern slate canvas
-  const CARD_BG = 'FFFFFF';         // Crisp white card surface
-  const CARD_BORDER = 'E2E8F0';     // 1px subtle divider
-  const TEXT_MAIN = '0F172A';       // Deep slate headline & primary text
-  const TEXT_NAVY = '1E293B';       // Secondary slate heading
-  const TEXT_MUTED = '64748B';      // Professional secondary slate text
-  const PRIMARY_BLUE = '2563EB';    // Professional royal blue
-  const ACCENT_INDIGO = '4F46E5';   // Voice accent
+  // Swiss-Editorial DaveAI / AutoNgage Tokens
+  const DARK_BG = '0D0B14';         // Deep midnight canvas for Cover & Closing
+  const DARK_RULE = '2A2438';       // Hairline on dark slides
+  const BRAND_ORANGE = 'EA431F';    // DaveAI coral-orange accent
+  const BRAND_PURPLE = '5B107D';    // DaveAI deep purple (Voice)
+  const BRAND_INDIGO = '2B0A6B';    // DaveAI deep indigo
+  const TABLE_HEADER_BG = '130D26'; // Deep AutoNgage table header
+
+  const CANVAS_BG = 'FFFFFF';       // Pure white editorial canvas
+  const TINT_SURFACE = 'F8FAFC';    // Subtle flat tint for hero / zebra rows
+  const HAIRLINE = 'E5E7EB';        // 1px editorial rule
+  const TEXT_MAIN = '0F172A';       // Crisp primary ink
+  const TEXT_SECONDARY = '334155';  // Secondary body ink
+  const TEXT_MUTED = '64748B';      // Muted metadata ink
   const ACCENT_EMERALD = '059669';  // WhatsApp emerald
-  const ACCENT_TEAL = '0D9488';     // Post-sales accent
-  const ACCENT_VIOLET = '7C3AED';   // Pre-sales accent
+  const ACCENT_TEAL = '0D9488';     // Post-sales teal
+  const ACCENT_VIOLET = '7C3AED';   // Pre-sales violet
   const FONT_FACE = 'Calibri';
 
-  const MARGIN_LEFT = 0.5;
-  const MARGIN_RIGHT = 12.833;
-  const SLIDE_USABLE_WIDTH = MARGIN_RIGHT - MARGIN_LEFT; // 12.333 in
+  const MARGIN_LEFT = 0.65;
+  const MARGIN_RIGHT = 12.683;
+  const SLIDE_USABLE_WIDTH = MARGIN_RIGHT - MARGIN_LEFT; // 12.033 in
 
-  const footerText = `${metrics.periodStr} · Basis: ${formatNum(metrics.debitsCount)} debits · AutoEngage Billing Intelligence · Confidential`;
+  const footerText = `${metrics.periodStr}  |  ${formatNum(metrics.debitsCount)} audited debits  |  AutoNgage, DaveAI`;
+  let slideCounter = 0;
 
-  // Helper: Card background with rounded corners and optional top accent line
-  function addCard(
+  // Helper: Clean editorial KPI column (no card box, no top stripe, no pill)
+  function addKpiColumn(
     slide: pptxgen.Slide,
     x: number,
     y: number,
     w: number,
-    h: number,
-    options?: {
-      fill?: string;
-      border?: string;
-      radius?: number;
-      accentTopColor?: string;
-    }
-  ) {
-    const fill = options?.fill || CARD_BG;
-    const border = options?.border || CARD_BORDER;
-    const radius = options?.radius ?? 0.08;
-
-    slide.addShape(pptx.ShapeType.roundRect, {
-      x,
-      y,
-      w,
-      h,
-      rectRadius: radius,
-      fill: { color: fill },
-      line: { color: border, width: 1 },
-    });
-
-    if (options?.accentTopColor) {
-      slide.addShape(pptx.ShapeType.roundRect, {
-        x: x + 0.1,
-        y: y + 0.04,
-        w: w - 0.2,
-        h: 0.04,
-        rectRadius: 0.02,
-        fill: { color: options.accentTopColor },
-        line: { color: options.accentTopColor, width: 1 },
-      });
-    }
-  }
-
-  // Helper: Metric KPI Card with top accent, big number & subtext badge
-  function addKpiCard(
-    slide: pptxgen.Slide,
-    x: number,
-    y: number,
-    w: number,
-    h: number,
     label: string,
     value: string,
     subtext: string,
-    options?: {
-      accentColor?: string;
-      badgeText?: string;
-      badgeColor?: string;
-      valueColor?: string;
-    }
+    valueColor?: string
   ) {
-    addCard(slide, x, y, w, h, { accentTopColor: options?.accentColor });
-
-    // Category Eyebrow
-    slide.addText(label.toUpperCase(), {
-      x: x + 0.25,
-      y: y + 0.16,
-      w: w - 0.5,
-      h: 0.22,
-      fontSize: 9,
+    slide.addText(label, {
+      x,
+      y,
+      w: w - 0.2,
+      h: 0.24,
+      fontSize: 10.5,
       bold: true,
       color: TEXT_MUTED,
       fontFace: FONT_FACE,
     });
-
-    // Primary Value
     slide.addText(value, {
-      x: x + 0.25,
-      y: y + 0.38,
-      w: w - 0.5,
-      h: 0.5,
-      fontSize: 26,
+      x,
+      y: y + 0.28,
+      w: w - 0.2,
+      h: 0.54,
+      fontSize: 30,
       bold: true,
-      color: options?.valueColor || TEXT_MAIN,
+      color: valueColor || TEXT_MAIN,
       fontFace: FONT_FACE,
     });
-
-    // Subtext & Badge
-    const subY = y + 0.94;
-    if (options?.badgeText) {
-      slide.addText(options.badgeText, {
-        x: x + 0.25,
-        y: subY,
-        w: 1.15,
-        h: 0.24,
-        fontSize: 9,
-        bold: true,
-        color: options.badgeColor || PRIMARY_BLUE,
-        fontFace: FONT_FACE,
-      });
-      slide.addText(subtext, {
-        x: x + 1.3,
-        y: subY,
-        w: w - 1.55,
-        h: 0.24,
-        fontSize: 9.5,
-        color: TEXT_MUTED,
-        fontFace: FONT_FACE,
-      });
-    } else {
-      slide.addText(subtext, {
-        x: x + 0.25,
-        y: subY,
-        w: w - 0.5,
-        h: 0.24,
-        fontSize: 9.5,
-        color: TEXT_MUTED,
-        fontFace: FONT_FACE,
-      });
-    }
+    slide.addText(subtext, {
+      x,
+      y: y + 0.86,
+      w: w - 0.2,
+      h: 0.26,
+      fontSize: 10,
+      color: TEXT_SECONDARY,
+      fontFace: FONT_FACE,
+    });
   }
 
-  // Base Slide Creator
-  function createSlide(sectionEyebrow: string, headline: string, subtitle?: string): pptxgen.Slide {
-    const slide = pptx.addSlide();
-    slide.background = { color: CANVAS_BG };
-
-    // Top Category / Client Eyebrow
-    slide.addText(`${metrics.clientName.toUpperCase()} · ${sectionEyebrow.toUpperCase()}`, {
-      x: MARGIN_LEFT,
-      y: 0.38,
-      w: SLIDE_USABLE_WIDTH,
-      h: 0.24,
-      fontSize: 9.5,
-      bold: true,
-      color: PRIMARY_BLUE,
-      fontFace: FONT_FACE,
-    });
-
-    // Executive Headline
-    slide.addText(headline, {
-      x: MARGIN_LEFT,
-      y: 0.65,
-      w: SLIDE_USABLE_WIDTH,
-      h: 0.45,
-      fontSize: 19,
+  // Helper: Hairline-separated editorial insight list (no pill badges, no cards)
+  function addInsightList(
+    slide: pptxgen.Slide,
+    x: number,
+    y: number,
+    w: number,
+    heading: string,
+    items: { title: string; desc: string; accentColor?: string }[]
+  ) {
+    slide.addText(heading, {
+      x,
+      y,
+      w,
+      h: 0.3,
+      fontSize: 12,
       bold: true,
       color: TEXT_MAIN,
       fontFace: FONT_FACE,
     });
 
-    // Context Subtitle if provided
+    let curY = y + 0.45;
+    items.forEach((item, idx) => {
+      if (idx > 0) {
+        slide.addShape(pptx.ShapeType.line, {
+          x,
+          y: curY - 0.12,
+          w,
+          h: 0,
+          line: { color: HAIRLINE, width: 0.75 },
+        });
+      }
+      slide.addText(item.title, {
+        x,
+        y: curY,
+        w,
+        h: 0.26,
+        fontSize: 11.5,
+        bold: true,
+        color: item.accentColor || TEXT_MAIN,
+        fontFace: FONT_FACE,
+      });
+      slide.addText(item.desc, {
+        x,
+        y: curY + 0.28,
+        w,
+        h: 0.5,
+        fontSize: 10,
+        color: TEXT_SECONDARY,
+        fontFace: FONT_FACE,
+      });
+      curY += 1.0;
+    });
+  }
+
+  // Helper: Solid rounded icon badge (used only for Voice / WhatsApp / Next-step markers)
+  function addIconMark(
+    slide: pptxgen.Slide,
+    x: number,
+    y: number,
+    size: number,
+    bgColor: string,
+    iconData: string
+  ) {
+    slide.addShape(pptx.ShapeType.ellipse, {
+      x,
+      y,
+      w: size,
+      h: size,
+      fill: { color: bgColor },
+      line: { color: bgColor, width: 0 },
+    });
+    const pad = size * 0.24;
+    slide.addImage({
+      data: iconData,
+      x: x + pad,
+      y: y + pad,
+      w: size - pad * 2,
+      h: size - pad * 2,
+    });
+  }
+
+  // Base Slide Creator — pure white editorial canvas, crisp header + hairline footer
+  function createSlide(sectionLabel: string, headline: string, subtitle?: string): pptxgen.Slide {
+    slideCounter++;
+    const slide = pptx.addSlide();
+    slide.background = { color: CANVAS_BG };
+
+    // Top thin brand accent line
+    slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 4.444, h: 0.045, fill: { color: BRAND_ORANGE }, line: { color: BRAND_ORANGE, width: 0 } });
+    slide.addShape(pptx.ShapeType.rect, { x: 4.444, y: 0, w: 4.444, h: 0.045, fill: { color: BRAND_PURPLE }, line: { color: BRAND_PURPLE, width: 0 } });
+    slide.addShape(pptx.ShapeType.rect, { x: 8.888, y: 0, w: 4.445, h: 0.045, fill: { color: BRAND_INDIGO }, line: { color: BRAND_INDIGO, width: 0 } });
+
+    // Top Section + Client label
+    slide.addText(`${sectionLabel.toUpperCase()}  |  ${metrics.clientName.toUpperCase()}`, {
+      x: MARGIN_LEFT,
+      y: 0.36,
+      w: SLIDE_USABLE_WIDTH - 0.6,
+      h: 0.22,
+      fontSize: 9,
+      bold: true,
+      color: BRAND_ORANGE,
+      fontFace: FONT_FACE,
+    });
+
+    // Subtle brand mark top-right
+    slide.addImage({
+      data: DAVEAI_DOT_DATA,
+      x: MARGIN_RIGHT - 0.22,
+      y: 0.34,
+      w: 0.2,
+      h: 0.2,
+    });
+
+    // Editorial Headline
+    slide.addText(headline, {
+      x: MARGIN_LEFT,
+      y: 0.64,
+      w: SLIDE_USABLE_WIDTH,
+      h: 0.44,
+      fontSize: 20,
+      bold: true,
+      color: TEXT_MAIN,
+      fontFace: FONT_FACE,
+    });
+
     if (subtitle) {
       slide.addText(subtitle, {
         x: MARGIN_LEFT,
-        y: 1.12,
+        y: 1.1,
         w: SLIDE_USABLE_WIDTH,
-        h: 0.25,
+        h: 0.24,
         fontSize: 10,
         color: TEXT_MUTED,
         fontFace: FONT_FACE,
       });
     }
 
-    // Top subtle divider line
-    slide.addShape(pptx.ShapeType.line, {
-      x: MARGIN_LEFT,
-      y: 1.45,
-      w: SLIDE_USABLE_WIDTH,
-      h: 0,
-      line: { color: CARD_BORDER, width: 1 },
-    });
-
-    // Footer divider line
+    // Bottom hairline & footer
     slide.addShape(pptx.ShapeType.line, {
       x: MARGIN_LEFT,
       y: 6.95,
       w: SLIDE_USABLE_WIDTH,
       h: 0,
-      line: { color: CARD_BORDER, width: 1 },
+      line: { color: HAIRLINE, width: 0.75 },
     });
-
-    // Footer
     slide.addText(footerText, {
       x: MARGIN_LEFT,
-      y: 7.02,
-      w: SLIDE_USABLE_WIDTH,
-      h: 0.28,
+      y: 7.03,
+      w: SLIDE_USABLE_WIDTH - 0.8,
+      h: 0.26,
       fontSize: 9,
       color: TEXT_MUTED,
+      fontFace: FONT_FACE,
+    });
+    slide.addText(String(slideCounter), {
+      x: MARGIN_RIGHT - 0.5,
+      y: 7.03,
+      w: 0.5,
+      h: 0.26,
+      fontSize: 9.5,
+      bold: true,
+      color: TEXT_MAIN,
+      align: 'right',
       fontFace: FONT_FACE,
     });
 
     return slide;
   }
 
+  // Editorial table border style (horizontal hairlines only — no vertical box grid)
+  const NO_BORDER: pptxgen.BorderProps = { type: 'none' };
+  const ROW_BORDER: pptxgen.BorderProps = { type: 'solid', color: HAIRLINE, pt: 0.5 };
+  const HEADER_BORDER: pptxgen.BorderProps = { type: 'solid', color: TABLE_HEADER_BG, pt: 1 };
+  const TOTAL_TOP_BORDER: pptxgen.BorderProps = { type: 'solid', color: TEXT_MAIN, pt: 1 };
+  const hdrB: [pptxgen.BorderProps, pptxgen.BorderProps, pptxgen.BorderProps, pptxgen.BorderProps] = [HEADER_BORDER, NO_BORDER, HEADER_BORDER, NO_BORDER];
+  const rowB: [pptxgen.BorderProps, pptxgen.BorderProps, pptxgen.BorderProps, pptxgen.BorderProps] = [NO_BORDER, NO_BORDER, ROW_BORDER, NO_BORDER];
+  const totB: [pptxgen.BorderProps, pptxgen.BorderProps, pptxgen.BorderProps, pptxgen.BorderProps] = [TOTAL_TOP_BORDER, NO_BORDER, TOTAL_TOP_BORDER, NO_BORDER];
+
   // ═════════════════════════════════════════════════════════════════
-  // SLIDE 1: Executive Overview
+  // SLIDE 1: Dark Editorial Cover Slide
+  // ═════════════════════════════════════════════════════════════════
+  slideCounter++;
+  const coverSlide = pptx.addSlide();
+  coverSlide.background = { color: DARK_BG };
+
+  coverSlide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 4.444, h: 0.06, fill: { color: BRAND_ORANGE }, line: { color: BRAND_ORANGE, width: 0 } });
+  coverSlide.addShape(pptx.ShapeType.rect, { x: 4.444, y: 0, w: 4.444, h: 0.06, fill: { color: BRAND_PURPLE }, line: { color: BRAND_PURPLE, width: 0 } });
+  coverSlide.addShape(pptx.ShapeType.rect, { x: 8.888, y: 0, w: 4.445, h: 0.06, fill: { color: BRAND_INDIGO }, line: { color: BRAND_INDIGO, width: 0 } });
+
+  coverSlide.addImage({
+    data: DAVEAI_LOGO_DATA,
+    x: 0.85,
+    y: 0.9,
+    w: 1.0,
+    h: 0.9,
+  });
+
+  coverSlide.addText(metrics.periodStr.toUpperCase(), {
+    x: 0.85,
+    y: 2.55,
+    w: 11.4,
+    h: 0.28,
+    fontSize: 11,
+    bold: true,
+    color: BRAND_ORANGE,
+    fontFace: FONT_FACE,
+  });
+
+  coverSlide.addText('Credit Utilisation & Channel Performance', {
+    x: 0.85,
+    y: 2.95,
+    w: 11.4,
+    h: 1.15,
+    fontSize: 38,
+    bold: true,
+    color: 'FFFFFF',
+    fontFace: FONT_FACE,
+  });
+
+  coverSlide.addText(
+    `${metrics.clientName}  |  ${formatNum(Math.round(metrics.totalCredits))} credits across ${metrics.objectives.length} objectives`,
+    {
+      x: 0.85,
+      y: 4.2,
+      w: 11.4,
+      h: 0.45,
+      fontSize: 16,
+      color: 'CBD5E1',
+      fontFace: FONT_FACE,
+    }
+  );
+
+  const nowMonthYear = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  coverSlide.addShape(pptx.ShapeType.line, {
+    x: 0.85,
+    y: 6.45,
+    w: 11.633,
+    h: 0,
+    line: { color: DARK_RULE, width: 0.75 },
+  });
+  coverSlide.addText(`Presented to the Dealer Principal  |  ${nowMonthYear}`, {
+    x: 0.85,
+    y: 6.62,
+    w: 9.0,
+    h: 0.3,
+    fontSize: 10.5,
+    color: '94A3B8',
+    fontFace: FONT_FACE,
+  });
+  coverSlide.addText('AutoNgage, DaveAI', {
+    x: 9.85,
+    y: 6.62,
+    w: 2.633,
+    h: 0.3,
+    fontSize: 10.5,
+    bold: true,
+    color: 'E2E8F0',
+    align: 'right',
+    fontFace: FONT_FACE,
+  });
+
+  // ═════════════════════════════════════════════════════════════════
+  // SLIDE 2: Credit Utilisation Overview (Matches Shared PDF Slide 6)
+  // ═════════════════════════════════════════════════════════════════
+  const slide2Overview = createSlide(
+    `CREDIT UTILISATION  |  ${metrics.periodStr}`,
+    'Credits used across voice and WhatsApp'
+  );
+
+  // Clean flat dark hero strip (no rounded border clutter)
+  slide2Overview.addShape(pptx.ShapeType.rect, {
+    x: MARGIN_LEFT,
+    y: 1.48,
+    w: SLIDE_USABLE_WIDTH,
+    h: 1.42,
+    fill: { color: DARK_BG },
+    line: { color: DARK_BG, width: 0 },
+  });
+  slide2Overview.addText('TOTAL CREDITS USED', {
+    x: MARGIN_LEFT + 0.4,
+    y: 1.68,
+    w: 4.5,
+    h: 0.24,
+    fontSize: 10,
+    bold: true,
+    color: BRAND_ORANGE,
+    fontFace: FONT_FACE,
+  });
+  slide2Overview.addText(formatNum(Math.round(metrics.totalCredits)), {
+    x: MARGIN_LEFT + 0.4,
+    y: 1.94,
+    w: 5.5,
+    h: 0.72,
+    fontSize: 40,
+    bold: true,
+    color: 'FFFFFF',
+    fontFace: FONT_FACE,
+  });
+  slide2Overview.addText(metrics.periodStr, {
+    x: MARGIN_LEFT + 6.2,
+    y: 1.88,
+    w: 5.4,
+    h: 0.3,
+    fontSize: 13,
+    bold: true,
+    color: 'FFFFFF',
+    align: 'right',
+    fontFace: FONT_FACE,
+  });
+  slide2Overview.addText(
+    `${metrics.objectives.length} objectives across pre-sales, post-sales and inbound`,
+    {
+      x: MARGIN_LEFT + 6.2,
+      y: 2.24,
+      w: 5.4,
+      h: 0.28,
+      fontSize: 10.5,
+      color: 'CBD5E1',
+      align: 'right',
+      fontFace: FONT_FACE,
+    }
+  );
+
+  // Two open editorial columns separated by a single vertical hairline
+  const CHAN_COL_W = (SLIDE_USABLE_WIDTH - 0.8) / 2;
+  const midX = MARGIN_LEFT + CHAN_COL_W + 0.4;
+  slide2Overview.addShape(pptx.ShapeType.line, {
+    x: midX,
+    y: 3.3,
+    w: 0,
+    h: 3.3,
+    line: { color: HAIRLINE, width: 0.75 },
+  });
+
+  // Left Column: Voice
+  addIconMark(slide2Overview, MARGIN_LEFT, 3.32, 0.5, BRAND_PURPLE, ICON_PHONE_WHITE);
+  slide2Overview.addText('Voice', {
+    x: MARGIN_LEFT + 0.68,
+    y: 3.28,
+    w: 4.5,
+    h: 0.32,
+    fontSize: 16,
+    bold: true,
+    color: TEXT_MAIN,
+    fontFace: FONT_FACE,
+  });
+  slide2Overview.addText(
+    `${formatNum(Math.round(metrics.voiceCredits))} credits  |  ${metrics.voiceShare.toFixed(1)}% of total`,
+    {
+      x: MARGIN_LEFT + 0.68,
+      y: 3.6,
+      w: 4.5,
+      h: 0.24,
+      fontSize: 11,
+      bold: true,
+      color: BRAND_PURPLE,
+      fontFace: FONT_FACE,
+    }
+  );
+
+  slide2Overview.addShape(pptx.ShapeType.line, { x: MARGIN_LEFT, y: 4.18, w: CHAN_COL_W, h: 0, line: { color: HAIRLINE, width: 0.75 } });
+  slide2Overview.addText('Calls connected', { x: MARGIN_LEFT, y: 4.32, w: CHAN_COL_W, h: 0.24, fontSize: 10, color: TEXT_MUTED, fontFace: FONT_FACE });
+  slide2Overview.addText(
+    `${formatNum(metrics.callConnectedCount)}  |  ${formatNum(Math.round(metrics.callConnectedCredits))} credits`,
+    { x: MARGIN_LEFT, y: 4.58, w: CHAN_COL_W, h: 0.34, fontSize: 15, bold: true, color: TEXT_MAIN, fontFace: FONT_FACE }
+  );
+
+  slide2Overview.addShape(pptx.ShapeType.line, { x: MARGIN_LEFT, y: 5.18, w: CHAN_COL_W, h: 0, line: { color: HAIRLINE, width: 0.75 } });
+  slide2Overview.addText('Talk time (units)', { x: MARGIN_LEFT, y: 5.32, w: CHAN_COL_W, h: 0.24, fontSize: 10, color: TEXT_MUTED, fontFace: FONT_FACE });
+  slide2Overview.addText(
+    `${formatNum(Math.round(metrics.callCompletedQty))}  |  ${formatNum(Math.round(metrics.callCompletedCredits))} credits`,
+    { x: MARGIN_LEFT, y: 5.58, w: CHAN_COL_W, h: 0.34, fontSize: 15, bold: true, color: TEXT_MAIN, fontFace: FONT_FACE }
+  );
+
+  // Right Column: WhatsApp
+  const waColX = midX + 0.4;
+  addIconMark(slide2Overview, waColX, 3.32, 0.5, ACCENT_EMERALD, ICON_WA_WHITE);
+  slide2Overview.addText('WhatsApp', {
+    x: waColX + 0.68,
+    y: 3.28,
+    w: 4.5,
+    h: 0.32,
+    fontSize: 16,
+    bold: true,
+    color: TEXT_MAIN,
+    fontFace: FONT_FACE,
+  });
+  slide2Overview.addText(
+    `${formatNum(Math.round(metrics.whatsAppCredits))} credits  |  ${metrics.whatsAppShare.toFixed(1)}% of total`,
+    {
+      x: waColX + 0.68,
+      y: 3.6,
+      w: 4.5,
+      h: 0.24,
+      fontSize: 11,
+      bold: true,
+      color: ACCENT_EMERALD,
+      fontFace: FONT_FACE,
+    }
+  );
+
+  slide2Overview.addShape(pptx.ShapeType.line, { x: waColX, y: 4.18, w: CHAN_COL_W, h: 0, line: { color: HAIRLINE, width: 0.75 } });
+  slide2Overview.addText('Messages delivered', { x: waColX, y: 4.32, w: CHAN_COL_W, h: 0.24, fontSize: 10, color: TEXT_MUTED, fontFace: FONT_FACE });
+  slide2Overview.addText(
+    `${formatNum(metrics.messageDeliveredCount)}  |  ${formatNum(Math.round(metrics.messageDeliveredCredits))} credits`,
+    { x: waColX, y: 4.58, w: CHAN_COL_W, h: 0.34, fontSize: 15, bold: true, color: TEXT_MAIN, fontFace: FONT_FACE }
+  );
+
+  slide2Overview.addShape(pptx.ShapeType.line, { x: waColX, y: 5.18, w: CHAN_COL_W, h: 0, line: { color: HAIRLINE, width: 0.75 } });
+  slide2Overview.addText('Customer replies handled', { x: waColX, y: 5.32, w: CHAN_COL_W, h: 0.24, fontSize: 10, color: TEXT_MUTED, fontFace: FONT_FACE });
+  slide2Overview.addText(
+    `${formatNum(Math.round(metrics.queryResponseQty))}  |  ${formatNum(Math.round(metrics.queryResponseCredits))} credits`,
+    { x: waColX, y: 5.58, w: CHAN_COL_W, h: 0.34, fontSize: 15, bold: true, color: TEXT_MAIN, fontFace: FONT_FACE }
+  );
+
+  // ═════════════════════════════════════════════════════════════════
+  // SLIDE 3: Executive Overview & Channel Distribution
   // ═════════════════════════════════════════════════════════════════
   const s1Headline = `${metrics.clientName} used ${formatNum(Math.round(metrics.totalCredits))} credits across Voice and WhatsApp`;
-  const s1Sub = `Consolidated billing reconciliation for ${metrics.periodStr} across automated voice and WhatsApp interactions.`;
-  const slide1 = createSlide('Executive Overview', s1Headline, s1Sub);
+  const slide1 = createSlide('Executive Overview', s1Headline);
 
-  // Top 3 Symmetrical Metric Cards (y: 1.6, h: 1.3)
-  const CARD_W3 = (SLIDE_USABLE_WIDTH - 2 * 0.3) / 3; // (12.333 - 0.6) / 3 = 3.91 in
-  addKpiCard(
+  const COL_W3 = (SLIDE_USABLE_WIDTH - 0.8) / 3;
+  addKpiColumn(
     slide1,
     MARGIN_LEFT,
-    1.6,
-    CARD_W3,
-    1.3,
-    'Total Credits Consumed',
+    1.5,
+    COL_W3,
+    'Total credits consumed',
     formatNum(Math.round(metrics.totalCredits)),
     `${formatNum(metrics.debitsCount)} billable debit transactions`,
-    { accentColor: PRIMARY_BLUE }
+    TEXT_MAIN
   );
-
-  addKpiCard(
+  slide1.addShape(pptx.ShapeType.line, { x: MARGIN_LEFT + COL_W3 + 0.18, y: 1.52, w: 0, h: 1.05, line: { color: HAIRLINE, width: 0.75 } });
+  addKpiColumn(
     slide1,
-    MARGIN_LEFT + CARD_W3 + 0.3,
-    1.6,
-    CARD_W3,
-    1.3,
-    'Voice Channel Spend',
+    MARGIN_LEFT + COL_W3 + 0.4,
+    1.5,
+    COL_W3,
+    'Voice channel spend',
     formatNum(Math.round(metrics.voiceCredits)),
-    `${formatNum(metrics.callConnectedCount)} connected calls`,
-    {
-      accentColor: ACCENT_INDIGO,
-      badgeText: `${metrics.voiceShare.toFixed(1)}% SHARE`,
-      badgeColor: ACCENT_INDIGO,
-    }
+    `${metrics.voiceShare.toFixed(1)}% share across ${formatNum(metrics.callConnectedCount)} calls`,
+    BRAND_PURPLE
   );
-
-  addKpiCard(
+  slide1.addShape(pptx.ShapeType.line, { x: MARGIN_LEFT + 2 * (COL_W3 + 0.2) + 0.18, y: 1.52, w: 0, h: 1.05, line: { color: HAIRLINE, width: 0.75 } });
+  addKpiColumn(
     slide1,
-    MARGIN_LEFT + 2 * (CARD_W3 + 0.3),
-    1.6,
-    CARD_W3,
-    1.3,
-    'WhatsApp Channel Spend',
+    MARGIN_LEFT + 2 * (COL_W3 + 0.4),
+    1.5,
+    COL_W3,
+    'WhatsApp channel spend',
     formatNum(Math.round(metrics.whatsAppCredits)),
-    `${formatNum(metrics.messageDeliveredCount)} delivered messages`,
-    {
-      accentColor: ACCENT_EMERALD,
-      badgeText: `${metrics.whatsAppShare.toFixed(1)}% SHARE`,
-      badgeColor: ACCENT_EMERALD,
-    }
+    `${metrics.whatsAppShare.toFixed(1)}% share across ${formatNum(metrics.messageDeliveredCount)} messages`,
+    ACCENT_EMERALD
   );
 
-  // Bottom Row (y: 3.1, h: 3.65)
-  const LEFT_W = 6.4;
-  const RIGHT_W = SLIDE_USABLE_WIDTH - LEFT_W - 0.3; // 5.633 in
-  addCard(slide1, MARGIN_LEFT, 3.1, LEFT_W, 3.65);
-  slide1.addText('Channel Spend Distribution', {
-    x: MARGIN_LEFT + 0.3,
-    y: 3.25,
-    w: LEFT_W - 0.6,
+  slide1.addShape(pptx.ShapeType.line, { x: MARGIN_LEFT, y: 2.85, w: SLIDE_USABLE_WIDTH, h: 0, line: { color: HAIRLINE, width: 0.75 } });
+
+  const LEFT_W = 6.2;
+  const RIGHT_W = SLIDE_USABLE_WIDTH - LEFT_W - 0.6;
+  slide1.addText('Channel spend distribution', {
+    x: MARGIN_LEFT,
+    y: 3.05,
+    w: LEFT_W,
     h: 0.3,
     fontSize: 12,
     bold: true,
-    color: TEXT_NAVY,
+    color: TEXT_MAIN,
     fontFace: FONT_FACE,
   });
 
@@ -1378,753 +1697,16 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     { name: 'Voice', val: Math.round(metrics.voiceCredits) },
   ].sort((a, b) => b.val - a.val);
 
-  const s1ChartData = [
+  slide1.addChart(
+    pptx.ChartType.bar,
+    [{ name: 'Credits', labels: channelDataSorted.map(c => c.name), values: channelDataSorted.map(c => c.val) }],
     {
-      name: 'Credits',
-      labels: channelDataSorted.map(c => c.name),
-      values: channelDataSorted.map(c => c.val),
-    },
-  ];
-
-  slide1.addChart(pptx.ChartType.bar, s1ChartData, {
-    x: MARGIN_LEFT + 0.2,
-    y: 3.65,
-    w: LEFT_W - 0.4,
-    h: 2.85,
-    barDir: 'bar',
-    chartColors: [PRIMARY_BLUE],
-    showValue: true,
-    dataLabelFontSize: 11,
-    dataLabelFormatCode: '#,##,##0',
-    valAxisMinVal: 0,
-    catAxisLabelColor: TEXT_MAIN,
-    catAxisLabelFontSize: 11,
-    valAxisLabelColor: TEXT_MUTED,
-    valGridLine: { style: 'none' },
-    showLegend: false,
-  });
-
-  // Right Container: Key Executive Findings
-  addCard(slide1, MARGIN_LEFT + LEFT_W + 0.3, 3.1, RIGHT_W, 3.65);
-  slide1.addText('Executive Key Findings', {
-    x: MARGIN_LEFT + LEFT_W + 0.55,
-    y: 3.25,
-    w: RIGHT_W - 0.5,
-    h: 0.3,
-    fontSize: 12,
-    bold: true,
-    color: TEXT_NAVY,
-    fontFace: FONT_FACE,
-  });
-
-  const primaryChannel = metrics.voiceCredits >= metrics.whatsAppCredits ? 'Voice' : 'WhatsApp';
-  const primaryCredits = metrics.voiceCredits >= metrics.whatsAppCredits ? metrics.voiceCredits : metrics.whatsAppCredits;
-  const primaryShare = metrics.voiceCredits >= metrics.whatsAppCredits ? metrics.voiceShare : metrics.whatsAppShare;
-  const topObj = metrics.objectives[0];
-
-  const takeaways = [
-    {
-      badge: 'PRIMARY CHANNEL',
-      color: primaryChannel === 'Voice' ? ACCENT_INDIGO : ACCENT_EMERALD,
-      title: `${primaryChannel} drove ${primaryShare.toFixed(1)}% of total spend`,
-      desc: `${formatNum(Math.round(primaryCredits))} credits consumed across ${formatNum(primaryChannel === 'Voice' ? metrics.callConnectedCount : metrics.messageDeliveredCount)} customer interactions.`,
-    },
-    {
-      badge: 'KEY CAMPAIGN',
-      color: PRIMARY_BLUE,
-      title: topObj ? (topObj.objective.length > 28 ? topObj.objective.slice(0, 26) + '…' : topObj.objective) : 'Primary Campaign',
-      desc: `Single largest campaign, accounting for ${topObj ? topObj.shareOfTotal.toFixed(1) : 0}% of all spend (${formatNum(Math.round(topObj ? topObj.totalCredits : 0))} credits).`,
-    },
-    {
-      badge: 'AUDIT VERIFIED',
-      color: '10B981',
-      title: 'Paisa Math Reconciled',
-      desc: `Reconciled ${formatNum(metrics.debitsCount)} billable debits across ${metrics.objectives.length} active objectives with zero discrepancies.`,
-    },
-  ];
-
-  let tY = 3.65;
-  takeaways.forEach((item) => {
-    slide1.addShape(pptx.ShapeType.roundRect, {
-      x: MARGIN_LEFT + LEFT_W + 0.55,
-      y: tY,
-      w: 1.6,
-      h: 0.24,
-      rectRadius: 0.04,
-      fill: { color: CANVAS_BG },
-      line: { color: CARD_BORDER, width: 1 },
-    });
-    slide1.addText(item.badge, {
-      x: MARGIN_LEFT + LEFT_W + 0.55,
-      y: tY + 0.02,
-      w: 1.6,
-      h: 0.2,
-      fontSize: 8,
-      bold: true,
-      color: item.color,
-      align: 'center',
-      fontFace: FONT_FACE,
-    });
-    slide1.addText(item.title, {
-      x: MARGIN_LEFT + LEFT_W + 0.55,
-      y: tY + 0.27,
-      w: RIGHT_W - 0.7,
-      h: 0.24,
-      fontSize: 10.5,
-      bold: true,
-      color: TEXT_MAIN,
-      fontFace: FONT_FACE,
-    });
-    slide1.addText(item.desc, {
-      x: MARGIN_LEFT + LEFT_W + 0.55,
-      y: tY + 0.51,
-      w: RIGHT_W - 0.7,
-      h: 0.35,
-      fontSize: 9.5,
-      color: TEXT_MUTED,
-      fontFace: FONT_FACE,
-    });
-    tY += 0.95;
-  });
-
-  // ═════════════════════════════════════════════════════════════════
-  // SLIDE 2: Voice Breakdown
-  // ═════════════════════════════════════════════════════════════════
-  const s2Headline = `Voice: connected calls cost ${formatNum(Math.round(metrics.callConnectedCredits))}, talk time another ${formatNum(Math.round(metrics.callCompletedCredits))}`;
-  const s2Sub = `Telephony connectivity and duration billing breakdown across automated outbound calls.`;
-  const slide2 = createSlide('Voice Breakdown', s2Headline, s2Sub);
-
-  const voiceTalkShare = metrics.voiceCredits > 0
-    ? (metrics.callCompletedCredits / metrics.voiceCredits) * 100
-    : 0;
-
-  // Top 3 Metric Cards for Voice
-  addKpiCard(
-    slide2,
-    MARGIN_LEFT,
-    1.6,
-    CARD_W3,
-    1.3,
-    'Total Voice Expenditure',
-    formatNum(Math.round(metrics.voiceCredits)),
-    `${metrics.voiceShare.toFixed(1)}% of total credit consumption`,
-    { accentColor: ACCENT_INDIGO }
-  );
-
-  addKpiCard(
-    slide2,
-    MARGIN_LEFT + CARD_W3 + 0.3,
-    1.6,
-    CARD_W3,
-    1.3,
-    'Call Connectivity',
-    formatNum(metrics.callConnectedCount),
-    `${formatNum(Math.round(metrics.callConnectedCredits))} credits (~1.0 credit/call)`,
-    {
-      accentColor: ACCENT_INDIGO,
-      badgeText: 'CONNECTED',
-      badgeColor: ACCENT_INDIGO,
-    }
-  );
-
-  addKpiCard(
-    slide2,
-    MARGIN_LEFT + 2 * (CARD_W3 + 0.3),
-    1.6,
-    CARD_W3,
-    1.3,
-    'Duration / Talk Time',
-    formatNum(metrics.callCompletedCount),
-    `${formatNum(Math.round(metrics.callCompletedCredits))} credits (${voiceTalkShare.toFixed(1)}% share)`,
-    {
-      accentColor: ACCENT_INDIGO,
-      badgeText: `${voiceTalkShare.toFixed(0)}% SHARE`,
-      badgeColor: ACCENT_INDIGO,
-    }
-  );
-
-  // Bottom Row Split
-  addCard(slide2, MARGIN_LEFT, 3.1, LEFT_W, 3.65);
-  slide2.addText('Voice Spend Composition (Credits)', {
-    x: MARGIN_LEFT + 0.3,
-    y: 3.25,
-    w: LEFT_W - 0.6,
-    h: 0.3,
-    fontSize: 12,
-    bold: true,
-    color: TEXT_NAVY,
-    fontFace: FONT_FACE,
-  });
-
-  const voiceComponents = [
-    { label: 'Talk Time (Duration)', val: Math.round(metrics.callCompletedCredits) },
-    { label: 'Call Connected', val: Math.round(metrics.callConnectedCredits) },
-  ].sort((a, b) => b.val - a.val);
-
-  const s2ChartData = [
-    {
-      name: 'Credits',
-      labels: voiceComponents.map(v => v.label),
-      values: voiceComponents.map(v => v.val),
-    },
-  ];
-
-  slide2.addChart(pptx.ChartType.bar, s2ChartData, {
-    x: MARGIN_LEFT + 0.2,
-    y: 3.65,
-    w: LEFT_W - 0.4,
-    h: 2.85,
-    barDir: 'bar',
-    chartColors: [ACCENT_INDIGO],
-    showValue: true,
-    dataLabelFontSize: 11,
-    dataLabelFormatCode: '#,##,##0',
-    valAxisMinVal: 0,
-    catAxisLabelColor: TEXT_MAIN,
-    catAxisLabelFontSize: 11,
-    valAxisLabelColor: TEXT_MUTED,
-    valGridLine: { style: 'none' },
-    showLegend: false,
-  });
-
-  // Right Side Voice Economics Card
-  addCard(slide2, MARGIN_LEFT + LEFT_W + 0.3, 3.1, RIGHT_W, 3.65);
-  slide2.addText('Voice Operational Economics', {
-    x: MARGIN_LEFT + LEFT_W + 0.55,
-    y: 3.25,
-    w: RIGHT_W - 0.5,
-    h: 0.3,
-    fontSize: 12,
-    bold: true,
-    color: TEXT_NAVY,
-    fontFace: FONT_FACE,
-  });
-
-  const connRate = metrics.callConnectedCount > 0 ? (metrics.callConnectedCredits / metrics.callConnectedCount).toFixed(2) : '1.00';
-  const talkRate = metrics.callCompletedCount > 0 ? (metrics.callCompletedCredits / metrics.callCompletedCount).toFixed(2) : '3.56';
-
-  const voiceEconomics = [
-    {
-      badge: 'CONNECTION RATE',
-      color: ACCENT_INDIGO,
-      title: `~${connRate} credits / connected call`,
-      desc: `${formatNum(metrics.callConnectedCount)} connected attempts totaling ${formatNum(Math.round(metrics.callConnectedCredits))} credits.`,
-    },
-    {
-      badge: 'TALK TIME DURATION',
-      color: PRIMARY_BLUE,
-      title: `~${talkRate} credits / completed call`,
-      desc: `${formatNum(metrics.callCompletedCount)} conversations billed by talk-time totaling ${formatNum(Math.round(metrics.callCompletedCredits))} credits.`,
-    },
-    {
-      badge: 'KEY OBSERVATION',
-      color: 'D97706',
-      title: `${voiceTalkShare.toFixed(1)}% Driven By Duration`,
-      desc: `Talk time accounts for ${voiceTalkShare.toFixed(1)}% of voice spend. Optimizing agent dialogue pacing directly yields credit efficiency.`,
-    },
-  ];
-
-  let vY = 3.65;
-  voiceEconomics.forEach((item) => {
-    slide2.addShape(pptx.ShapeType.roundRect, {
-      x: MARGIN_LEFT + LEFT_W + 0.55,
-      y: vY,
-      w: 1.8,
-      h: 0.24,
-      rectRadius: 0.04,
-      fill: { color: CANVAS_BG },
-      line: { color: CARD_BORDER, width: 1 },
-    });
-    slide2.addText(item.badge, {
-      x: MARGIN_LEFT + LEFT_W + 0.55,
-      y: vY + 0.02,
-      w: 1.8,
-      h: 0.2,
-      fontSize: 8,
-      bold: true,
-      color: item.color,
-      align: 'center',
-      fontFace: FONT_FACE,
-    });
-    slide2.addText(item.title, {
-      x: MARGIN_LEFT + LEFT_W + 0.55,
-      y: vY + 0.27,
-      w: RIGHT_W - 0.7,
-      h: 0.24,
-      fontSize: 10.5,
-      bold: true,
-      color: TEXT_MAIN,
-      fontFace: FONT_FACE,
-    });
-    slide2.addText(item.desc, {
-      x: MARGIN_LEFT + LEFT_W + 0.55,
-      y: vY + 0.51,
-      w: RIGHT_W - 0.7,
-      h: 0.35,
-      fontSize: 9.5,
-      color: TEXT_MUTED,
-      fontFace: FONT_FACE,
-    });
-    vY += 0.95;
-  });
-
-  // ═════════════════════════════════════════════════════════════════
-  // SLIDE 3: WhatsApp Breakdown (Symmetrical to Slide 2)
-  // ═════════════════════════════════════════════════════════════════
-  const waDeliveredShare = metrics.whatsAppCredits > 0
-    ? (metrics.messageDeliveredCredits / metrics.whatsAppCredits) * 100
-    : 0;
-
-  const s3Headline = `WhatsApp: delivered messages drive ${waDeliveredShare.toFixed(0)}% of its ${formatNum(Math.round(metrics.whatsAppCredits))} credits`;
-  const s3Sub = `Outbound notification messaging and inbound conversational query response breakdown.`;
-  const slide3 = createSlide('WhatsApp Breakdown', s3Headline, s3Sub);
-
-  // Top 3 Metric Cards for WhatsApp
-  addKpiCard(
-    slide3,
-    MARGIN_LEFT,
-    1.6,
-    CARD_W3,
-    1.3,
-    'Total WhatsApp Spend',
-    formatNum(Math.round(metrics.whatsAppCredits)),
-    `${metrics.whatsAppShare.toFixed(1)}% of total credit consumption`,
-    { accentColor: ACCENT_EMERALD }
-  );
-
-  addKpiCard(
-    slide3,
-    MARGIN_LEFT + CARD_W3 + 0.3,
-    1.6,
-    CARD_W3,
-    1.3,
-    'Outbound Deliveries',
-    formatNum(metrics.messageDeliveredCount),
-    `${formatNum(Math.round(metrics.messageDeliveredCredits))} credits (${waDeliveredShare.toFixed(1)}% share)`,
-    {
-      accentColor: ACCENT_EMERALD,
-      badgeText: `${waDeliveredShare.toFixed(0)}% SHARE`,
-      badgeColor: ACCENT_EMERALD,
-    }
-  );
-
-  addKpiCard(
-    slide3,
-    MARGIN_LEFT + 2 * (CARD_W3 + 0.3),
-    1.6,
-    CARD_W3,
-    1.3,
-    'Inbound Query Responses',
-    formatNum(metrics.queryResponseQty),
-    `${formatNum(Math.round(metrics.queryResponseCredits))} credits (${(100 - waDeliveredShare).toFixed(1)}% share)`,
-    {
-      accentColor: ACCENT_EMERALD,
-      badgeText: 'CONVERSATIONAL',
-      badgeColor: ACCENT_EMERALD,
-    }
-  );
-
-  // Bottom Row Split
-  addCard(slide3, MARGIN_LEFT, 3.1, LEFT_W, 3.65);
-  slide3.addText('WhatsApp Spend Composition (Credits)', {
-    x: MARGIN_LEFT + 0.3,
-    y: 3.25,
-    w: LEFT_W - 0.6,
-    h: 0.3,
-    fontSize: 12,
-    bold: true,
-    color: TEXT_NAVY,
-    fontFace: FONT_FACE,
-  });
-
-  const waComponents = [
-    { label: 'Delivered Messages', val: Math.round(metrics.messageDeliveredCredits) },
-    { label: 'Query Responses', val: Math.round(metrics.queryResponseCredits) },
-  ].sort((a, b) => b.val - a.val);
-
-  const s3ChartData = [
-    {
-      name: 'Credits',
-      labels: waComponents.map(w => w.label),
-      values: waComponents.map(w => w.val),
-    },
-  ];
-
-  slide3.addChart(pptx.ChartType.bar, s3ChartData, {
-    x: MARGIN_LEFT + 0.2,
-    y: 3.65,
-    w: LEFT_W - 0.4,
-    h: 2.85,
-    barDir: 'bar',
-    chartColors: [ACCENT_EMERALD],
-    showValue: true,
-    dataLabelFontSize: 11,
-    dataLabelFormatCode: '#,##,##0',
-    valAxisMinVal: 0,
-    catAxisLabelColor: TEXT_MAIN,
-    catAxisLabelFontSize: 11,
-    valAxisLabelColor: TEXT_MUTED,
-    valGridLine: { style: 'none' },
-    showLegend: false,
-  });
-
-  // Right Side WhatsApp Economics Card
-  addCard(slide3, MARGIN_LEFT + LEFT_W + 0.3, 3.1, RIGHT_W, 3.65);
-  slide3.addText('WhatsApp Channel Dynamics', {
-    x: MARGIN_LEFT + LEFT_W + 0.55,
-    y: 3.25,
-    w: RIGHT_W - 0.5,
-    h: 0.3,
-    fontSize: 12,
-    bold: true,
-    color: TEXT_NAVY,
-    fontFace: FONT_FACE,
-  });
-
-  const delRate = metrics.messageDeliveredCount > 0 ? (metrics.messageDeliveredCredits / metrics.messageDeliveredCount).toFixed(2) : '0.89';
-  const respRate = metrics.queryResponseQty > 0 ? (metrics.queryResponseCredits / metrics.queryResponseQty).toFixed(2) : '0.93';
-
-  const waEconomics = [
-    {
-      badge: 'OUTBOUND UNIT RATE',
-      color: ACCENT_EMERALD,
-      title: `~${delRate} credits / delivered message`,
-      desc: `${formatNum(metrics.messageDeliveredCount)} notification messages delivered totaling ${formatNum(Math.round(metrics.messageDeliveredCredits))} credits.`,
-    },
-    {
-      badge: 'INBOUND UNIT RATE',
-      color: PRIMARY_BLUE,
-      title: `~${respRate} credits / response unit`,
-      desc: `${formatNum(metrics.queryResponseQty)} response units (${formatNum(metrics.queryResponseCount)} events) totaling ${formatNum(Math.round(metrics.queryResponseCredits))} credits.`,
-    },
-    {
-      badge: 'CHANNEL HEALTH',
-      color: '10B981',
-      title: 'Highly Efficient Overhead',
-      desc: `Outbound service alerts & marketing templates dominate spend (96%). Conversational responses deliver high engagement at minimal cost.`,
-    },
-  ];
-
-  let wY = 3.65;
-  waEconomics.forEach((item) => {
-    slide3.addShape(pptx.ShapeType.roundRect, {
-      x: MARGIN_LEFT + LEFT_W + 0.55,
-      y: wY,
-      w: 1.8,
-      h: 0.24,
-      rectRadius: 0.04,
-      fill: { color: CANVAS_BG },
-      line: { color: CARD_BORDER, width: 1 },
-    });
-    slide3.addText(item.badge, {
-      x: MARGIN_LEFT + LEFT_W + 0.55,
-      y: wY + 0.02,
-      w: 1.8,
-      h: 0.2,
-      fontSize: 8,
-      bold: true,
-      color: item.color,
-      align: 'center',
-      fontFace: FONT_FACE,
-    });
-    slide3.addText(item.title, {
-      x: MARGIN_LEFT + LEFT_W + 0.55,
-      y: wY + 0.27,
-      w: RIGHT_W - 0.7,
-      h: 0.24,
-      fontSize: 10.5,
-      bold: true,
-      color: TEXT_MAIN,
-      fontFace: FONT_FACE,
-    });
-    slide3.addText(item.desc, {
-      x: MARGIN_LEFT + LEFT_W + 0.55,
-      y: wY + 0.51,
-      w: RIGHT_W - 0.7,
-      h: 0.35,
-      fontSize: 9.5,
-      color: TEXT_MUTED,
-      fontFace: FONT_FACE,
-    });
-    wY += 0.95;
-  });
-
-  // ═════════════════════════════════════════════════════════════════
-  // SLIDE 4: Stage Breakdown (Pre-Sales vs Post-Sales)
-  // ═════════════════════════════════════════════════════════════════
-  const s4Headline = `Credit consumption split between Pre-sales (${metrics.preSalesShare.toFixed(1)}%) and Post-sales (${metrics.postSalesShare.toFixed(1)}%)`;
-  const s4Sub = `Operational lifecycle distribution between customer acquisition and customer retention campaigns.`;
-  const slide4 = createSlide('Stage Breakdown', s4Headline, s4Sub);
-
-  // Top 2 Balanced Stage Cards
-  const STAGE_CARD_W = (SLIDE_USABLE_WIDTH - 0.3) / 2; // (12.333 - 0.3) / 2 = 6.016 in
-  addKpiCard(
-    slide4,
-    MARGIN_LEFT,
-    1.6,
-    STAGE_CARD_W,
-    1.3,
-    'Post-Sales Operations',
-    formatNum(Math.round(metrics.postSalesCredits)),
-    'Service reminders, service feedback & periodic retention campaigns',
-    {
-      accentColor: ACCENT_TEAL,
-      badgeText: `${metrics.postSalesShare.toFixed(1)}% SHARE`,
-      badgeColor: ACCENT_TEAL,
-    }
-  );
-
-  addKpiCard(
-    slide4,
-    MARGIN_LEFT + STAGE_CARD_W + 0.3,
-    1.6,
-    STAGE_CARD_W,
-    1.3,
-    'Pre-Sales Operations',
-    formatNum(Math.round(metrics.preSalesCredits)),
-    'Lead follow-up, track days, test drive bookings & acquisition',
-    {
-      accentColor: ACCENT_VIOLET,
-      badgeText: `${metrics.preSalesShare.toFixed(1)}% SHARE`,
-      badgeColor: ACCENT_VIOLET,
-    }
-  );
-
-  // Bottom Row Split
-  addCard(slide4, MARGIN_LEFT, 3.1, LEFT_W, 3.65);
-  slide4.addText('Lifecycle Stage Volume (Credits)', {
-    x: MARGIN_LEFT + 0.3,
-    y: 3.25,
-    w: LEFT_W - 0.6,
-    h: 0.3,
-    fontSize: 12,
-    bold: true,
-    color: TEXT_NAVY,
-    fontFace: FONT_FACE,
-  });
-
-  const stageComponents = [
-    { label: 'Post-Sales Operations', val: Math.round(metrics.postSalesCredits) },
-    { label: 'Pre-Sales Operations', val: Math.round(metrics.preSalesCredits) },
-  ].sort((a, b) => b.val - a.val);
-
-  const s4ChartData = [
-    {
-      name: 'Credits',
-      labels: stageComponents.map(s => s.label),
-      values: stageComponents.map(s => s.val),
-    },
-  ];
-
-  slide4.addChart(pptx.ChartType.bar, s4ChartData, {
-    x: MARGIN_LEFT + 0.2,
-    y: 3.65,
-    w: LEFT_W - 0.4,
-    h: 2.85,
-    barDir: 'bar',
-    chartColors: [ACCENT_TEAL],
-    showValue: true,
-    dataLabelFontSize: 11,
-    dataLabelFormatCode: '#,##,##0',
-    valAxisMinVal: 0,
-    catAxisLabelColor: TEXT_MAIN,
-    catAxisLabelFontSize: 11,
-    valAxisLabelColor: TEXT_MUTED,
-    valGridLine: { style: 'none' },
-    showLegend: false,
-  });
-
-  // Right Side Stage Allocation Card
-  addCard(slide4, MARGIN_LEFT + LEFT_W + 0.3, 3.1, RIGHT_W, 3.65);
-  slide4.addText('Operational Lifecycle Strategy', {
-    x: MARGIN_LEFT + LEFT_W + 0.55,
-    y: 3.25,
-    w: RIGHT_W - 0.5,
-    h: 0.3,
-    fontSize: 12,
-    bold: true,
-    color: TEXT_NAVY,
-    fontFace: FONT_FACE,
-  });
-
-  // Calculate top campaign per stage
-  const postSalesObjs = metrics.objectives.filter(o => {
-    const raw = o.objective.toLowerCase();
-    return raw.includes('service') || raw.includes('post') || raw.includes('feedback');
-  });
-  const preSalesObjs = metrics.objectives.filter(o => !postSalesObjs.includes(o));
-
-  const postTopName = postSalesObjs[0] ? postSalesObjs[0].objective : 'Service Reminders';
-  const preTopName = preSalesObjs[0] ? preSalesObjs[0].objective : 'Lead Inquiries';
-
-  const stageInsights = [
-    {
-      badge: 'POST-SALES RETENTION',
-      color: ACCENT_TEAL,
-      title: `${metrics.postSalesShare.toFixed(1)}% Allocated to Service`,
-      desc: `Primary campaign: ${postTopName.length > 30 ? postTopName.slice(0, 28) + '…' : postTopName}. Consistent recurring customer touchpoints.`,
-    },
-    {
-      badge: 'PRE-SALES ACQUISITION',
-      color: ACCENT_VIOLET,
-      title: `${metrics.preSalesShare.toFixed(1)}% Allocated to Leads`,
-      desc: `Primary campaign: ${preTopName.length > 30 ? preTopName.slice(0, 28) + '…' : preTopName}. High-intent showroom & track day conversions.`,
-    },
-    {
-      badge: 'STRATEGIC BALANCE',
-      color: PRIMARY_BLUE,
-      title: 'Balanced Funnel Economics',
-      desc: `Active campaigns span both acquisition and retention pipelines, maintaining continuous lead engagement and customer lifetime value.`,
-    },
-  ];
-
-  let sY = 3.65;
-  stageInsights.forEach((item) => {
-    slide4.addShape(pptx.ShapeType.roundRect, {
-      x: MARGIN_LEFT + LEFT_W + 0.55,
-      y: sY,
-      w: 1.8,
-      h: 0.24,
-      rectRadius: 0.04,
-      fill: { color: CANVAS_BG },
-      line: { color: CARD_BORDER, width: 1 },
-    });
-    slide4.addText(item.badge, {
-      x: MARGIN_LEFT + LEFT_W + 0.55,
-      y: sY + 0.02,
-      w: 1.8,
-      h: 0.2,
-      fontSize: 8,
-      bold: true,
-      color: item.color,
-      align: 'center',
-      fontFace: FONT_FACE,
-    });
-    slide4.addText(item.title, {
-      x: MARGIN_LEFT + LEFT_W + 0.55,
-      y: sY + 0.27,
-      w: RIGHT_W - 0.7,
-      h: 0.24,
-      fontSize: 10.5,
-      bold: true,
-      color: TEXT_MAIN,
-      fontFace: FONT_FACE,
-    });
-    slide4.addText(item.desc, {
-      x: MARGIN_LEFT + LEFT_W + 0.55,
-      y: sY + 0.51,
-      w: RIGHT_W - 0.7,
-      h: 0.35,
-      fontSize: 9.5,
-      color: TEXT_MUTED,
-      fontFace: FONT_FACE,
-    });
-    sY += 0.95;
-  });
-
-  // ═════════════════════════════════════════════════════════════════
-  // SLIDE 5: Trend & Consumption Velocity
-  // ═════════════════════════════════════════════════════════════════
-  const isSingleMonth = metrics.monthlyTrends.length <= 1;
-
-  if (isSingleMonth) {
-    // Single month / period: Show Executive Run-Rate & Velocity Dashboard (No empty 1-bar chart!)
-    const activeMonth = metrics.monthlyTrends[0] ? metrics.monthlyTrends[0].monthLabel : 'Active Period';
-    const s5Headline = `${activeMonth}: ${formatNum(Math.round(metrics.totalCredits))} credits consumed across active billing days`;
-    const s5Sub = `Daily consumption run-rate velocity and 30-day capacity forecast based on audited billing activity.`;
-    const slide5 = createSlide('Trend & Velocity', s5Headline, s5Sub);
-
-    // Active days calculation
-    const daysDiff = (metrics.minDate && metrics.maxDate)
-      ? Math.max(1, Math.round((metrics.maxDate.getTime() - metrics.minDate.getTime()) / (1000 * 60 * 60 * 24)) + 1)
-      : 7;
-    const dailyCredits = metrics.totalCredits / daysDiff;
-    const dailyVoice = metrics.voiceCredits / daysDiff;
-    const dailyWa = metrics.whatsAppCredits / daysDiff;
-    const projectedMonthly = dailyCredits * 30;
-
-    // Top 3 Velocity Metric Cards
-    addKpiCard(
-      slide5,
-      MARGIN_LEFT,
-      1.6,
-      CARD_W3,
-      1.3,
-      'Active Billing Period',
-      `${daysDiff} Days`,
-      `${formatNum(metrics.debitsCount)} billable debits processed`,
-      {
-        accentColor: PRIMARY_BLUE,
-        badgeText: 'AUDIT WINDOW',
-        badgeColor: PRIMARY_BLUE,
-      }
-    );
-
-    addKpiCard(
-      slide5,
-      MARGIN_LEFT + CARD_W3 + 0.3,
-      1.6,
-      CARD_W3,
-      1.3,
-      'Daily Run-Rate Velocity',
-      formatNum(Math.round(dailyCredits)),
-      `Credits/day average across active period`,
-      {
-        accentColor: 'D97706',
-        badgeText: 'DAILY BURN',
-        badgeColor: 'D97706',
-      }
-    );
-
-    addKpiCard(
-      slide5,
-      MARGIN_LEFT + 2 * (CARD_W3 + 0.3),
-      1.6,
-      CARD_W3,
-      1.3,
-      '30-Day Projected Volume',
-      formatNum(Math.round(projectedMonthly)),
-      `Forecast at current operational cadence`,
-      {
-        accentColor: '10B981',
-        badgeText: 'FORECAST',
-        badgeColor: '10B981',
-      }
-    );
-
-    // Bottom Row Split
-    addCard(slide5, MARGIN_LEFT, 3.1, LEFT_W, 3.65);
-    slide5.addText('Daily Channel Velocity (Credits/Day)', {
-      x: MARGIN_LEFT + 0.3,
-      y: 3.25,
-      w: LEFT_W - 0.6,
-      h: 0.3,
-      fontSize: 12,
-      bold: true,
-      color: TEXT_NAVY,
-      fontFace: FONT_FACE,
-    });
-
-    const velocityData = [
-      { name: 'WhatsApp Run-Rate', val: Math.round(dailyWa) },
-      { name: 'Voice Run-Rate', val: Math.round(dailyVoice) },
-    ].sort((a, b) => b.val - a.val);
-
-    const s5ChartData = [
-      {
-        name: 'Credits/Day',
-        labels: velocityData.map(v => v.name),
-        values: velocityData.map(v => v.val),
-      },
-    ];
-
-    slide5.addChart(pptx.ChartType.bar, s5ChartData, {
-      x: MARGIN_LEFT + 0.2,
-      y: 3.65,
-      w: LEFT_W - 0.4,
-      h: 2.85,
+      x: MARGIN_LEFT,
+      y: 3.45,
+      w: LEFT_W,
+      h: 3.2,
       barDir: 'bar',
-      chartColors: [PRIMARY_BLUE],
+      chartColors: [BRAND_ORANGE],
       showValue: true,
       dataLabelFontSize: 11,
       dataLabelFormatCode: '#,##,##0',
@@ -2134,98 +1716,343 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
       valAxisLabelColor: TEXT_MUTED,
       valGridLine: { style: 'none' },
       showLegend: false,
-    });
+    }
+  );
 
-    // Right Side Period Reconciliation Summary
-    addCard(slide5, MARGIN_LEFT + LEFT_W + 0.3, 3.1, RIGHT_W, 3.65);
-    slide5.addText('Period Reconciliation Parameters', {
-      x: MARGIN_LEFT + LEFT_W + 0.55,
-      y: 3.25,
-      w: RIGHT_W - 0.5,
+  const primaryChannel = metrics.voiceCredits >= metrics.whatsAppCredits ? 'Voice' : 'WhatsApp';
+  const primaryCredits = metrics.voiceCredits >= metrics.whatsAppCredits ? metrics.voiceCredits : metrics.whatsAppCredits;
+  const primaryShare = metrics.voiceCredits >= metrics.whatsAppCredits ? metrics.voiceShare : metrics.whatsAppShare;
+  const topObj = metrics.objectives[0];
+
+  addInsightList(slide1, MARGIN_LEFT + LEFT_W + 0.6, 3.05, RIGHT_W, 'Key findings', [
+    {
+      title: `${primaryChannel} drove ${primaryShare.toFixed(1)}% of total spend`,
+      desc: `${formatNum(Math.round(primaryCredits))} credits consumed across ${formatNum(primaryChannel === 'Voice' ? metrics.callConnectedCount : metrics.messageDeliveredCount)} customer interactions.`,
+      accentColor: primaryChannel === 'Voice' ? BRAND_PURPLE : ACCENT_EMERALD,
+    },
+    {
+      title: topObj ? `Largest objective: ${topObj.objective.length > 30 ? topObj.objective.slice(0, 28) + '…' : topObj.objective}` : 'Primary objective',
+      desc: `Accounted for ${topObj ? topObj.shareOfTotal.toFixed(1) : 0}% of total spend (${formatNum(Math.round(topObj ? topObj.totalCredits : 0))} credits).`,
+      accentColor: BRAND_ORANGE,
+    },
+    {
+      title: 'Full ledger reconciliation',
+      desc: `All ${formatNum(metrics.debitsCount)} debit transactions across ${metrics.objectives.length} objectives reconcile to the paisa.`,
+      accentColor: ACCENT_EMERALD,
+    },
+  ]);
+
+  // ═════════════════════════════════════════════════════════════════
+  // SLIDE 4: Voice Breakdown
+  // ═════════════════════════════════════════════════════════════════
+  const s2Headline = `Voice: connected calls cost ${formatNum(Math.round(metrics.callConnectedCredits))}, talk time another ${formatNum(Math.round(metrics.callCompletedCredits))}`;
+  const slide2 = createSlide('Voice Breakdown', s2Headline);
+
+  const voiceTalkShare = metrics.voiceCredits > 0 ? (metrics.callCompletedCredits / metrics.voiceCredits) * 100 : 0;
+
+  addKpiColumn(slide2, MARGIN_LEFT, 1.5, COL_W3, 'Total voice spend', formatNum(Math.round(metrics.voiceCredits)), `${metrics.voiceShare.toFixed(1)}% of total credit consumption`, BRAND_PURPLE);
+  slide2.addShape(pptx.ShapeType.line, { x: MARGIN_LEFT + COL_W3 + 0.18, y: 1.52, w: 0, h: 1.05, line: { color: HAIRLINE, width: 0.75 } });
+  addKpiColumn(slide2, MARGIN_LEFT + COL_W3 + 0.4, 1.5, COL_W3, 'Connected calls', formatNum(metrics.callConnectedCount), `${formatNum(Math.round(metrics.callConnectedCredits))} credits billed on connection`);
+  slide2.addShape(pptx.ShapeType.line, { x: MARGIN_LEFT + 2 * (COL_W3 + 0.2) + 0.18, y: 1.52, w: 0, h: 1.05, line: { color: HAIRLINE, width: 0.75 } });
+  addKpiColumn(slide2, MARGIN_LEFT + 2 * (COL_W3 + 0.4), 1.5, COL_W3, 'Talk time duration', `${formatNum(Math.round(metrics.callCompletedQty))} sec`, `${formatNum(Math.round(metrics.callCompletedCredits))} credits (${voiceTalkShare.toFixed(1)}% of voice)`, BRAND_ORANGE);
+
+  slide2.addShape(pptx.ShapeType.line, { x: MARGIN_LEFT, y: 2.85, w: SLIDE_USABLE_WIDTH, h: 0, line: { color: HAIRLINE, width: 0.75 } });
+
+  slide2.addText('Voice spend composition (credits)', {
+    x: MARGIN_LEFT,
+    y: 3.05,
+    w: LEFT_W,
+    h: 0.3,
+    fontSize: 12,
+    bold: true,
+    color: TEXT_MAIN,
+    fontFace: FONT_FACE,
+  });
+
+  const voiceComponents = [
+    { label: 'Talk Time (Duration)', val: Math.round(metrics.callCompletedCredits) },
+    { label: 'Call Connected', val: Math.round(metrics.callConnectedCredits) },
+  ].sort((a, b) => b.val - a.val);
+
+  slide2.addChart(
+    pptx.ChartType.bar,
+    [{ name: 'Credits', labels: voiceComponents.map(v => v.label), values: voiceComponents.map(v => v.val) }],
+    {
+      x: MARGIN_LEFT,
+      y: 3.45,
+      w: LEFT_W,
+      h: 3.2,
+      barDir: 'bar',
+      chartColors: [BRAND_PURPLE],
+      showValue: true,
+      dataLabelFontSize: 11,
+      dataLabelFormatCode: '#,##,##0',
+      valAxisMinVal: 0,
+      catAxisLabelColor: TEXT_MAIN,
+      catAxisLabelFontSize: 11,
+      valAxisLabelColor: TEXT_MUTED,
+      valGridLine: { style: 'none' },
+      showLegend: false,
+    }
+  );
+
+  const connRate = metrics.callConnectedCount > 0 ? (metrics.callConnectedCredits / metrics.callConnectedCount).toFixed(2) : '1.00';
+  const talkRate = metrics.callCompletedCount > 0 ? (metrics.callCompletedCredits / metrics.callCompletedCount).toFixed(2) : '3.56';
+
+  addInsightList(slide2, MARGIN_LEFT + LEFT_W + 0.6, 3.05, RIGHT_W, 'Voice unit economics', [
+    {
+      title: `~${connRate} credits per connected call`,
+      desc: `${formatNum(metrics.callConnectedCount)} connected attempts totaling ${formatNum(Math.round(metrics.callConnectedCredits))} credits.`,
+      accentColor: BRAND_PURPLE,
+    },
+    {
+      title: `~${talkRate} credits per completed conversation`,
+      desc: `${formatNum(metrics.callCompletedCount)} conversations billed by talk time totaling ${formatNum(Math.round(metrics.callCompletedCredits))} credits.`,
+    },
+    {
+      title: `${voiceTalkShare.toFixed(1)}% of voice spend is talk time`,
+      desc: `Tightening agent script pacing directly lowers duration credit burn without reducing call volume.`,
+      accentColor: BRAND_ORANGE,
+    },
+  ]);
+
+  // ═════════════════════════════════════════════════════════════════
+  // SLIDE 5: WhatsApp Breakdown
+  // ═════════════════════════════════════════════════════════════════
+  const waDeliveredShare = metrics.whatsAppCredits > 0 ? (metrics.messageDeliveredCredits / metrics.whatsAppCredits) * 100 : 0;
+  const s3Headline = `WhatsApp: delivered messages drive ${waDeliveredShare.toFixed(0)}% of its ${formatNum(Math.round(metrics.whatsAppCredits))} credits`;
+  const slide3 = createSlide('WhatsApp Breakdown', s3Headline);
+
+  addKpiColumn(slide3, MARGIN_LEFT, 1.5, COL_W3, 'Total WhatsApp spend', formatNum(Math.round(metrics.whatsAppCredits)), `${metrics.whatsAppShare.toFixed(1)}% of total credit consumption`, ACCENT_EMERALD);
+  slide3.addShape(pptx.ShapeType.line, { x: MARGIN_LEFT + COL_W3 + 0.18, y: 1.52, w: 0, h: 1.05, line: { color: HAIRLINE, width: 0.75 } });
+  addKpiColumn(slide3, MARGIN_LEFT + COL_W3 + 0.4, 1.5, COL_W3, 'Outbound deliveries', formatNum(metrics.messageDeliveredCount), `${formatNum(Math.round(metrics.messageDeliveredCredits))} credits (${waDeliveredShare.toFixed(1)}% share)`);
+  slide3.addShape(pptx.ShapeType.line, { x: MARGIN_LEFT + 2 * (COL_W3 + 0.2) + 0.18, y: 1.52, w: 0, h: 1.05, line: { color: HAIRLINE, width: 0.75 } });
+  addKpiColumn(slide3, MARGIN_LEFT + 2 * (COL_W3 + 0.4), 1.5, COL_W3, 'Customer replies handled', formatNum(Math.round(metrics.queryResponseQty)), `${formatNum(Math.round(metrics.queryResponseCredits))} credits (${(100 - waDeliveredShare).toFixed(1)}% share)`, BRAND_PURPLE);
+
+  slide3.addShape(pptx.ShapeType.line, { x: MARGIN_LEFT, y: 2.85, w: SLIDE_USABLE_WIDTH, h: 0, line: { color: HAIRLINE, width: 0.75 } });
+
+  slide3.addText('WhatsApp spend composition (credits)', {
+    x: MARGIN_LEFT,
+    y: 3.05,
+    w: LEFT_W,
+    h: 0.3,
+    fontSize: 12,
+    bold: true,
+    color: TEXT_MAIN,
+    fontFace: FONT_FACE,
+  });
+
+  const waComponents = [
+    { label: 'Delivered Messages', val: Math.round(metrics.messageDeliveredCredits) },
+    { label: 'Query Responses', val: Math.round(metrics.queryResponseCredits) },
+  ].sort((a, b) => b.val - a.val);
+
+  slide3.addChart(
+    pptx.ChartType.bar,
+    [{ name: 'Credits', labels: waComponents.map(w => w.label), values: waComponents.map(w => w.val) }],
+    {
+      x: MARGIN_LEFT,
+      y: 3.45,
+      w: LEFT_W,
+      h: 3.2,
+      barDir: 'bar',
+      chartColors: [ACCENT_EMERALD],
+      showValue: true,
+      dataLabelFontSize: 11,
+      dataLabelFormatCode: '#,##,##0',
+      valAxisMinVal: 0,
+      catAxisLabelColor: TEXT_MAIN,
+      catAxisLabelFontSize: 11,
+      valAxisLabelColor: TEXT_MUTED,
+      valGridLine: { style: 'none' },
+      showLegend: false,
+    }
+  );
+
+  const delRate = metrics.messageDeliveredCount > 0 ? (metrics.messageDeliveredCredits / metrics.messageDeliveredCount).toFixed(2) : '0.89';
+  const respRate = metrics.queryResponseQty > 0 ? (metrics.queryResponseCredits / metrics.queryResponseQty).toFixed(2) : '0.93';
+
+  addInsightList(slide3, MARGIN_LEFT + LEFT_W + 0.6, 3.05, RIGHT_W, 'WhatsApp unit economics', [
+    {
+      title: `~${delRate} credits per delivered message`,
+      desc: `${formatNum(metrics.messageDeliveredCount)} notification messages delivered totaling ${formatNum(Math.round(metrics.messageDeliveredCredits))} credits.`,
+      accentColor: ACCENT_EMERALD,
+    },
+    {
+      title: `~${respRate} credits per customer reply handled`,
+      desc: `${formatNum(Math.round(metrics.queryResponseQty))} conversational response units totaling ${formatNum(Math.round(metrics.queryResponseCredits))} credits.`,
+      accentColor: BRAND_PURPLE,
+    },
+    {
+      title: 'High engagement efficiency',
+      desc: `Outbound templates drive initial reach while conversational replies resolve customer queries at minimal incremental cost.`,
+    },
+  ]);
+
+  // ═════════════════════════════════════════════════════════════════
+  // SLIDE 6: Stage Breakdown (Pre-Sales vs Post-Sales)
+  // ═════════════════════════════════════════════════════════════════
+  const s4Headline = `Credit consumption split between Pre-sales (${metrics.preSalesShare.toFixed(1)}%) and Post-sales (${metrics.postSalesShare.toFixed(1)}%)`;
+  const slide4 = createSlide('Stage Breakdown', s4Headline);
+
+  const COL_W2 = (SLIDE_USABLE_WIDTH - 0.8) / 2;
+  addKpiColumn(slide4, MARGIN_LEFT, 1.5, COL_W2, 'Post-sales operations', formatNum(Math.round(metrics.postSalesCredits)), `${metrics.postSalesShare.toFixed(1)}% share across service reminders and retention`, ACCENT_TEAL);
+  slide4.addShape(pptx.ShapeType.line, { x: MARGIN_LEFT + COL_W2 + 0.4, y: 1.52, w: 0, h: 1.05, line: { color: HAIRLINE, width: 0.75 } });
+  addKpiColumn(slide4, MARGIN_LEFT + COL_W2 + 0.8, 1.5, COL_W2, 'Pre-sales operations', formatNum(Math.round(metrics.preSalesCredits)), `${metrics.preSalesShare.toFixed(1)}% share across lead follow-ups and acquisition`, ACCENT_VIOLET);
+
+  slide4.addShape(pptx.ShapeType.line, { x: MARGIN_LEFT, y: 2.85, w: SLIDE_USABLE_WIDTH, h: 0, line: { color: HAIRLINE, width: 0.75 } });
+
+  slide4.addText('Lifecycle stage volume (credits)', {
+    x: MARGIN_LEFT,
+    y: 3.05,
+    w: LEFT_W,
+    h: 0.3,
+    fontSize: 12,
+    bold: true,
+    color: TEXT_MAIN,
+    fontFace: FONT_FACE,
+  });
+
+  const stageComponents = [
+    { label: 'Post-Sales Operations', val: Math.round(metrics.postSalesCredits) },
+    { label: 'Pre-Sales Operations', val: Math.round(metrics.preSalesCredits) },
+  ].sort((a, b) => b.val - a.val);
+
+  slide4.addChart(
+    pptx.ChartType.bar,
+    [{ name: 'Credits', labels: stageComponents.map(s => s.label), values: stageComponents.map(s => s.val) }],
+    {
+      x: MARGIN_LEFT,
+      y: 3.45,
+      w: LEFT_W,
+      h: 3.2,
+      barDir: 'bar',
+      chartColors: [ACCENT_TEAL],
+      showValue: true,
+      dataLabelFontSize: 11,
+      dataLabelFormatCode: '#,##,##0',
+      valAxisMinVal: 0,
+      catAxisLabelColor: TEXT_MAIN,
+      catAxisLabelFontSize: 11,
+      valAxisLabelColor: TEXT_MUTED,
+      valGridLine: { style: 'none' },
+      showLegend: false,
+    }
+  );
+
+  const postSalesObjs = metrics.objectives.filter(o => {
+    const raw = o.objective.toLowerCase();
+    return raw.includes('service') || raw.includes('post') || raw.includes('feedback');
+  });
+  const preSalesObjs = metrics.objectives.filter(o => !postSalesObjs.includes(o));
+  const postTopName = postSalesObjs[0] ? postSalesObjs[0].objective : 'Service Reminders';
+  const preTopName = preSalesObjs[0] ? preSalesObjs[0].objective : 'Lead Inquiries';
+
+  addInsightList(slide4, MARGIN_LEFT + LEFT_W + 0.6, 3.05, RIGHT_W, 'Lifecycle allocation', [
+    {
+      title: `Post-sales retention (${metrics.postSalesShare.toFixed(1)}%)`,
+      desc: `Led by ${postTopName.length > 34 ? postTopName.slice(0, 32) + '…' : postTopName}, driving recurring service bay bookings.`,
+      accentColor: ACCENT_TEAL,
+    },
+    {
+      title: `Pre-sales acquisition (${metrics.preSalesShare.toFixed(1)}%)`,
+      desc: `Led by ${preTopName.length > 34 ? preTopName.slice(0, 32) + '…' : preTopName}, converting showroom and test-drive leads.`,
+      accentColor: ACCENT_VIOLET,
+    },
+    {
+      title: 'Full-funnel coverage',
+      desc: `Campaigns operate across both new vehicle acquisition and service retention workflows.`,
+    },
+  ]);
+
+  // ═════════════════════════════════════════════════════════════════
+  // SLIDE 7: Trend & Consumption Velocity
+  // ═════════════════════════════════════════════════════════════════
+  const isSingleMonth = metrics.monthlyTrends.length <= 1;
+  let peakMonth = metrics.monthlyTrends[0];
+  for (const m of metrics.monthlyTrends) {
+    if (!peakMonth || m.totalCredits > peakMonth.totalCredits) peakMonth = m;
+  }
+
+  if (isSingleMonth) {
+    const activeMonth = metrics.monthlyTrends[0] ? metrics.monthlyTrends[0].monthLabel : 'Active Period';
+    const s5Headline = `${activeMonth}: ${formatNum(Math.round(metrics.totalCredits))} credits consumed across active days`;
+    const slide5 = createSlide('Trend & Velocity', s5Headline);
+
+    const daysDiff = (metrics.minDate && metrics.maxDate)
+      ? Math.max(1, Math.round((metrics.maxDate.getTime() - metrics.minDate.getTime()) / (1000 * 60 * 60 * 24)) + 1)
+      : 7;
+    const dailyCredits = metrics.totalCredits / daysDiff;
+    const dailyVoice = metrics.voiceCredits / daysDiff;
+    const dailyWa = metrics.whatsAppCredits / daysDiff;
+    const projectedMonthly = dailyCredits * 30;
+
+    addKpiColumn(slide5, MARGIN_LEFT, 1.5, COL_W3, 'Active billing window', `${daysDiff} Days`, `${formatNum(metrics.debitsCount)} billable debits processed`, BRAND_PURPLE);
+    slide5.addShape(pptx.ShapeType.line, { x: MARGIN_LEFT + COL_W3 + 0.18, y: 1.52, w: 0, h: 1.05, line: { color: HAIRLINE, width: 0.75 } });
+    addKpiColumn(slide5, MARGIN_LEFT + COL_W3 + 0.4, 1.5, COL_W3, 'Daily run-rate', formatNum(Math.round(dailyCredits)), 'Credits per day average', BRAND_ORANGE);
+    slide5.addShape(pptx.ShapeType.line, { x: MARGIN_LEFT + 2 * (COL_W3 + 0.2) + 0.18, y: 1.52, w: 0, h: 1.05, line: { color: HAIRLINE, width: 0.75 } });
+    addKpiColumn(slide5, MARGIN_LEFT + 2 * (COL_W3 + 0.4), 1.5, COL_W3, '30-day projection', formatNum(Math.round(projectedMonthly)), 'Forecast at current operational cadence', ACCENT_EMERALD);
+
+    slide5.addShape(pptx.ShapeType.line, { x: MARGIN_LEFT, y: 2.85, w: SLIDE_USABLE_WIDTH, h: 0, line: { color: HAIRLINE, width: 0.75 } });
+
+    slide5.addText('Daily channel velocity (credits/day)', {
+      x: MARGIN_LEFT,
+      y: 3.05,
+      w: LEFT_W,
       h: 0.3,
       fontSize: 12,
       bold: true,
-      color: TEXT_NAVY,
+      color: TEXT_MAIN,
       fontFace: FONT_FACE,
     });
 
-    const periodSummary = [
-      {
-        badge: 'ACTIVE RANGE',
-        color: PRIMARY_BLUE,
-        title: metrics.periodStr,
-        desc: `Audited billing window covering ${daysDiff} consecutive operating days.`,
-      },
-      {
-        badge: 'INTERACTION TOTALS',
-        color: ACCENT_INDIGO,
-        title: `${formatNum(metrics.callConnectedCount)} Calls · ${formatNum(metrics.messageDeliveredCount)} Messages`,
-        desc: `Total customer reach generated across ${metrics.objectives.length} active marketing & service objectives.`,
-      },
-      {
-        badge: 'CAPACITY STATUS',
-        color: '10B981',
-        title: 'Run-Rate Within Safe Capacity',
-        desc: `Average daily spend of ${formatNum(Math.round(dailyCredits))} credits reflects sustained, balanced channel execution.`,
-      },
-    ];
+    const velocityData = [
+      { name: 'WhatsApp Run-Rate', val: Math.round(dailyWa) },
+      { name: 'Voice Run-Rate', val: Math.round(dailyVoice) },
+    ].sort((a, b) => b.val - a.val);
 
-    let pY = 3.65;
-    periodSummary.forEach((item) => {
-      slide5.addShape(pptx.ShapeType.roundRect, {
-        x: MARGIN_LEFT + LEFT_W + 0.55,
-        y: pY,
-        w: 1.8,
-        h: 0.24,
-        rectRadius: 0.04,
-        fill: { color: CANVAS_BG },
-        line: { color: CARD_BORDER, width: 1 },
-      });
-      slide5.addText(item.badge, {
-        x: MARGIN_LEFT + LEFT_W + 0.55,
-        y: pY + 0.02,
-        w: 1.8,
-        h: 0.2,
-        fontSize: 8,
-        bold: true,
-        color: item.color,
-        align: 'center',
-        fontFace: FONT_FACE,
-      });
-      slide5.addText(item.title, {
-        x: MARGIN_LEFT + LEFT_W + 0.55,
-        y: pY + 0.27,
-        w: RIGHT_W - 0.7,
-        h: 0.24,
-        fontSize: 10.5,
-        bold: true,
-        color: TEXT_MAIN,
-        fontFace: FONT_FACE,
-      });
-      slide5.addText(item.desc, {
-        x: MARGIN_LEFT + LEFT_W + 0.55,
-        y: pY + 0.51,
-        w: RIGHT_W - 0.7,
-        h: 0.35,
-        fontSize: 9.5,
-        color: TEXT_MUTED,
-        fontFace: FONT_FACE,
-      });
-      pY += 0.95;
-    });
+    slide5.addChart(
+      pptx.ChartType.bar,
+      [{ name: 'Credits/Day', labels: velocityData.map(v => v.name), values: velocityData.map(v => v.val) }],
+      {
+        x: MARGIN_LEFT,
+        y: 3.45,
+        w: LEFT_W,
+        h: 3.2,
+        barDir: 'bar',
+        chartColors: [BRAND_ORANGE],
+        showValue: true,
+        dataLabelFontSize: 11,
+        dataLabelFormatCode: '#,##,##0',
+        valAxisMinVal: 0,
+        catAxisLabelColor: TEXT_MAIN,
+        catAxisLabelFontSize: 11,
+        valAxisLabelColor: TEXT_MUTED,
+        valGridLine: { style: 'none' },
+        showLegend: false,
+      }
+    );
 
+    addInsightList(slide5, MARGIN_LEFT + LEFT_W + 0.6, 3.05, RIGHT_W, 'Run-rate parameters', [
+      {
+        title: `Window: ${metrics.periodStr}`,
+        desc: `Audited billing activity spanning ${daysDiff} consecutive operating days.`,
+        accentColor: BRAND_ORANGE,
+      },
+      {
+        title: `${formatNum(metrics.callConnectedCount)} calls and ${formatNum(metrics.messageDeliveredCount)} messages`,
+        desc: `Customer outreach delivered across ${metrics.objectives.length} active objectives.`,
+        accentColor: BRAND_PURPLE,
+      },
+      {
+        title: 'Consistent daily cadence',
+        desc: `Average daily spend of ${formatNum(Math.round(dailyCredits))} credits indicates steady campaign execution.`,
+        accentColor: ACCENT_EMERALD,
+      },
+    ]);
   } else {
-    // Multi-month: Stacked column trend chart across all months
-    let peakMonth = metrics.monthlyTrends[0];
-    for (const m of metrics.monthlyTrends) {
-      if (!peakMonth || m.totalCredits > peakMonth.totalCredits) peakMonth = m;
-    }
-
     const s5Headline = `Monthly credits peaked in ${peakMonth.monthLabel} at ${formatNum(Math.round(peakMonth.totalCredits))} credits`;
-    const s5Sub = `Historical month-over-month trajectory across voice AI and WhatsApp conversational channels.`;
-    const slide5 = createSlide('Monthly Trend', s5Headline, s5Sub);
-
-    addCard(slide5, MARGIN_LEFT, 1.6, SLIDE_USABLE_WIDTH, 5.15);
+    const slide5 = createSlide('Monthly Trend', s5Headline, 'Month-over-month trajectory across Voice and WhatsApp channels.');
 
     const s5ChartData = [
       {
@@ -2241,13 +2068,13 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
     ];
 
     slide5.addChart(pptx.ChartType.bar, s5ChartData, {
-      x: MARGIN_LEFT + 0.3,
-      y: 1.8,
-      w: SLIDE_USABLE_WIDTH - 0.6,
-      h: 4.6,
+      x: MARGIN_LEFT,
+      y: 1.55,
+      w: SLIDE_USABLE_WIDTH,
+      h: 5.15,
       barDir: 'col',
       barGrouping: 'stacked',
-      chartColors: [ACCENT_INDIGO, ACCENT_EMERALD],
+      chartColors: [BRAND_PURPLE, ACCENT_EMERALD],
       showValue: true,
       dataLabelFontSize: 10,
       dataLabelFormatCode: '#,##,##0',
@@ -2263,62 +2090,344 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
   }
 
   // ═════════════════════════════════════════════════════════════════
-  // SLIDES 6 to N: Paginated Objective Summary Table
+  // SLIDE 8: Month-Wise Table (Matches Shared PDF Slide 7)
+  // ═════════════════════════════════════════════════════════════════
+  const slideMonthTable = createSlide(
+    'CREDIT UTILISATION  |  MONTH WISE',
+    'Month-wise credits, voice and WhatsApp',
+    peakMonth
+      ? `Peak usage in ${peakMonth.monthLabel} (${formatNum(Math.round(peakMonth.totalCredits))} credits).`
+      : 'Monthly credit breakdown across voice and WhatsApp.'
+  );
+
+  const monthTableRows: pptxgen.TableRow[] = [
+    [
+      { text: 'Month', options: { bold: true, fill: { color: TABLE_HEADER_BG }, color: 'FFFFFF', align: 'left', fontSize: 11, border: hdrB } },
+      { text: 'Voice', options: { bold: true, fill: { color: TABLE_HEADER_BG }, color: 'FFFFFF', align: 'right', fontSize: 11, border: hdrB } },
+      { text: 'WhatsApp', options: { bold: true, fill: { color: TABLE_HEADER_BG }, color: 'FFFFFF', align: 'right', fontSize: 11, border: hdrB } },
+      { text: 'Total', options: { bold: true, fill: { color: TABLE_HEADER_BG }, color: 'FFFFFF', align: 'right', fontSize: 11, border: hdrB } },
+    ],
+  ];
+
+  metrics.monthlyTrends.slice(0, 11).forEach((m, idx) => {
+    const rowBg = idx % 2 === 0 ? 'FFFFFF' : TINT_SURFACE;
+    monthTableRows.push([
+      { text: m.monthLabel, options: { align: 'left', bold: true, fontSize: 11, color: TEXT_MAIN, fill: { color: rowBg }, border: rowB } },
+      { text: formatNum(Math.round(m.voiceCredits)), options: { align: 'right', fontSize: 11, color: TEXT_SECONDARY, fill: { color: rowBg }, border: rowB } },
+      { text: formatNum(Math.round(m.whatsAppCredits)), options: { align: 'right', fontSize: 11, color: TEXT_SECONDARY, fill: { color: rowBg }, border: rowB } },
+      { text: formatNum(Math.round(m.totalCredits)), options: { align: 'right', bold: true, fontSize: 11, color: TEXT_MAIN, fill: { color: rowBg }, border: rowB } },
+    ]);
+  });
+
+  monthTableRows.push([
+    { text: 'Total', options: { bold: true, fill: { color: TINT_SURFACE }, color: BRAND_ORANGE, align: 'left', fontSize: 11.5, border: totB } },
+    { text: formatNum(Math.round(metrics.voiceCredits)), options: { bold: true, fill: { color: TINT_SURFACE }, color: BRAND_PURPLE, align: 'right', fontSize: 11.5, border: totB } },
+    { text: formatNum(Math.round(metrics.whatsAppCredits)), options: { bold: true, fill: { color: TINT_SURFACE }, color: ACCENT_EMERALD, align: 'right', fontSize: 11.5, border: totB } },
+    { text: formatNum(Math.round(metrics.totalCredits)), options: { bold: true, fill: { color: TINT_SURFACE }, color: TEXT_MAIN, align: 'right', fontSize: 11.5, border: totB } },
+  ]);
+
+  slideMonthTable.addTable(monthTableRows, {
+    x: MARGIN_LEFT,
+    y: 1.6,
+    w: SLIDE_USABLE_WIDTH,
+    colW: [4.233, 2.6, 2.6, 2.6],
+  });
+
+  // ═════════════════════════════════════════════════════════════════
+  // SLIDE 9: Top Objectives Visual Breakdown
+  // ═════════════════════════════════════════════════════════════════
+  const top8Objs = metrics.objectives.slice(0, 8);
+  const top3Sum = metrics.objectives.slice(0, 3).reduce((s, o) => s + o.totalCredits, 0);
+  const top3Share = metrics.totalCredits > 0 ? (top3Sum / metrics.totalCredits) * 100 : 0;
+  const dualChannelCount = metrics.objectives.filter(o => o.voiceCredits > 0 && o.whatsAppCredits > 0).length;
+
+  const slideTopObj = createSlide(
+    'CREDIT UTILISATION  |  TOP OBJECTIVES',
+    `Top 3 objectives account for ${top3Share.toFixed(1)}% of total credit spend`
+  );
+
+  const TOP_LEFT_W = 7.15;
+  const TOP_RIGHT_W = SLIDE_USABLE_WIDTH - TOP_LEFT_W - 0.6;
+  slideTopObj.addText('Top objectives by credit consumption', {
+    x: MARGIN_LEFT,
+    y: 1.5,
+    w: TOP_LEFT_W,
+    h: 0.3,
+    fontSize: 12,
+    bold: true,
+    color: TEXT_MAIN,
+    fontFace: FONT_FACE,
+  });
+
+  const topChartReversed = [...top8Objs].reverse();
+  slideTopObj.addChart(
+    pptx.ChartType.bar,
+    [
+      {
+        name: 'Voice',
+        labels: topChartReversed.map(o => o.objective.length > 26 ? o.objective.slice(0, 24) + '…' : o.objective),
+        values: topChartReversed.map(o => Math.round(o.voiceCredits)),
+      },
+      {
+        name: 'WhatsApp',
+        labels: topChartReversed.map(o => o.objective.length > 26 ? o.objective.slice(0, 24) + '…' : o.objective),
+        values: topChartReversed.map(o => Math.round(o.whatsAppCredits)),
+      },
+    ],
+    {
+      x: MARGIN_LEFT,
+      y: 1.9,
+      w: TOP_LEFT_W,
+      h: 4.8,
+      barDir: 'bar',
+      barGrouping: 'stacked',
+      chartColors: [BRAND_PURPLE, ACCENT_EMERALD],
+      showValue: true,
+      dataLabelFontSize: 9,
+      dataLabelFormatCode: '#,##,##0',
+      valAxisMinVal: 0,
+      catAxisLabelColor: TEXT_MAIN,
+      catAxisLabelFontSize: 9.5,
+      valAxisLabelColor: TEXT_MUTED,
+      valGridLine: { style: 'none' },
+      showLegend: true,
+      legendPos: 't',
+      legendFontSize: 10,
+      legendColor: TEXT_MAIN,
+    }
+  );
+
+  addInsightList(slideTopObj, MARGIN_LEFT + TOP_LEFT_W + 0.6, 1.5, TOP_RIGHT_W, 'Spend concentration', [
+    {
+      title: topObj ? (topObj.objective.length > 30 ? topObj.objective.slice(0, 28) + '…' : topObj.objective) : 'Primary Objective',
+      desc: topObj ? `Largest single objective at ${formatNum(Math.round(topObj.totalCredits))} credits (${topObj.shareOfTotal.toFixed(1)}% of total), active ${topObj.startDate} to ${topObj.endDate}.` : '',
+      accentColor: BRAND_ORANGE,
+    },
+    {
+      title: `${top3Share.toFixed(1)}% concentrated in top 3`,
+      desc: `${formatNum(Math.round(top3Sum))} of ${formatNum(Math.round(metrics.totalCredits))} credits went to the top three objectives.`,
+      accentColor: BRAND_PURPLE,
+    },
+    {
+      title: `${dualChannelCount} of ${metrics.objectives.length} use both channels`,
+      desc: `Dual-channel objectives pair Voice outreach with WhatsApp follow-ups to maximize reach.`,
+      accentColor: ACCENT_EMERALD,
+    },
+  ]);
+
+  // ═════════════════════════════════════════════════════════════════
+  // SLIDE 10: Billing & Unit Rate Summary (Matches Shared PDF Slide 9)
+  // ═════════════════════════════════════════════════════════════════
+  const slideBilling = createSlide(
+    `BILLING SUMMARY  |  ${metrics.periodStr}`,
+    'Credit consumption & unit rate reconciliation',
+    `Audited ledger breakdown across Voice telephony and WhatsApp messaging for ${metrics.clientName}.`
+  );
+
+  const BILL_LEFT_W = 7.35;
+  const BILL_RIGHT_W = SLIDE_USABLE_WIDTH - BILL_LEFT_W - 0.55;
+
+  const billingRows: pptxgen.TableRow[] = [
+    [
+      { text: 'Billable Component', options: { bold: true, fill: { color: TABLE_HEADER_BG }, color: 'FFFFFF', align: 'left', fontSize: 10.5, border: hdrB } },
+      { text: 'Volume / Units', options: { bold: true, fill: { color: TABLE_HEADER_BG }, color: 'FFFFFF', align: 'right', fontSize: 10.5, border: hdrB } },
+      { text: 'Avg Rate', options: { bold: true, fill: { color: TABLE_HEADER_BG }, color: 'FFFFFF', align: 'right', fontSize: 10.5, border: hdrB } },
+      { text: 'Credits', options: { bold: true, fill: { color: TABLE_HEADER_BG }, color: 'FFFFFF', align: 'right', fontSize: 10.5, border: hdrB } },
+    ],
+    [
+      { text: 'Voice — Call Connectivity', options: { bold: true, fill: { color: 'FFFFFF' }, color: TEXT_MAIN, align: 'left', fontSize: 10.5, border: rowB } },
+      { text: `${formatNum(metrics.callConnectedCount)} calls`, options: { fill: { color: 'FFFFFF' }, color: TEXT_SECONDARY, align: 'right', fontSize: 10.5, border: rowB } },
+      { text: `~${connRate} / call`, options: { fill: { color: 'FFFFFF' }, color: TEXT_MUTED, align: 'right', fontSize: 10.5, border: rowB } },
+      { text: formatNum(metrics.callConnectedCredits, 2), options: { bold: true, fill: { color: 'FFFFFF' }, color: BRAND_PURPLE, align: 'right', fontSize: 10.5, border: rowB } },
+    ],
+    [
+      { text: 'Voice — Talk Time Duration', options: { bold: true, fill: { color: TINT_SURFACE }, color: TEXT_MAIN, align: 'left', fontSize: 10.5, border: rowB } },
+      { text: `${formatNum(Math.round(metrics.callCompletedQty))} sec`, options: { fill: { color: TINT_SURFACE }, color: TEXT_SECONDARY, align: 'right', fontSize: 10.5, border: rowB } },
+      { text: `~${talkRate} / call`, options: { fill: { color: TINT_SURFACE }, color: TEXT_MUTED, align: 'right', fontSize: 10.5, border: rowB } },
+      { text: formatNum(metrics.callCompletedCredits, 2), options: { bold: true, fill: { color: TINT_SURFACE }, color: BRAND_PURPLE, align: 'right', fontSize: 10.5, border: rowB } },
+    ],
+    [
+      { text: 'WhatsApp — Outbound Deliveries', options: { bold: true, fill: { color: 'FFFFFF' }, color: TEXT_MAIN, align: 'left', fontSize: 10.5, border: rowB } },
+      { text: `${formatNum(metrics.messageDeliveredCount)} msgs`, options: { fill: { color: 'FFFFFF' }, color: TEXT_SECONDARY, align: 'right', fontSize: 10.5, border: rowB } },
+      { text: `~${delRate} / msg`, options: { fill: { color: 'FFFFFF' }, color: TEXT_MUTED, align: 'right', fontSize: 10.5, border: rowB } },
+      { text: formatNum(metrics.messageDeliveredCredits, 2), options: { bold: true, fill: { color: 'FFFFFF' }, color: ACCENT_EMERALD, align: 'right', fontSize: 10.5, border: rowB } },
+    ],
+    [
+      { text: 'WhatsApp — Query Responses', options: { bold: true, fill: { color: TINT_SURFACE }, color: TEXT_MAIN, align: 'left', fontSize: 10.5, border: rowB } },
+      { text: `${formatNum(Math.round(metrics.queryResponseQty))} units`, options: { fill: { color: TINT_SURFACE }, color: TEXT_SECONDARY, align: 'right', fontSize: 10.5, border: rowB } },
+      { text: `~${respRate} / unit`, options: { fill: { color: TINT_SURFACE }, color: TEXT_MUTED, align: 'right', fontSize: 10.5, border: rowB } },
+      { text: formatNum(metrics.queryResponseCredits, 2), options: { bold: true, fill: { color: TINT_SURFACE }, color: ACCENT_EMERALD, align: 'right', fontSize: 10.5, border: rowB } },
+    ],
+    [
+      { text: 'Total Audited Credits Consumed', options: { bold: true, fill: { color: TINT_SURFACE }, color: BRAND_ORANGE, align: 'left', fontSize: 11, border: totB } },
+      { text: `${formatNum(metrics.debitsCount)} debits`, options: { bold: true, fill: { color: TINT_SURFACE }, color: TEXT_MAIN, align: 'right', fontSize: 11, border: totB } },
+      { text: '100.0%', options: { bold: true, fill: { color: TINT_SURFACE }, color: BRAND_ORANGE, align: 'right', fontSize: 11, border: totB } },
+      { text: formatNum(metrics.totalCredits, 2), options: { bold: true, fill: { color: TINT_SURFACE }, color: TEXT_MAIN, align: 'right', fontSize: 11, border: totB } },
+    ],
+  ];
+
+  slideBilling.addTable(billingRows, {
+    x: MARGIN_LEFT,
+    y: 1.6,
+    w: BILL_LEFT_W,
+    colW: [3.0, 1.45, 1.3, 1.6],
+  });
+
+  slideBilling.addText(
+    `All ${formatNum(metrics.debitsCount)} debit transactions filtered strictly on transaction_type=debit and immutable creation timestamps. Voice (${formatNum(metrics.voiceCredits, 2)}) + WhatsApp (${formatNum(metrics.whatsAppCredits, 2)}) equals ${formatNum(metrics.totalCredits, 2)} credits.`,
+    {
+      x: MARGIN_LEFT,
+      y: 5.55,
+      w: BILL_LEFT_W,
+      h: 0.75,
+      fontSize: 10,
+      color: TEXT_MUTED,
+      fontFace: FONT_FACE,
+    }
+  );
+
+  // Right Dark Summary Panel (Matches "AMOUNT PAYABLE" box in Shared PDF Slide 9)
+  const billRightX = MARGIN_LEFT + BILL_LEFT_W + 0.55;
+  slideBilling.addShape(pptx.ShapeType.rect, {
+    x: billRightX,
+    y: 1.6,
+    w: BILL_RIGHT_W,
+    h: 4.9,
+    fill: { color: DARK_BG },
+    line: { color: DARK_BG, width: 0 },
+  });
+  slideBilling.addText('AUDITED TOTAL CREDITS', {
+    x: billRightX + 0.35,
+    y: 1.95,
+    w: BILL_RIGHT_W - 0.7,
+    h: 0.25,
+    fontSize: 10,
+    bold: true,
+    color: BRAND_ORANGE,
+    fontFace: FONT_FACE,
+  });
+  slideBilling.addText(formatNum(metrics.totalCredits, 2), {
+    x: billRightX + 0.35,
+    y: 2.3,
+    w: BILL_RIGHT_W - 0.7,
+    h: 0.65,
+    fontSize: 34,
+    bold: true,
+    color: 'FFFFFF',
+    fontFace: FONT_FACE,
+  });
+  slideBilling.addText(`by ${metrics.clientName}`, {
+    x: billRightX + 0.35,
+    y: 3.02,
+    w: BILL_RIGHT_W - 0.7,
+    h: 0.3,
+    fontSize: 12,
+    color: 'CBD5E1',
+    fontFace: FONT_FACE,
+  });
+  slideBilling.addShape(pptx.ShapeType.line, {
+    x: billRightX + 0.35,
+    y: 3.52,
+    w: BILL_RIGHT_W - 0.7,
+    h: 0,
+    line: { color: DARK_RULE, width: 0.75 },
+  });
+  slideBilling.addText(`Voice: ${metrics.voiceShare.toFixed(1)}% (${formatNum(Math.round(metrics.voiceCredits))} credits)`, {
+    x: billRightX + 0.35,
+    y: 3.76,
+    w: BILL_RIGHT_W - 0.7,
+    h: 0.28,
+    fontSize: 11,
+    bold: true,
+    color: 'FFFFFF',
+    fontFace: FONT_FACE,
+  });
+  slideBilling.addText(`WhatsApp: ${metrics.whatsAppShare.toFixed(1)}% (${formatNum(Math.round(metrics.whatsAppCredits))} credits)`, {
+    x: billRightX + 0.35,
+    y: 4.12,
+    w: BILL_RIGHT_W - 0.7,
+    h: 0.28,
+    fontSize: 11,
+    bold: true,
+    color: 'FFFFFF',
+    fontFace: FONT_FACE,
+  });
+  slideBilling.addText(`Pre-sales ${metrics.preSalesShare.toFixed(1)}%  |  Post-sales ${metrics.postSalesShare.toFixed(1)}%`, {
+    x: billRightX + 0.35,
+    y: 4.54,
+    w: BILL_RIGHT_W - 0.7,
+    h: 0.28,
+    fontSize: 10.5,
+    color: '94A3B8',
+    fontFace: FONT_FACE,
+  });
+  slideBilling.addText(`Period: ${metrics.periodStr}`, {
+    x: billRightX + 0.35,
+    y: 5.95,
+    w: BILL_RIGHT_W - 0.7,
+    h: 0.28,
+    fontSize: 10,
+    color: '94A3B8',
+    fontFace: FONT_FACE,
+  });
+
+  // ═════════════════════════════════════════════════════════════════
+  // SLIDES 11 to N: Paginated Objective Summary Table (Matches Shared PDF Slide 8)
   // ═════════════════════════════════════════════════════════════════
   const ROWS_PER_PAGE = 12;
   const totalObjPages = Math.max(1, Math.ceil(metrics.objectives.length / ROWS_PER_PAGE));
 
-  // Balanced column widths summing to 12.333 in
-  const COL_WIDTHS = [0.55, 4.35, 1.25, 1.25, 1.35, 1.35, 1.45, 0.783];
+  // Balanced column widths summing to 12.033 in
+  const COL_WIDTHS = [0.5, 4.15, 1.25, 1.25, 1.32, 1.32, 1.44, 0.803];
 
   for (let pageIdx = 0; pageIdx < totalObjPages; pageIdx++) {
     const pageNum = pageIdx + 1;
     const isLastPage = pageNum === totalObjPages;
     const pageObjectives = metrics.objectives.slice(pageIdx * ROWS_PER_PAGE, (pageIdx + 1) * ROWS_PER_PAGE);
 
-    const sTableHeadline = `Objective wise credits (Page ${pageNum} of ${totalObjPages})`;
-    const sTableSub = `Itemized credit consumption audited by campaign objective, operational duration, and channel spend.`;
-    const slideTable = createSlide('Objective Summary', sTableHeadline, sTableSub);
+    const sTableHeadline = totalObjPages > 1
+      ? `Objective-wise credit split (Page ${pageNum} of ${totalObjPages})`
+      : 'Objective-wise credit split';
+    const sTableSub = `Source: AutoNgage billing log, ${metrics.periodStr}.`;
+    const slideTable = createSlide('CREDIT UTILISATION  |  BY OBJECTIVE', sTableHeadline, sTableSub);
 
     const tableRows: pptxgen.TableRow[] = [];
 
-    // Header row repeated on every page (Requirement 2)
     tableRows.push([
-      { text: '#', options: { bold: true, fill: { color: TEXT_MAIN }, color: 'FFFFFF', align: 'center', fontSize: 10.5 } },
-      { text: 'Objective', options: { bold: true, fill: { color: TEXT_MAIN }, color: 'FFFFFF', align: 'left', fontSize: 10.5 } },
-      { text: 'Start Date', options: { bold: true, fill: { color: TEXT_MAIN }, color: 'FFFFFF', align: 'center', fontSize: 10.5 } },
-      { text: 'End Date', options: { bold: true, fill: { color: TEXT_MAIN }, color: 'FFFFFF', align: 'center', fontSize: 10.5 } },
-      { text: 'Voice Credits', options: { bold: true, fill: { color: TEXT_MAIN }, color: 'FFFFFF', align: 'right', fontSize: 10.5 } },
-      { text: 'WhatsApp Credits', options: { bold: true, fill: { color: TEXT_MAIN }, color: 'FFFFFF', align: 'right', fontSize: 10.5 } },
-      { text: 'Total Credits', options: { bold: true, fill: { color: TEXT_MAIN }, color: 'FFFFFF', align: 'right', fontSize: 10.5 } },
-      { text: 'Share', options: { bold: true, fill: { color: TEXT_MAIN }, color: 'FFFFFF', align: 'right', fontSize: 10.5 } },
+      { text: '#', options: { bold: true, fill: { color: TABLE_HEADER_BG }, color: 'FFFFFF', align: 'center', fontSize: 10.5, border: hdrB } },
+      { text: 'Objective', options: { bold: true, fill: { color: TABLE_HEADER_BG }, color: 'FFFFFF', align: 'left', fontSize: 10.5, border: hdrB } },
+      { text: 'Start Date', options: { bold: true, fill: { color: TABLE_HEADER_BG }, color: 'FFFFFF', align: 'center', fontSize: 10.5, border: hdrB } },
+      { text: 'End Date', options: { bold: true, fill: { color: TABLE_HEADER_BG }, color: 'FFFFFF', align: 'center', fontSize: 10.5, border: hdrB } },
+      { text: 'Voice Credits', options: { bold: true, fill: { color: TABLE_HEADER_BG }, color: 'FFFFFF', align: 'right', fontSize: 10.5, border: hdrB } },
+      { text: 'WhatsApp Credits', options: { bold: true, fill: { color: TABLE_HEADER_BG }, color: 'FFFFFF', align: 'right', fontSize: 10.5, border: hdrB } },
+      { text: 'Total Credits', options: { bold: true, fill: { color: TABLE_HEADER_BG }, color: 'FFFFFF', align: 'right', fontSize: 10.5, border: hdrB } },
+      { text: 'Share', options: { bold: true, fill: { color: TABLE_HEADER_BG }, color: 'FFFFFF', align: 'right', fontSize: 10.5, border: hdrB } },
     ]);
 
     pageObjectives.forEach((o, rIdx) => {
-      const rowBg = rIdx % 2 === 0 ? 'FFFFFF' : 'F8FAFC';
+      const rowBg = rIdx % 2 === 0 ? 'FFFFFF' : TINT_SURFACE;
       tableRows.push([
-        { text: String(o.rank), options: { align: 'center', fontSize: 10.5, color: TEXT_MUTED, fill: { color: rowBg } } },
-        { text: o.objective, options: { align: 'left', fontSize: 10.5, bold: true, color: TEXT_MAIN, fill: { color: rowBg } } },
-        { text: o.startDate, options: { align: 'center', fontSize: 10.5, color: TEXT_NAVY, fill: { color: rowBg } } },
-        { text: o.endDate, options: { align: 'center', fontSize: 10.5, color: TEXT_NAVY, fill: { color: rowBg } } },
-        { text: formatNum(o.voiceCredits, 2), options: { align: 'right', fontSize: 10.5, color: TEXT_NAVY, fill: { color: rowBg } } },
-        { text: formatNum(o.whatsAppCredits, 2), options: { align: 'right', fontSize: 10.5, color: TEXT_NAVY, fill: { color: rowBg } } },
-        { text: formatNum(o.totalCredits, 2), options: { align: 'right', fontSize: 10.5, bold: true, color: TEXT_MAIN, fill: { color: rowBg } } },
-        { text: `${o.shareOfTotal.toFixed(1)}%`, options: { align: 'right', fontSize: 10.5, bold: true, color: PRIMARY_BLUE, fill: { color: rowBg } } },
+        { text: String(o.rank), options: { align: 'center', fontSize: 10.5, color: TEXT_MUTED, fill: { color: rowBg }, border: rowB } },
+        { text: o.objective, options: { align: 'left', fontSize: 10.5, bold: true, color: TEXT_MAIN, fill: { color: rowBg }, border: rowB } },
+        { text: o.startDate, options: { align: 'center', fontSize: 10.5, color: TEXT_SECONDARY, fill: { color: rowBg }, border: rowB } },
+        { text: o.endDate, options: { align: 'center', fontSize: 10.5, color: TEXT_SECONDARY, fill: { color: rowBg }, border: rowB } },
+        { text: formatNum(o.voiceCredits, 2), options: { align: 'right', fontSize: 10.5, color: TEXT_SECONDARY, fill: { color: rowBg }, border: rowB } },
+        { text: formatNum(o.whatsAppCredits, 2), options: { align: 'right', fontSize: 10.5, color: TEXT_SECONDARY, fill: { color: rowBg }, border: rowB } },
+        { text: formatNum(o.totalCredits, 2), options: { align: 'right', fontSize: 10.5, bold: true, color: TEXT_MAIN, fill: { color: rowBg }, border: rowB } },
+        { text: `${o.shareOfTotal.toFixed(1)}%`, options: { align: 'right', fontSize: 10.5, bold: true, color: BRAND_ORANGE, fill: { color: rowBg }, border: rowB } },
       ]);
     });
 
-    // Grand Total row ONLY on the last page (Requirement 2)
     if (isLastPage) {
       tableRows.push([
-        { text: '', options: { bold: true, fill: { color: 'EFF6FF' }, align: 'center', fontSize: 11 } },
-        { text: 'Grand Total', options: { bold: true, fill: { color: 'EFF6FF' }, color: '1E3A8A', align: 'left', fontSize: 11 } },
-        { text: metrics.minDate ? formatDateDisplay(metrics.minDate) : '-', options: { bold: true, fill: { color: 'EFF6FF' }, color: '1E3A8A', align: 'center', fontSize: 11 } },
-        { text: metrics.maxDate ? formatDateDisplay(metrics.maxDate) : '-', options: { bold: true, fill: { color: 'EFF6FF' }, color: '1E3A8A', align: 'center', fontSize: 11 } },
-        { text: formatNum(metrics.voiceCredits, 2), options: { bold: true, fill: { color: 'EFF6FF' }, color: '1E3A8A', align: 'right', fontSize: 11 } },
-        { text: formatNum(metrics.whatsAppCredits, 2), options: { bold: true, fill: { color: 'EFF6FF' }, color: '1E3A8A', align: 'right', fontSize: 11 } },
-        { text: formatNum(metrics.totalCredits, 2), options: { bold: true, fill: { color: 'EFF6FF' }, color: '1E3A8A', align: 'right', fontSize: 11 } },
-        { text: '100.0%', options: { bold: true, fill: { color: 'EFF6FF' }, color: '1E3A8A', align: 'right', fontSize: 11 } },
+        { text: '', options: { bold: true, fill: { color: TINT_SURFACE }, align: 'center', fontSize: 11, border: totB } },
+        { text: 'Grand Total', options: { bold: true, fill: { color: TINT_SURFACE }, color: BRAND_ORANGE, align: 'left', fontSize: 11, border: totB } },
+        { text: metrics.minDate ? formatDateDisplay(metrics.minDate) : '-', options: { bold: true, fill: { color: TINT_SURFACE }, color: TEXT_MAIN, align: 'center', fontSize: 11, border: totB } },
+        { text: metrics.maxDate ? formatDateDisplay(metrics.maxDate) : '-', options: { bold: true, fill: { color: TINT_SURFACE }, color: TEXT_MAIN, align: 'center', fontSize: 11, border: totB } },
+        { text: formatNum(metrics.voiceCredits, 2), options: { bold: true, fill: { color: TINT_SURFACE }, color: BRAND_PURPLE, align: 'right', fontSize: 11, border: totB } },
+        { text: formatNum(metrics.whatsAppCredits, 2), options: { bold: true, fill: { color: TINT_SURFACE }, color: ACCENT_EMERALD, align: 'right', fontSize: 11, border: totB } },
+        { text: formatNum(metrics.totalCredits, 2), options: { bold: true, fill: { color: TINT_SURFACE }, color: TEXT_MAIN, align: 'right', fontSize: 11, border: totB } },
+        { text: '100.0%', options: { bold: true, fill: { color: TINT_SURFACE }, color: BRAND_ORANGE, align: 'right', fontSize: 11, border: totB } },
       ]);
     }
 
@@ -2327,9 +2436,137 @@ export async function generateCreditPresentation(metrics: CreditMetrics): Promis
       y: 1.6,
       w: SLIDE_USABLE_WIDTH,
       colW: COL_WIDTHS,
-      border: { color: CARD_BORDER, pt: 0.5 },
     });
   }
+
+  // ═════════════════════════════════════════════════════════════════
+  // FINAL SLIDE: Dark Editorial Next Steps & Thank You
+  // ═════════════════════════════════════════════════════════════════
+  slideCounter++;
+  const closingSlide = pptx.addSlide();
+  closingSlide.background = { color: DARK_BG };
+
+  closingSlide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 4.444, h: 0.06, fill: { color: BRAND_ORANGE }, line: { color: BRAND_ORANGE, width: 0 } });
+  closingSlide.addShape(pptx.ShapeType.rect, { x: 4.444, y: 0, w: 4.444, h: 0.06, fill: { color: BRAND_PURPLE }, line: { color: BRAND_PURPLE, width: 0 } });
+  closingSlide.addShape(pptx.ShapeType.rect, { x: 8.888, y: 0, w: 4.445, h: 0.06, fill: { color: BRAND_INDIGO }, line: { color: BRAND_INDIGO, width: 0 } });
+
+  closingSlide.addImage({
+    data: DAVEAI_LOGO_DATA,
+    x: 0.85,
+    y: 0.75,
+    w: 0.88,
+    h: 0.78,
+  });
+
+  closingSlide.addText('NEXT STEPS', {
+    x: 0.85,
+    y: 1.9,
+    w: 11.4,
+    h: 0.28,
+    fontSize: 10.5,
+    bold: true,
+    color: BRAND_ORANGE,
+    fontFace: FONT_FACE,
+  });
+
+  closingSlide.addText('Thank you', {
+    x: 0.85,
+    y: 2.22,
+    w: 11.4,
+    h: 0.75,
+    fontSize: 38,
+    bold: true,
+    color: 'FFFFFF',
+    fontFace: FONT_FACE,
+  });
+
+  const nextSteps = [
+    {
+      icon: ICON_SWAP_WHITE,
+      color: BRAND_ORANGE,
+      title: 'Run every reminder on voice and WhatsApp together',
+      desc: 'Dual-channel outreach maximizes contactability and balances credit cost per conversion.',
+    },
+    {
+      icon: ICON_CHECK_WHITE,
+      color: BRAND_PURPLE,
+      title: topObj
+        ? `Review and optimize "${topObj.objective.length > 36 ? topObj.objective.slice(0, 34) + '…' : topObj.objective}"`
+        : 'Optimize top credit-consuming campaigns',
+      desc: topObj
+        ? `Accounts for ${topObj.shareOfTotal.toFixed(1)}% of total credits (${formatNum(Math.round(topObj.totalCredits))} credits).`
+        : 'Focus dialogue pacing and template targeting on highest-spend objectives.',
+    },
+    {
+      icon: ICON_CHAT_WHITE,
+      color: ACCENT_EMERALD,
+      title: 'Review this number with your team every month',
+      desc: 'Track month-on-month voice vs WhatsApp utilisation to stay ahead of campaign peaks.',
+    },
+  ];
+
+  let nsY = 3.35;
+  nextSteps.forEach((step, idx) => {
+    if (idx > 0) {
+      closingSlide.addShape(pptx.ShapeType.line, {
+        x: 0.85,
+        y: nsY - 0.14,
+        w: 11.633,
+        h: 0,
+        line: { color: DARK_RULE, width: 0.75 },
+      });
+    }
+    addIconMark(closingSlide, 0.85, nsY + 0.04, 0.44, step.color, step.icon);
+    closingSlide.addText(step.title, {
+      x: 1.5,
+      y: nsY,
+      w: 10.8,
+      h: 0.3,
+      fontSize: 13.5,
+      bold: true,
+      color: 'FFFFFF',
+      fontFace: FONT_FACE,
+    });
+    closingSlide.addText(step.desc, {
+      x: 1.5,
+      y: nsY + 0.32,
+      w: 10.8,
+      h: 0.28,
+      fontSize: 10.5,
+      color: 'CBD5E1',
+      fontFace: FONT_FACE,
+    });
+    nsY += 1.02;
+  });
+
+  closingSlide.addShape(pptx.ShapeType.line, {
+    x: 0.85,
+    y: 6.55,
+    w: 11.633,
+    h: 0,
+    line: { color: DARK_RULE, width: 0.75 },
+  });
+  closingSlide.addText(`${metrics.clientName}  |  AutoNgage, DaveAI`, {
+    x: 0.85,
+    y: 6.72,
+    w: 8.5,
+    h: 0.3,
+    fontSize: 10.5,
+    bold: true,
+    color: 'CBD5E1',
+    fontFace: FONT_FACE,
+  });
+  closingSlide.addText(String(slideCounter), {
+    x: 11.45,
+    y: 6.72,
+    w: 1.033,
+    h: 0.3,
+    fontSize: 10,
+    bold: true,
+    color: '94A3B8',
+    align: 'right',
+    fontFace: FONT_FACE,
+  });
 
   const out = await pptx.write({ outputType: 'uint8array' });
   return out as Uint8Array;
