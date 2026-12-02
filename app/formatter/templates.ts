@@ -112,30 +112,13 @@ export const TEMPLATES: Record<string, FormatterTemplate> = {
   anant_sales: {
     label: 'Anant Cars - Sales / Lead Campaign',
     ...anantSalesBase,
+    shortDateFilename: true,
   },
   anant_sales_multisheet: {
     label: 'Anant Cars - Multi-Sheet Branches',
     ...anantSalesBase,
     splitBySheet: true,
-  },
-  anant_insurance_postsales: {
-    label: 'Anant Cars - Insurance Post-Sales',
-    sourceToTarget: {
-      'Contact Name': 'person_name',
-      'Phone No': 'phone_number',
-      'Model Name': 'vehicle_model',
-      'Reg No': 'reg_number',
-      'Enquiry Renewal Date': 'next_service_due',
-    },
-    multiSource: {
-      phone_number: ['Phone Number', 'Mobile No', 'Mobile Number', 'Customer Phone'],
-      reg_number: ['Register Number', 'Registration No', 'Registration Number'],
-      vehicle_model: ['Model', 'Product Family'],
-      person_name: ['Customer Name'],
-    },
-    outputOrder: ['person_name', 'phone_number', 'vehicle_model', 'reg_number', 'next_service_due'],
-    defaults: {},
-    splitByColumn: 'Assigned To',
+    shortDateFilename: true,
   },
   autoengage_marketing_multisheet: {
     label: 'AutoEngage Marketing - Multi-Sheet (Pre-Sales)',
@@ -364,18 +347,34 @@ export const TEMPLATES: Record<string, FormatterTemplate> = {
   },
 };
 
-export const ANANT_POSTSALES_MULTISHEET: FormatterTemplate = {
-  label: 'Anant Cars - Multi-Sheet Branches (Post-Sales)',
-  sourceToTarget: TEMPLATES.anant_insurance_postsales.sourceToTarget,
+const anantPostSalesBase: Omit<FormatterTemplate, 'label'> = {
+  sourceToTarget: {
+    'Contact Name': 'person_name',
+    'Phone No': 'phone_number',
+    'Model Name': 'vehicle_model',
+    'Reg No': 'reg_number',
+    'Enquiry Renewal Date': 'next_service_due',
+  },
   multiSource: {
     person_name: ['person_name', 'Person Name', 'Customer Name', 'Cust. Name'],
     phone_number: ['phone_number', 'Phone Number', 'Mobile No', 'Mobile Number', 'Customer Phone', 'Contact Number'],
     vehicle_model: ['vehicle_model', 'Vehicle Model', 'Model', 'Product Family'],
     reg_number: ['reg_number', 'Register Number', 'Registration No', 'Registration Number'],
-    next_service_due: ['next_service_due', 'Next Service Due', 'Next Service Date', 'Due Date', 'Service Due Date'],
+    next_service_due: ['next_service_due', 'Next Service Due', 'Next Service Date', 'Due Date', 'Service Due Date', 'Enquiry Renewal Date'],
   },
-  outputOrder: TEMPLATES.anant_insurance_postsales.outputOrder,
-  defaults: TEMPLATES.anant_insurance_postsales.defaults,
+  outputOrder: ['person_name', 'phone_number', 'vehicle_model', 'reg_number', 'next_service_due'],
+  defaults: {},
+  shortDateFilename: true,
+};
+
+export const ANANT_POSTSALES_SINGLESHEET: FormatterTemplate = {
+  label: 'Anant Cars - Sales / Lead Campaign (Post-Sales)',
+  ...anantPostSalesBase,
+};
+
+export const ANANT_POSTSALES_MULTISHEET: FormatterTemplate = {
+  label: 'Anant Cars - Multi-Sheet Branches (Post-Sales)',
+  ...anantPostSalesBase,
   splitBySheet: true,
 };
 
@@ -491,4 +490,54 @@ export function cleanPhoneNumber(raw: unknown): string {
   // ponytail: slice(-10) strips 11/12/13-digit country & trunk prefixes (e.g. 1..., 91..., 091...)
   if (digits.length > 10) return digits.slice(-10);
   return digits;
+}
+
+const ANANT_BRANCH_ABBR: [RegExp, string][] = [
+  [/\bBG\s*ROAD\b/i, 'BGR'],
+  [/\bMARATHAHALLI\b/i, 'MTH'],
+  [/\bMYSORE\s*ROAD\b/i, 'MYR'],
+  [/\bSBR\s*(?:KEERTHI\s*MALL)?\b/i, 'SBR'],
+  [/\bSPR\s*(?:KITHIMAL)?\b/i, 'SBR'],
+  [/\bKR\s*PURAM\b/i, 'KRP'],
+  [/\bBGR\b/i, 'BGR'],
+  [/\bMTH\b/i, 'MTH'],
+  [/\bMYR\b/i, 'MYR'],
+  [/\bKRP\b/i, 'KRP'],
+];
+
+/**
+ * Normalizes Anant Cars sheet names to standard export base names
+ * (e.g. TDR_BGR, Enq_BGR_PV, NVD_BGR1, Booking_BGR).
+ */
+export function formatAnantSheetBase(rawName: string): string {
+  const s = String(rawName || '').trim();
+  if (!s) return 'Set';
+
+  let branch = '';
+  for (const [rx, code] of ANANT_BRANCH_ABBR) {
+    if (rx.test(s)) {
+      branch = code;
+      break;
+    }
+  }
+
+  if (/^TD\b/i.test(s) && branch) {
+    return `TDR_${branch}`;
+  }
+
+  const enqMatch = s.match(/\bEnq\s+(PV|EV)\b/i);
+  if (enqMatch && branch) {
+    return `Enq_${branch}_${enqMatch[1].toUpperCase()}`;
+  }
+
+  const nvdMatch = s.match(/\bNVD\s+(2000|1000)\b/i);
+  if (nvdMatch && branch) {
+    return `NVD_${branch}${nvdMatch[1] === '2000' ? '1' : '2'}`;
+  }
+
+  if (/\bBOOKING\b/i.test(s) && branch) {
+    return `Booking_${branch}`;
+  }
+
+  return s.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '') || 'Set';
 }

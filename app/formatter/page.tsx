@@ -8,11 +8,25 @@ import ThemeToggle from '@/components/ThemeToggle';
 import ProcessingOverlay from '@/components/ProcessingOverlay';
 import { readFileAsArrayBuffer, esc, excelSafe, validateFileSync } from '@/lib/data-pipeline';
 import * as XLSX from 'xlsx';
-import { TEMPLATES, ANANT_POSTSALES_MULTISHEET, FormatterTemplate, buildTargetSources, normalizeHeader, normalizeToyotaVehicleModel, normalizeMahindraVehicleName, canonicalHeader, cleanPhoneNumber } from './templates';
+import {
+  TEMPLATES,
+  ANANT_POSTSALES_MULTISHEET,
+  ANANT_POSTSALES_SINGLESHEET,
+  FormatterTemplate,
+  buildTargetSources,
+  normalizeHeader,
+  normalizeToyotaVehicleModel,
+  normalizeMahindraVehicleName,
+  canonicalHeader,
+  cleanPhoneNumber,
+  formatAnantSheetBase,
+} from './templates';
 import styles from './formatter.module.css';
 
 const AE_BATCH_STORAGE_KEY = 'jejo-ae-batch-export-v1';
 const AE_BATCH_SIZE_KEY = 'jejo-ae-batch-size';
+const FORMATTER_TEMPLATE_KEY = 'jejo-formatter-template';
+const FORMATTER_MODE_KEY = 'jejo-formatter-multisheet-mode';
 
 interface ParsedResult {
   data: Record<string, string>[];
@@ -60,8 +74,12 @@ export default function FormatterPage() {
   const [audit, setAudit] = useState<MappingAudit | null>(null);
   const [fileDragOver, setFileDragOver] = useState(false);
   const [hasFile, setHasFile] = useState(false);
+  const [serviceDueDate, setServiceDueDate] = useState('');
+  const [dueDateTargets, setDueDateTargets] = useState<Set<string>>(new Set());
+  const [dueDropdownOpen, setDueDropdownOpen] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const dueDropdownRef = useRef<HTMLDivElement>(null);
   const batchFingerprintRef = useRef('');
   const batchInputRowCountRef = useRef(0);
   const batchTemplateIdRef = useRef('');
@@ -73,15 +91,40 @@ export default function FormatterPage() {
         const v = parseInt(saved, 10);
         if (v > 0) setBatchSize(v);
       }
+      const savedTpl = localStorage.getItem(FORMATTER_TEMPLATE_KEY);
+      if (savedTpl && TEMPLATES[savedTpl]) {
+        setTemplateId(savedTpl);
+      }
+      const savedMode = localStorage.getItem(FORMATTER_MODE_KEY);
+      if (savedMode === 'presales' || savedMode === 'postsales') {
+        setMultiSheetMode(savedMode);
+      }
     } catch {}
   }, []);
+
+  useEffect(() => {
+    if (!dueDropdownOpen) return;
+    function onDocClick(e: MouseEvent) {
+      if (dueDropdownRef.current && !dueDropdownRef.current.contains(e.target as Node)) {
+        setDueDropdownOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, [dueDropdownOpen]);
 
   useEffect(() => {
     if (!loading && !isAuthenticated) router.push('/login');
   }, [loading, isAuthenticated, router]);
   if (!isAuthenticated && !loading) return null;
 
-  const template = templateId === 'anant_sales_multisheet' && multiSheetMode === 'postsales' ? ANANT_POSTSALES_MULTISHEET : TEMPLATES[templateId];
+  const isAnantSalesFamily = templateId === 'anant_sales_multisheet' || templateId === 'anant_sales';
+  const template =
+    templateId === 'anant_sales_multisheet' && multiSheetMode === 'postsales'
+      ? ANANT_POSTSALES_MULTISHEET
+      : templateId === 'anant_sales' && multiSheetMode === 'postsales'
+        ? ANANT_POSTSALES_SINGLESHEET
+        : (TEMPLATES[templateId] || TEMPLATES.bullmenn_service);
 
   function readAeBatchStore(): Record<string, unknown> {
     try { return JSON.parse(localStorage.getItem(AE_BATCH_STORAGE_KEY) || '{}'); }
@@ -318,6 +361,52 @@ export default function FormatterPage() {
     return inside || raw.replace(/\([^)]*\)/g, '').trim() || 'Unassigned';
   }
 
+  function formatCalendarDate(isoDate: string): string {
+    if (!isoDate) return '';
+    const [y, m, d] = isoDate.split('-');
+    if (!y || !m || !d) return isoDate;
+    return `${d}/${m}/${y}`;
+  }
+
+  function applyDueDateToRows(rows: Record<string, string>[], formattedDate: string, onlyEmpty = false): Record<string, string>[] {
+    if (!formattedDate) return rows;
+    return rows.map(r => {
+      if (onlyEmpty && String(r.next_service_due || '').trim() !== '') return r;
+      return { ...r, next_service_due: formattedDate };
+    });
+  }
+
+  function applyServiceDueDate() {
+    const formatted = formatCalendarDate(serviceDueDate);
+    if (!formatted || !outputRows.length) return;
+
+    if (groupedSets.length > 0) {
+      if (dueDateTargets.size === 0) {
+        setStatusMsg('Select at least one sheet to apply the due date.');
+        setStatusType('warn');
+        return;
+      }
+      const updatedSets = groupedSets.map(set => {
+        if (dueDateTargets.has(set.name)) {
+          return { ...set, rows: applyDueDateToRows(set.rows, formatted, false) };
+        }
+        return set;
+      });
+      setGroupedSets(updatedSets);
+      setOutputRows(updatedSets.flatMap(s => s.rows));
+      setDueDropdownOpen(false);
+      const scopeLabel = dueDateTargets.size === groupedSets.length
+        ? `all ${groupedSets.length} sheets`
+        : `${dueDateTargets.size} sheet(s)`;
+      setStatusMsg(`Applied Next Service Due (${formatted}) to ${scopeLabel}.`);
+      setStatusType('ok');
+    } else {
+      setOutputRows(prev => applyDueDateToRows(prev, formatted, false));
+      setStatusMsg(`Applied Next Service Due (${formatted}) to all ${outputRows.length} row(s).`);
+      setStatusType('ok');
+    }
+  }
+
   async function processFile() {
     if (!rawFile) return;
     setProcessing(true);
@@ -327,6 +416,7 @@ export default function FormatterPage() {
     try {
       const ab = await readFileAsArrayBuffer(rawFile);
       const targetSources = buildTargetSources(template);
+      const preselectedDue = multiSheetMode === 'postsales' ? formatCalendarDate(serviceDueDate) : '';
 
       if (template.splitBySheet) {
         const sheets = parseAllSheets(ab, template);
@@ -337,6 +427,52 @@ export default function FormatterPage() {
           setGroupedSets([]);
           setInputRowCount(0);
           setProcessing(false);
+          return;
+        }
+
+        // Merged Insurance Post-Sales: if 1-sheet Post-Sales file has "Assigned To", split by agent
+        const isInsuranceSingleSheet =
+          templateId === 'anant_sales_multisheet' &&
+          multiSheetMode === 'postsales' &&
+          sheets.length === 1 &&
+          sheets[0].parsed.rawHeaders.some(h => canonicalHeader(h) === canonicalHeader('Assigned To'));
+
+        if (isInsuranceSingleSheet) {
+          const parsed = sheets[0].parsed;
+          const res = formatParsedRows(parsed.data, template, targetSources);
+          const rows = preselectedDue ? applyDueDateToRows(res.rows, preselectedDue, true) : res.rows;
+          const colKey = canonicalHeader('Assigned To');
+          const groupMap = new Map<string, Record<string, string>[]>();
+          for (let i = 0; i < rows.length; i++) {
+            const agent = extractAgentName(parsed.data[i]?.[colKey] || '');
+            const list = groupMap.get(agent);
+            if (list) list.push(rows[i]);
+            else groupMap.set(agent, [rows[i]]);
+          }
+          const sets: GroupedSet[] = Array.from(groupMap.entries()).map(([name, groupRows]) => ({
+            name: `Insurance_${name}`,
+            rows: groupRows,
+          }));
+          setOutputRows(rows);
+          setGroupedSets(sets);
+          setInputRowCount(parsed.data.length);
+          setMappedCells(res.mappedCount);
+          setDefaultCells(res.defaultCount);
+          setDueDateTargets(new Set(sets.map(s => s.name)));
+
+          const mappingAudit = buildMappingAudit(template, parsed, rows);
+          setAudit(mappingAudit);
+
+          batchFingerprintRef.current = fileBatchFingerprint(rawFile, parsed.data.length);
+          batchInputRowCountRef.current = parsed.data.length;
+          batchTemplateIdRef.current = templateId;
+          setStartLead(1);
+          setNumBatches(1);
+
+          setStatusMsg(mappingAudit.hasWarnings
+            ? `Formatted ${rows.length} insurance row(s) across ${sets.length} assignee(s). Review mapping audit before download.`
+            : `Formatted ${rows.length} insurance row(s) across ${sets.length} assignee(s). Ready to download.`);
+          setStatusType(mappingAudit.hasWarnings ? 'warn' : 'ok');
           return;
         }
 
@@ -351,8 +487,12 @@ export default function FormatterPage() {
 
         for (const s of sheets) {
           const res = formatParsedRows(s.parsed.data, template, targetSources);
-          sets.push({ name: s.sheetName, rows: res.rows });
-          rows.push(...res.rows);
+          const finalRows = preselectedDue ? applyDueDateToRows(res.rows, preselectedDue, true) : res.rows;
+          const normalizedSetName = templateId === 'anant_sales_multisheet'
+            ? formatAnantSheetBase(s.sheetName)
+            : s.sheetName;
+          sets.push({ name: normalizedSetName, rows: finalRows });
+          rows.push(...finalRows);
           for (const h of s.parsed.rawHeaders) {
             if (!seenHeaders.has(h)) {
               seenHeaders.add(h);
@@ -370,6 +510,7 @@ export default function FormatterPage() {
         setInputRowCount(totalInputRows);
         setMappedCells(mappedCount);
         setDefaultCells(defaultCount);
+        setDueDateTargets(new Set(sets.map(s => s.name)));
 
         const mappingAudit = buildMappingAudit(template, { data: allInputData, rawHeaders: mergedHeaders }, rows);
         setAudit(mappingAudit);
@@ -397,7 +538,8 @@ export default function FormatterPage() {
           return;
         }
 
-        const { rows, mappedCount, defaultCount } = formatParsedRows(parsed.data, template, targetSources);
+        const { rows: formattedRows, mappedCount, defaultCount } = formatParsedRows(parsed.data, template, targetSources);
+        const rows = preselectedDue ? applyDueDateToRows(formattedRows, preselectedDue, true) : formattedRows;
         const colKey = canonicalHeader(template.splitByColumn);
         const groupMap = new Map<string, Record<string, string>[]>();
 
@@ -445,7 +587,8 @@ export default function FormatterPage() {
           return;
         }
 
-        const { rows, mappedCount, defaultCount } = formatParsedRows(parsed.data, template, targetSources);
+        const { rows: formattedRows, mappedCount, defaultCount } = formatParsedRows(parsed.data, template, targetSources);
+        const rows = preselectedDue ? applyDueDateToRows(formattedRows, preselectedDue, true) : formattedRows;
 
         setOutputRows(rows);
         setGroupedSets([]);
@@ -471,8 +614,9 @@ export default function FormatterPage() {
     } catch (err: unknown) {
       setStatusMsg('Error processing request.');
       setStatusType('err');
+    } finally {
+      setProcessing(false);
     }
-    setProcessing(false);
   }
 
   function downloadCsvSlice(fileName: string, headers: string[], slice: Record<string, string>[]) {
@@ -571,7 +715,9 @@ export default function FormatterPage() {
       if (num > maxBatches) num = maxBatches;
 
       const headers = template.outputOrder;
-      const dateStr = new Date().toISOString().slice(0, 10);
+      const now = new Date();
+      const dateStr = now.toISOString().slice(0, 10);
+      const shortDate = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][now.getMonth()] + now.getDate();
       const safeName = template.label.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '');
 
       let exported = 0;
@@ -583,7 +729,9 @@ export default function FormatterPage() {
         const sliceLen = Math.min(effectiveBatchSize, total - sliceStartIdx);
         const slice = outputRows.slice(sliceStartIdx, sliceStartIdx + sliceLen);
         const part = num > 1 ? '_batch' + (b + 1) : '';
-        const fileName = safeName + '_AutoEngage_' + dateStr + part + '.csv';
+        const fileName = template.shortDateFilename
+          ? `${safeName}_${shortDate}${part}.csv`
+          : `${safeName}_AutoEngage_${dateStr}${part}.csv`;
         downloadCsvSlice(fileName, headers, slice);
         exported += sliceLen;
         filesWritten++;
@@ -617,6 +765,23 @@ export default function FormatterPage() {
     setAudit(null);
   }
 
+  function handleReset() {
+    setRawFile(null);
+    setHasFile(false);
+    setFileStatus('No file selected');
+    setStatusMsg('');
+    setStatusType('');
+    setStartLead(1);
+    setNumBatches(1);
+    setServiceDueDate('');
+    setDueDateTargets(new Set());
+    setDueDropdownOpen(false);
+    batchFingerprintRef.current = '';
+    batchInputRowCountRef.current = 0;
+    clearOutput();
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  }
+
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -645,12 +810,14 @@ export default function FormatterPage() {
 
   function handleTemplateChange(val: string) {
     setTemplateId(val);
+    try { localStorage.setItem(FORMATTER_TEMPLATE_KEY, val); } catch {}
     clearOutput();
     if (rawFile) { setStatusMsg('Template changed. Click Format File again.'); setStatusType('warn'); }
   }
 
   function handleMultiSheetModeChange(mode: 'presales' | 'postsales') {
     setMultiSheetMode(mode);
+    try { localStorage.setItem(FORMATTER_MODE_KEY, mode); } catch {}
     clearOutput();
     if (rawFile) { setStatusMsg('Mode changed. Click Format File again.'); setStatusType('warn'); }
   }
@@ -688,16 +855,28 @@ export default function FormatterPage() {
             <span className={styles['card-desc']}>Choose template, drop client spreadsheet, and format to schema.</span>
           </div>
           <div className={styles.controls}>
-            <select className={styles.select} value={templateId} onChange={e => handleTemplateChange(e.target.value)}>
+            <select className={styles.select} aria-label="Formatter Template" value={templateId} onChange={e => handleTemplateChange(e.target.value)}>
               {Object.entries(TEMPLATES).map(([key, tpl]) => (
                 <option key={key} value={key}>{tpl.label}</option>
               ))}
             </select>
-            {templateId === 'anant_sales_multisheet' && (
-              <div role="group" aria-label="Multi-sheet mode" style={{ display: 'inline-flex', gap: 4 }}>
+            {isAnantSalesFamily && (
+              <div
+                role="group"
+                aria-label="Sales stage mode"
+                style={{
+                  display: 'inline-flex',
+                  padding: 3,
+                  borderRadius: 10,
+                  border: '1px solid var(--border, rgba(255,255,255,0.14))',
+                  background: 'var(--surface-2, rgba(0,0,0,0.06))',
+                  gap: 2,
+                }}
+              >
                 <button
                   type="button"
                   className={`${styles.btn} ${multiSheetMode === 'presales' ? styles['btn-primary'] : styles['btn-secondary']}`}
+                  style={{ border: 'none', padding: '0.4rem 0.85rem', fontSize: '0.84rem' }}
                   onClick={() => handleMultiSheetModeChange('presales')}
                 >
                   Pre-Sales
@@ -705,16 +884,149 @@ export default function FormatterPage() {
                 <button
                   type="button"
                   className={`${styles.btn} ${multiSheetMode === 'postsales' ? styles['btn-primary'] : styles['btn-secondary']}`}
+                  style={{ border: 'none', padding: '0.4rem 0.85rem', fontSize: '0.84rem' }}
                   onClick={() => handleMultiSheetModeChange('postsales')}
                 >
                   Post-Sales
                 </button>
               </div>
             )}
-            <button className={`${styles.btn} ${styles['btn-upload']}`} onClick={() => fileInputRef.current?.click()}>Upload Sheet</button>
-            <button className={`${styles.btn} ${styles['btn-primary']}`} onClick={processFile} disabled={!rawFile || processing}>Format File</button>
-            <button className={`${styles.btn} ${styles['btn-secondary']}`} onClick={downloadOutput} disabled={!outputRows.length || exporting}>Export Batches</button>
+            <button type="button" className={`${styles.btn} ${styles['btn-primary']}`} onClick={processFile} disabled={!rawFile || processing}>
+              {processing ? 'Formatting...' : 'Format File'}
+            </button>
+            {(hasFile || outputRows.length > 0) && (
+              <button type="button" className={`${styles.btn} ${styles['btn-secondary']}`} style={{ marginLeft: 'auto' }} onClick={handleReset}>
+                Reset
+              </button>
+            )}
           </div>
+
+          {isAnantSalesFamily && multiSheetMode === 'postsales' && outputRows.length > 0 && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem', marginBottom: '0.85rem', padding: '0.65rem 0.9rem', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface-2, rgba(255,255,255,0.03))' }}>
+              <label htmlFor="service-due-picker" style={{ fontSize: '0.84rem', fontWeight: 600 }}>
+                Next Service Due Date:
+              </label>
+              <input
+                id="service-due-picker"
+                type="date"
+                className={styles.select}
+                style={{ width: 'auto', minWidth: 165 }}
+                value={serviceDueDate}
+                onChange={e => setServiceDueDate(e.target.value)}
+              />
+              {groupedSets.length > 1 && (
+                <div ref={dueDropdownRef} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <span style={{ fontSize: '0.84rem', fontWeight: 600 }}>Apply to:</span>
+                  <button
+                    type="button"
+                    aria-haspopup="listbox"
+                    aria-expanded={dueDropdownOpen}
+                    className={styles.select}
+                    style={{ width: 'auto', minWidth: 200, display: 'inline-flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', textAlign: 'left', cursor: 'pointer' }}
+                    onClick={() => setDueDropdownOpen(prev => !prev)}
+                  >
+                    <span>
+                      {dueDateTargets.size === groupedSets.length
+                        ? `All Sheets (${groupedSets.length})`
+                        : dueDateTargets.size === 0
+                          ? 'Select sheets...'
+                          : dueDateTargets.size === 1
+                            ? Array.from(dueDateTargets)[0]
+                            : `${dueDateTargets.size} of ${groupedSets.length} sheets`}
+                    </span>
+                    <span style={{ fontSize: '0.7rem', opacity: 0.75 }}>{dueDropdownOpen ? '▲' : '▼'}</span>
+                  </button>
+
+                  {dueDropdownOpen && (
+                    <div
+                      role="listbox"
+                      aria-multiselectable="true"
+                      style={{
+                        position: 'absolute',
+                        top: 'calc(100% + 4px)',
+                        right: 0,
+                        minWidth: 240,
+                        maxHeight: 260,
+                        overflowY: 'auto',
+                        zIndex: 40,
+                        background: 'var(--surface, #18181b)',
+                        border: '1px solid var(--border, rgba(255,255,255,0.14))',
+                        borderRadius: 10,
+                        padding: '0.35rem',
+                        boxShadow: '0 12px 32px rgba(0, 0, 0, 0.28)',
+                      }}
+                    >
+                      <label
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.55rem',
+                          padding: '0.45rem 0.6rem',
+                          borderRadius: 6,
+                          cursor: 'pointer',
+                          fontSize: '0.84rem',
+                          fontWeight: 700,
+                          borderBottom: '1px solid var(--border, rgba(255,255,255,0.1))',
+                          marginBottom: '0.25rem',
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={dueDateTargets.size === groupedSets.length && groupedSets.length > 0}
+                          onChange={e => {
+                            if (e.target.checked) setDueDateTargets(new Set(groupedSets.map(s => s.name)));
+                            else setDueDateTargets(new Set());
+                          }}
+                        />
+                        <span>All Sheets ({groupedSets.length})</span>
+                      </label>
+                      {groupedSets.map((s, idx) => {
+                        const checked = dueDateTargets.has(s.name);
+                        return (
+                          <label
+                            key={idx}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: '0.55rem',
+                              padding: '0.4rem 0.6rem',
+                              borderRadius: 6,
+                              cursor: 'pointer',
+                              fontSize: '0.83rem',
+                            }}
+                          >
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}>
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={e => {
+                                  const next = new Set(dueDateTargets);
+                                  if (e.target.checked) next.add(s.name);
+                                  else next.delete(s.name);
+                                  setDueDateTargets(next);
+                                }}
+                              />
+                              <span>{s.name}</span>
+                            </span>
+                            <span style={{ fontSize: '0.76rem', opacity: 0.7 }}>({s.rows.length})</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+              <button
+                type="button"
+                className={`${styles.btn} ${styles['btn-secondary']}`}
+                onClick={applyServiceDueDate}
+                disabled={!serviceDueDate || !outputRows.length}
+              >
+                Apply Due Date
+              </button>
+            </div>
+          )}
 
           <div
             className={`${styles['drop-zone']} ${fileDragOver ? styles['drag-over'] : ''} ${hasFile ? styles['has-file'] : ''}`}
@@ -728,7 +1040,7 @@ export default function FormatterPage() {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
               </div>
               <div className={styles['dz-label']}>Upload client CSV/XLSX</div>
-              <div className={styles['dz-sub']}>Use Upload Sheet button above, or drag and drop file.</div>
+              <div className={styles['dz-sub']}>Click here or drag and drop your spreadsheet.</div>
             </div>
             <div className={`${styles.status} ${hasFile ? styles['ok'] : ''}`}>{fileStatus}</div>
             <input ref={fileInputRef} type="file" aria-label="Upload Client Data File" accept=".csv,.xlsx,.xls" onChange={handleFileChange} style={{ display: 'none' }} />
@@ -786,6 +1098,16 @@ export default function FormatterPage() {
               <div className={styles['batch-field']}>
                 <label>Batch size</label>
                 <input type="number" min={1} max={500} value={batchSize || ''} onChange={e => { const v = Math.max(0, parseInt(e.target.value, 10) || 0); setBatchSize(v); if (v >= 1) { try { localStorage.setItem(AE_BATCH_SIZE_KEY, String(v)); } catch {} } }} onBlur={() => { const v = batchSize < 1 ? 100 : Math.min(500, batchSize); setBatchSize(v); try { localStorage.setItem(AE_BATCH_SIZE_KEY, String(v)); } catch {} }} />
+              </div>
+              <div className={styles['batch-field']} style={{ marginLeft: 'auto', alignSelf: 'flex-end' }}>
+                <button
+                  type="button"
+                  className={`${styles.btn} ${styles['btn-primary']}`}
+                  onClick={downloadOutput}
+                  disabled={!outputRows.length || exporting}
+                >
+                  {exporting ? 'Exporting...' : 'Export Batches'}
+                </button>
               </div>
             </div>
             <div className={`${styles['batch-hint']} ${styles.mono}`}>

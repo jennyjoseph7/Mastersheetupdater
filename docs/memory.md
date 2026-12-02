@@ -315,3 +315,21 @@ images: { unoptimized: true },                 // No Next.js image optimization
 - **Lesson:** Apply `.agents/rules/ui-design-standards.md` §4 (no rounded card wrappers, top accent bars, or pill badges) and enforce one strict canvas theme across Cover, data, and Closing slides (`#FFFFFF` + `0.75pt #E5E7EB` hairlines). For multi-channel `pptxgenjs` bar/column charts, use `barGrouping: 'clustered'` with `dataLabelPosition: 'outEnd'` and `dataLabelColor: '#0F172A'` instead of `'stacked'` so every series starts from `0` and low-share series (e.g. WhatsApp <2%) remain visible without clipped labels.
 - **Evidence:** User corrected AI-slop cards/pills, dark-vs-light Cover/Closing mismatch, invisible `<1px` stacked WhatsApp bars (`65` vs `41,351`), and `1,530` floating above `24,548` on Slide 7.
 - **Confidence:** high — verified via `JSZip` XML inspection (`Charts: 6, Stacked charts: 0`) and `npm run build`.
+
+### 2026-12-02 — Worker Gryd Routing: Staging Default vs Prod Billing Only
+- **Cue:** Editing `worker/worker.js` or routing `/gryd/*` / `/auth/check` / AI validation requests through the Cloudflare Worker.
+- **Lesson:** In this workspace: (1) Staging (`https://autobot-webapp-dev.gryd.in`) is the default for `/gryd/login`, `/auth/check`, `/gryd/v1/chat/completions` ("Validate with AI"), and general `/gryd/*` calls; (2) Production (`https://api.autongage.com`) is used **only** for `/gryd/db/objects/billing` when `x-gryd-env: prod` is sent; (3) preserve HTTP method (`GET`/`POST`/etc.), forward `url.search` query strings and all `x-gryd-*` headers, and omit `body` on `GET`/`HEAD`; (4) no NVIDIA/external LLM proxy is used.
+- **Evidence:** Defaulting to staging broke prod billing (`401 Unauthorized user, invalid session!`); defaulting to prod broke staging login (`401 Unauthorized user, invalid signup api key`); blanket `GET` check blocked `/gryd/db/objects/billing` with `Not found. Use GET /health`.
+- **Confidence:** high — verified via live `curl` against both upstream hosts and 6-case worker routing tests.
+
+### 2026-12-02 — Credit Report Raw Export: 9 Official AutoEngage Headers
+- **Cue:** Normalizing API rows in `app/credit-report/billing-api.ts` (`normalizeBillingItem`) or exporting `Raw_Billing_*.xlsx`.
+- **Lesson:** Emit strictly the 9 official Title Case AutoEngage headers (`Billing ID`, `Date & Time`, `Transaction Type`, `Item Name`, `Channel`, `Description`, `Quantity`, `Credits Spent`, `Status`). Never duplicate alias keys (`billing_id`, `desc`, `credits_spent`, `credit`) — `processCreditData()` already normalizes keys via `k.trim().toLowerCase()`.
+- **Evidence:** User flagged 17 duplicate columns in downloaded `Raw_Billing_*.xlsx`; switching to the 9 headers matched AutoEngage's export and passed all 15 `scripts/test-billing-api.mjs` assertions.
+- **Confidence:** high — verified via `node scripts/test-billing-api.mjs` and `npx tsc --noEmit`.
+
+### 2026-12-02 — Skill Registration & Zero Internal Tags in Diffs
+- **Cue:** Adding a new skill/rule in `.agents/` or editing code comments in any file.
+- **Lesson:** Whenever creating or updating an on-demand skill or rule, register its task-type trigger in `.agents/rules/before.md` Step 3 immediately so future sessions route to it. Before finishing any edit, grep the diff to confirm zero internal agent/skill/framework tags appear in code or comments.
+- **Evidence:** User corrected repeated internal-tag comments in `worker/worker.js` / `billing-api.ts` and flagged that new `app-performance` / UX Laws weren't referenced in `before.md`.
+- **Confidence:** high — direct user corrections in session.
