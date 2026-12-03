@@ -240,7 +240,7 @@ export default function KeerthiReportPage() {
         </div>
       </header>
 
-      <main style={{ maxWidth: 1400, width: '100%', margin: '0 auto', padding: '1.5rem' }}>
+      <main style={{ maxWidth: '1580px', width: '96%', margin: '0 auto', padding: '1.5rem 1rem' }}>
         {/* Upload & Setup Panel */}
         <section className={styles.panel}>
           <div className={styles.sectionHead}>

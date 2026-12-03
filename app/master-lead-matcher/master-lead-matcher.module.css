@@ -1,15 +1,15 @@
 /* Master Lead Matcher — Indigo Accent Tool Theme */
 :global([data-theme="dark"]) {
-  --accent-p: #7679f5;
-  --accent-soft-p: rgba(118, 121, 245, 0.14);
-  --accent-dim-p: #6366f1;
+  --accent-p: #ef4444;
+  --accent-soft-p: rgba(239,68,68,0.13);
+  --accent-dim-p: #dc2626;
   --accent-r: #7679f5;
   --accent-soft-r: rgba(118, 121, 245, 0.14);
 }
 :global([data-theme="light"]) {
-  --accent-p: #4f46e5;
-  --accent-soft-p: rgba(79, 70, 229, 0.1);
-  --accent-dim-p: #4338ca;
+  --accent-p: #dc2626;
+  --accent-soft-p: rgba(220,38,38,0.1);
+  --accent-dim-p: #b91c1c;
   --accent-r: #4f46e5;
   --accent-soft-r: rgba(79, 70, 229, 0.1);
 }

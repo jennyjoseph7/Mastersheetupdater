@@ -1080,7 +1080,7 @@ export default function PostSalesSyncPage() {
           </div>
         </div>
       </header>
-      <main style={{ maxWidth: 1400, margin: '0 auto', padding: '1.5rem' }}>
+      <main style={{ maxWidth: '1580px', width: '96%', margin: '0 auto', padding: '1.5rem 1rem' }}>
         <section className={styles.workflowPanel || styles['workflow-panel']}>
           <div className={styles['section-head']}>
             <div>
@@ -1101,7 +1101,6 @@ export default function PostSalesSyncPage() {
               <div className={styles['dz-icon']}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
               <div className={styles['dz-label']}>File 1 — Leads</div>
               <div className={styles['dz-sublabel']}>Post-sales service reminder or feedback lead export</div>
-              <div className={styles['dz-cols']}>{dealer.leadColumns.join(' · ')}</div>
               <div className={`${styles['dz-status']} ${hasFile1 ? styles.ok : ''}`}>{file1Status}</div>
               <input ref={file1Ref} type="file" aria-label="Upload Post-Sales Leads Export File" accept=".csv,.xlsx,.xls" onChange={handleFile1Change} style={{ display: 'none' }} />
             </div>
@@ -1115,7 +1114,6 @@ export default function PostSalesSyncPage() {
               <div className={styles['dz-icon']}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg></div>
               <div className={styles['dz-label']}>File 2 — Sessions</div>
               <div className={styles['dz-sublabel']}>AutoEngage sessions export for the same campaign batch</div>
-              <div className={styles['dz-cols']}>{dealer.sessionColumns.join(' · ')}</div>
               <div className={`${styles['dz-status']} ${hasFile2 ? styles.ok : ''}`}>{file2Status}</div>
               <input ref={file2Ref} type="file" aria-label="Upload Post-Sales Sessions Export File" accept=".csv,.xlsx,.xls" onChange={handleFile2Change} style={{ display: 'none' }} />
             </div>
@@ -1126,7 +1124,7 @@ export default function PostSalesSyncPage() {
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Process Files
             </button>
             <div className={styles['control-group']}>
-              <span className={styles['control-label']}>Dealership</span>
+              <span className={styles['control-label']}>Campaign Type</span>
               <div className={styles['select-wrapper']}>
                 <select className="custom-select" value={dealerKey} onChange={e => {
                   const newKey = e.target.value;
@@ -1140,27 +1138,8 @@ export default function PostSalesSyncPage() {
                     setKeerthiReportRows([]);
                   }
                 }} style={{ padding: '0.5rem 1.8rem 0.5rem 0.75rem', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', background: 'var(--bg)', color: 'var(--text)', fontSize: '0.85rem', cursor: 'pointer', appearance: 'none', fontFamily: 'var(--body)' }}>
-                  <optgroup label="Post-sales service reminder">
-                    <option value="ambal_service">Ambal — Service Reminder</option>
-                    <option value="bullmen_service">Bullmen — Service Reminder</option>
-                    <option value="fortune_service">Fortune — Service Reminder</option>
-                    <option value="saisamarth">Saisamarth — Service Reminder</option>
-                    <option value="perfect_riders_service">Perfect Riders — Service Reminder</option>
-                    <option value="pressana_service_feedback">Pressana — Service Reminder</option>
-                    <option value="suryabala_service">Suryabala Honda — Service Reminder</option>
-                    <option value="kt_due_overdue">KT Due/Overdue — Keerthi Triumph</option>
-                    <option value="kt_expiry_date">KT Expiry Date — Keerthi Triumph</option>
-                    <option value="kt_both">Keerthi Both — Keerthi Triumph</option>
-                  </optgroup>
-                  <optgroup label="Post-sales feedback reminder">
-                    <option value="icare_feedback">Icare — Feedback Reminder</option>
-                    <option value="pressana_post_service_feedback">Pressana Kia — Post Service Feedback</option>
-                    <option value="keerthi_triumph">KT PSF — Keerthi Triumph</option>
-                  </optgroup>
-                  <optgroup label="WA">
-                    <option value="fortune_toyota_wa">Fortune Toyota — WhatsApp Campaign</option>
-                    <option value="perfect_rider_wa">Perfect Rider — WhatsApp Campaign</option>
-                  </optgroup>
+                  <option value="ambal_service">Post-Sales Voice</option>
+                  <option value="fortune_toyota_wa">Post-Sales WhatsApp</option>
                 </select>
               </div>
             </div>
@@ -1232,19 +1211,29 @@ export default function PostSalesSyncPage() {
 
               {/* Quality Card */}
               {qualityReport && (
-                <div className={`${styles['quality-card']} ${styles[qualityReport.state] || ''}`} style={{ display: 'block' }}>
-                  <div className={styles['quality-header']}>
-                    <div>
-                      <div className={styles.eyebrow}>Data quality</div>
-                      <div className={styles['quality-title']}>{qualityReport.title}</div>
-                      <div className={styles['quality-meta']}>{qualityReport.summary.join(' - ')}</div>
+                <details className={`${styles['quality-card']} ${styles[qualityReport.state] || ''}`} style={{ display: 'block' }}>
+                  <summary style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', cursor: 'pointer', listStyle: 'none', padding: '0.25rem 0' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                      <span className={styles.eyebrow} style={{ margin: 0 }}>Data quality</span>
+                      <span style={{ fontSize: '0.84rem', fontWeight: 600, color: qualityReport.warnings.filter((w: any) => w.level !== 'info').length > 0 ? 'var(--warn)' : 'var(--success)' }}>
+                        {qualityReport.warnings.filter((w: any) => w.level !== 'info').length > 0
+                          ? `${qualityReport.warnings.filter((w: any) => w.level !== 'info').length} warning(s) — click to inspect`
+                          : 'All checks passed'}
+                      </span>
                     </div>
-                    <button className={`${styles.btn} ${styles['btn-secondary']}`} onClick={copyQualityReport}>Copy Report</button>
-                  </div>
-                  <div className={styles['quality-body']}>
+                    <button
+                      type="button"
+                      className={`${styles.btn} ${styles['btn-secondary']}`}
+                      onClick={(e) => { e.preventDefault(); copyQualityReport(); }}
+                      style={{ padding: '0.25rem 0.6rem', fontSize: '0.75rem', height: 'auto' }}
+                    >
+                      Copy Report
+                    </button>
+                  </summary>
+                  <div className={styles['quality-body']} style={{ marginTop: '0.75rem' }}>
                     <div>
                       <div className={styles['quality-list-title']}>Warnings</div>
-                      {qualityReport.warnings.map((w: any, i: number) => (
+                      {qualityReport.warnings.filter((w: any) => w.level !== 'info').map((w: any, i: number) => (
                         <div key={i} className={`${styles['quality-item']} ${styles[w.level] || ''}`}>{w.text}</div>
                       ))}
                     </div>
@@ -1252,12 +1241,15 @@ export default function PostSalesSyncPage() {
                       <div className={styles['quality-list-title']}>Samples</div>
                       {qualityReport.samples.map((s: any, i: number) => (
                         <div key={i} className={`${styles['quality-item']} ${styles.info || ''}`}>
-                          <strong>{s.title}</strong><br />{s.rows.join('<br />')}
+                          <strong style={{ display: 'block', marginBottom: '0.25rem' }}>{s.title}</strong>
+                          {s.rows.map((rowText: string, j: number) => (
+                            <div key={j} style={{ fontFamily: 'var(--mono)', fontSize: '0.76rem' }}>{rowText}</div>
+                          ))}
                         </div>
                       ))}
                     </div>
                   </div>
-                </div>
+                </details>
               )}
 
               {/* Main Output Table */}

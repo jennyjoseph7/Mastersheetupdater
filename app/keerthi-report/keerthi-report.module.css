@@ -1,13 +1,13 @@
 /* Keerthi Report — Electric Cyan Theme (#06b6d4 / #0891b2) */
 :global([data-theme="dark"]) {
-  --accent-p: #06b6d4;
-  --accent-soft-p: rgba(6, 182, 212, 0.14);
-  --accent-dim-p: #0891b2;
+  --accent-p: #ef4444;
+  --accent-soft-p: rgba(239,68,68,0.13);
+  --accent-dim-p: #dc2626;
 }
 :global([data-theme="light"]) {
-  --accent-p: #0891b2;
-  --accent-soft-p: rgba(8, 145, 178, 0.1);
-  --accent-dim-p: #0e7490;
+  --accent-p: #dc2626;
+  --accent-soft-p: rgba(220,38,38,0.1);
+  --accent-dim-p: #b91c1c;
 }
 
 .panel {

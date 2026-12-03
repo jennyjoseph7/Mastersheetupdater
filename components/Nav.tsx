@@ -10,7 +10,7 @@ const ACCENT_MAP: Record<string, { dark: string; light: string; softDark: string
   'reattempt-filter':    { dark: '#ec4899', light: '#db2777', softDark: 'rgba(236,72,153,0.13)', softLight: 'rgba(219,39,119,0.1)' },
   'dashboard':           { dark: '#3b82f6', light: '#2563eb', softDark: 'rgba(59,130,246,0.13)', softLight: 'rgba(37,99,235,0.1)' },
   'call-analysis':       { dark: '#a855f7', light: '#7c3aed', softDark: 'rgba(168,85,247,0.12)', softLight: 'rgba(124,58,237,0.1)' },
-  'formatter':           { dark: '#eab308', light: '#ca8a04', softDark: 'rgba(234,179,8,0.13)', softLight: 'rgba(202,138,4,0.1)' },
+  'formatter':           { dark: '#8b5cf6', light: '#7c3aed', softDark: 'rgba(139,92,246,0.14)', softLight: 'rgba(124,58,237,0.1)' },
   'campaign-generator':  { dark: '#5eead4', light: '#0d9488', softDark: 'rgba(94,234,212,0.1)', softLight: 'rgba(13,148,136,0.08)' },
   'recording-renamer':   { dark: '#22c55e', light: '#16a34a', softDark: 'rgba(34,197,94,0.13)', softLight: 'rgba(22,163,74,0.1)' },
   'master-lead-matcher': { dark: '#7679f5', light: '#4f46e5', softDark: 'rgba(118,121,245,0.14)', softLight: 'rgba(79,70,229,0.1)' },
@@ -23,15 +23,16 @@ const LINKS = [
   { href: '/disposition-sync-v2', label: 'Pre-Sales Sync' },
   { href: '/post-sales-sync', label: 'Post-Sales Sync' },
   { href: '/keerthi-report', label: 'Keerthi Report' },
-  { href: '/call-analysis', label: 'Call Summary' },
+  // { href: '/call-analysis', label: 'Call Summary' },
   { href: '/formatter', label: 'Formatter' },
-  { href: '/recording-renamer', label: 'Recording Renamer' },
+  // { href: '/recording-renamer', label: 'Recording Renamer' },
   { href: '/credit-report', label: 'Credit Report' },
 ];
 
 export default function Nav() {
   const pathname = usePathname();
-  const pageKey = pathname.replace(/^\//, '');
+  const cleanPath = (pathname ?? '').replace(/\/+$/, '') || '/';
+  const pageKey = cleanPath.replace(/^\//, '');
   const { theme } = useTheme();
 
   useEffect(() => {
@@ -48,17 +49,17 @@ export default function Nav() {
   }, [pageKey, theme]);
 
   useEffect(() => {
-    const link = LINKS.find(l => l.href === pathname);
+    const link = LINKS.find(l => l.href === cleanPath);
     if (link) {
       document.title = `${link.label} — AutoNage Lead Operations`;
     }
-  }, [pathname]);
+  }, [cleanPath]);
 
   return (
     <nav className="header-nav">
       {LINKS.map(l => (
         <Link key={l.href} href={l.href} prefetch={false}
-          className={`nav-link${pathname === l.href ? ' active' : ''}`}
+          className={`nav-link${cleanPath === l.href ? ' active' : ''}`}
           data-page={l.href.slice(1)}>
           {l.label}
         </Link>

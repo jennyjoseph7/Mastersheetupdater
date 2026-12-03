@@ -2,16 +2,16 @@
 :global([data-theme="dark"]) {
   --accent-r: #ec4899;
   --accent-soft-r: rgba(236, 72, 153, 0.13);
-  --accent-p: #ec4899;
-  --accent-soft-p: rgba(236, 72, 153, 0.13);
-  --accent-dim-p: #db2777;
+  --accent-p: #ef4444;
+  --accent-soft-p: rgba(239,68,68,0.13);
+  --accent-dim-p: #dc2626;
 }
 :global([data-theme="light"]) {
   --accent-r: #db2777;
   --accent-soft-r: rgba(219, 39, 119, 0.1);
-  --accent-p: #db2777;
-  --accent-soft-p: rgba(219, 39, 119, 0.1);
-  --accent-dim-p: #be185d;
+  --accent-p: #dc2626;
+  --accent-soft-p: rgba(220,38,38,0.1);
+  --accent-dim-p: #b91c1c;
 }
 
 .panel {

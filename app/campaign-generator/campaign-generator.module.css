@@ -5,9 +5,9 @@
 
 /* ── Theme Variables ── */
 :global([data-theme="dark"]) {
-  --accent-p: #5eead4;
-  --accent-soft-p: rgba(94, 234, 212, 0.1);
-  --accent-dim-p: #2dd4bf;
+  --accent-p: #ef4444;
+  --accent-soft-p: rgba(239,68,68,0.13);
+  --accent-dim-p: #dc2626;
   --cg-bg: #0f0f0f;
   --cg-surface: #181818;
   --cg-surface2: #1f1f1f;
@@ -31,9 +31,9 @@
 }
 
 :global([data-theme="light"]) {
-  --accent-p: #0d9488;
-  --accent-soft-p: rgba(13, 148, 136, 0.08);
-  --accent-dim-p: #0f766e;
+  --accent-p: #dc2626;
+  --accent-soft-p: rgba(220,38,38,0.1);
+  --accent-dim-p: #b91c1c;
   --cg-bg: #faf8f5;
   --cg-surface: #ffffff;
   --cg-surface2: #f5f3ef;

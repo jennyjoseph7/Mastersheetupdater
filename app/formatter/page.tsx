@@ -6,7 +6,17 @@ import Nav from '@/components/Nav';
 import BrandLogo from '@/components/BrandLogo';
 import ThemeToggle from '@/components/ThemeToggle';
 import ProcessingOverlay from '@/components/ProcessingOverlay';
+import { MappingModal } from '@/components/MappingModal';
 import { readFileAsArrayBuffer, esc, excelSafe, validateFileSync } from '@/lib/data-pipeline';
+import {
+  autoMapHeaders,
+  buildHeaderSignature,
+  clearSessionMapping,
+  collectSamples,
+  loadSessionMapping,
+  saveSessionMapping,
+  type MappingRow,
+} from '@/lib/column-mapping';
 import * as XLSX from 'xlsx';
 import {
   TEMPLATES,
@@ -56,7 +66,7 @@ export default function FormatterPage() {
   const router = useRouter();
 
   const [rawFile, setRawFile] = useState<File | null>(null);
-  const [templateId, setTemplateId] = useState<string>('bullmenn_service');
+  const [templateId, setTemplateId] = useState<string>('anant_sales_multisheet');
   const [multiSheetMode, setMultiSheetMode] = useState<'presales' | 'postsales'>('presales');
   const [outputRows, setOutputRows] = useState<Record<string, string>[]>([]);
   const [groupedSets, setGroupedSets] = useState<GroupedSet[]>([]);
@@ -77,6 +87,12 @@ export default function FormatterPage() {
   const [serviceDueDate, setServiceDueDate] = useState('');
   const [dueDateTargets, setDueDateTargets] = useState<Set<string>>(new Set());
   const [dueDropdownOpen, setDueDropdownOpen] = useState(false);
+  const [mappingModalOpen, setMappingModalOpen] = useState(false);
+  const [mappingRows, setMappingRows] = useState<MappingRow[]>([]);
+  const [uploadedHeaders, setUploadedHeaders] = useState<string[]>([]);
+  const [columnSamples, setColumnSamples] = useState<Record<string, string[]>>({});
+  const [activeOutputOrder, setActiveOutputOrder] = useState<string[] | null>(null);
+  const pendingParseRef = useRef<{ ab: ArrayBuffer; mode: 'multisheet' | 'single'; sheets?: { sheetName: string; parsed: ParsedResult }[]; parsed?: ParsedResult; sessionKey: string } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dueDropdownRef = useRef<HTMLDivElement>(null);
@@ -417,11 +433,34 @@ export default function FormatterPage() {
 
     try {
       const ab = await readFileAsArrayBuffer(rawFile);
-      const targetSources = buildTargetSources(template);
-      const preselectedDue = template.outputOrder.includes('next_service_due') ? formatCalendarDate(serviceDueDate) : '';
+      const wbMeta = XLSX.read(ab, { type: 'array', bookSheets: true });
+      const isMultiSheet = (wbMeta.SheetNames?.length || 0) > 1;
+      let detectedId = isMultiSheet ? 'anant_sales_multisheet' : 'anant_sales';
+      if (multiSheetMode === 'presales' && isMultiSheet) {
+        const firstSheet = XLSX.read(ab, { type: 'array', sheets: wbMeta.SheetNames[0] }).Sheets[wbMeta.SheetNames[0]];
+        const firstRows = firstSheet ? (XLSX.utils.sheet_to_json(firstSheet, { header: 1 }) as unknown[][]) : [];
+        const headerRow = (firstRows[0] || []).map(c => String(c ?? '').trim());
+        if (headerRow.some(h => /^contact\s*name$/i.test(h))) {
+          detectedId = 'autoengage_presales';
+        }
+      }
+      if (detectedId !== templateId) {
+        setTemplateId(detectedId);
+      }
+      const activeTemplate =
+        detectedId === 'anant_sales_multisheet' && multiSheetMode === 'postsales'
+          ? TEMPLATES.anant_sales_multisheet_postsales
+          : detectedId === 'anant_sales' && multiSheetMode === 'postsales'
+            ? TEMPLATES.anant_sales_postsales
+            : (TEMPLATES[detectedId] || TEMPLATES.anant_sales_multisheet);
 
-      if (template.splitBySheet) {
-        const sheets = parseAllSheets(ab, template);
+      let sheets: { sheetName: string; parsed: ParsedResult }[] | undefined;
+      let parsed: ParsedResult | undefined;
+      let rawHeaders: string[] = [];
+      let allData: Record<string, string>[] = [];
+
+      if (activeTemplate.splitBySheet) {
+        sheets = parseAllSheets(ab, activeTemplate);
         if (!sheets.length) {
           setStatusMsg('No data rows found in file.');
           setStatusType('err');
@@ -431,163 +470,18 @@ export default function FormatterPage() {
           setProcessing(false);
           return;
         }
-
-        // Merged Insurance Post-Sales: if 1-sheet Post-Sales file has "Assigned To", split by agent
-        const isInsuranceSingleSheet =
-          templateId === 'anant_sales_multisheet' &&
-          multiSheetMode === 'postsales' &&
-          sheets.length === 1 &&
-          sheets[0].parsed.rawHeaders.some(h => canonicalHeader(h) === canonicalHeader('Assigned To'));
-
-        if (isInsuranceSingleSheet) {
-          const parsed = sheets[0].parsed;
-          const res = formatParsedRows(parsed.data, template, targetSources);
-          const rows = preselectedDue ? applyDueDateToRows(res.rows, preselectedDue, true) : res.rows;
-          const colKey = canonicalHeader('Assigned To');
-          const groupMap = new Map<string, Record<string, string>[]>();
-          for (let i = 0; i < rows.length; i++) {
-            const agent = extractAgentName(parsed.data[i]?.[colKey] || '');
-            const list = groupMap.get(agent);
-            if (list) list.push(rows[i]);
-            else groupMap.set(agent, [rows[i]]);
-          }
-          const sets: GroupedSet[] = Array.from(groupMap.entries()).map(([name, groupRows]) => ({
-            name: `Insurance_${name}`,
-            rows: groupRows,
-          }));
-          setOutputRows(rows);
-          setGroupedSets(sets);
-          setInputRowCount(parsed.data.length);
-          setMappedCells(res.mappedCount);
-          setDefaultCells(res.defaultCount);
-          setDueDateTargets(new Set(sets.map(s => s.name)));
-
-          const mappingAudit = buildMappingAudit(template, parsed, rows);
-          setAudit(mappingAudit);
-
-          batchFingerprintRef.current = fileBatchFingerprint(rawFile, parsed.data.length);
-          batchInputRowCountRef.current = parsed.data.length;
-          batchTemplateIdRef.current = templateId;
-          setStartLead(1);
-          setNumBatches(1);
-
-          setStatusMsg(mappingAudit.hasWarnings
-            ? `Formatted ${rows.length} insurance row(s) across ${sets.length} assignee(s). Review mapping audit before download.`
-            : `Formatted ${rows.length} insurance row(s) across ${sets.length} assignee(s). Ready to download.`);
-          setStatusType(mappingAudit.hasWarnings ? 'warn' : 'ok');
-          return;
-        }
-
-        const sets: GroupedSet[] = [];
-        const usedSetNames = new Set<string>();
-        const rows: Record<string, string>[] = [];
-        const mergedHeaders: string[] = [];
-        const seenHeaders = new Set<string>();
-        const allInputData: Record<string, string>[] = [];
-        let mappedCount = 0;
-        let defaultCount = 0;
-        let totalInputRows = 0;
-
+        const seen = new Set<string>();
         for (const s of sheets) {
-          const res = formatParsedRows(s.parsed.data, template, targetSources);
-          const finalRows = preselectedDue ? applyDueDateToRows(res.rows, preselectedDue, true) : res.rows;
-          const baseSetName = templateId === 'anant_sales_multisheet'
-            ? formatAnantSheetBase(s.sheetName)
-            : s.sheetName;
-          let normalizedSetName = baseSetName;
-          let suffix = 2;
-          while (usedSetNames.has(normalizedSetName)) {
-            normalizedSetName = `${baseSetName}_${suffix}`;
-            suffix += 1;
-          }
-          usedSetNames.add(normalizedSetName);
-          sets.push({ name: normalizedSetName, rows: finalRows });
-          rows.push(...finalRows);
           for (const h of s.parsed.rawHeaders) {
-            if (!seenHeaders.has(h)) {
-              seenHeaders.add(h);
-              mergedHeaders.push(h);
+            if (!seen.has(h)) {
+              seen.add(h);
+              rawHeaders.push(h);
             }
           }
-          allInputData.push(...s.parsed.data);
-          mappedCount += res.mappedCount;
-          defaultCount += res.defaultCount;
-          totalInputRows += s.parsed.data.length;
         }
-
-        setOutputRows(rows);
-        setGroupedSets(sets);
-        setInputRowCount(totalInputRows);
-        setMappedCells(mappedCount);
-        setDefaultCells(defaultCount);
-        setDueDateTargets(new Set(sets.map(s => s.name)));
-
-        const mappingAudit = buildMappingAudit(template, { data: allInputData, rawHeaders: mergedHeaders }, rows);
-        setAudit(mappingAudit);
-
-        batchFingerprintRef.current = fileBatchFingerprint(rawFile, totalInputRows);
-        batchInputRowCountRef.current = totalInputRows;
-        batchTemplateIdRef.current = templateId;
-        setStartLead(1);
-        setNumBatches(1);
-
-        setStatusMsg(mappingAudit.hasWarnings
-          ? `Formatted ${rows.length} row(s) across ${sets.length} sheet(s). Review mapping audit before download.`
-          : `Formatted ${rows.length} row(s) across ${sets.length} sheet(s). Ready to download.`,
-        );
-        setStatusType(mappingAudit.hasWarnings ? 'warn' : 'ok');
-      } else if (template.splitByColumn) {
-        const parsed = parseSheet(ab, template);
-        if (!parsed.data.length) {
-          setStatusMsg('No data rows found in file.');
-          setStatusType('err');
-          setOutputRows([]);
-          setGroupedSets([]);
-          setInputRowCount(0);
-          setProcessing(false);
-          return;
-        }
-
-        const { rows: formattedRows, mappedCount, defaultCount } = formatParsedRows(parsed.data, template, targetSources);
-        const rows = preselectedDue ? applyDueDateToRows(formattedRows, preselectedDue, true) : formattedRows;
-        const colKey = canonicalHeader(template.splitByColumn);
-        const groupMap = new Map<string, Record<string, string>[]>();
-
-        for (let i = 0; i < rows.length; i++) {
-          const agent = extractAgentName(parsed.data[i]?.[colKey] || '');
-          const list = groupMap.get(agent);
-          if (list) list.push(rows[i]);
-          else groupMap.set(agent, [rows[i]]);
-        }
-
-        const sets: GroupedSet[] = Array.from(groupMap.entries()).map(([name, groupRows]) => ({
-          name,
-          rows: groupRows,
-        }));
-
-        setOutputRows(rows);
-        setGroupedSets(sets);
-        setDueDateTargets(new Set(sets.map(s => s.name)));
-        setInputRowCount(parsed.data.length);
-        setMappedCells(mappedCount);
-        setDefaultCells(defaultCount);
-
-        const mappingAudit = buildMappingAudit(template, parsed, rows);
-        setAudit(mappingAudit);
-
-        batchFingerprintRef.current = fileBatchFingerprint(rawFile, parsed.data.length);
-        batchInputRowCountRef.current = parsed.data.length;
-        batchTemplateIdRef.current = templateId;
-        setStartLead(1);
-        setNumBatches(1);
-
-        setStatusMsg(mappingAudit.hasWarnings
-          ? `Formatted ${rows.length} row(s) across ${sets.length} set(s). Review mapping audit before download.`
-          : `Formatted ${rows.length} row(s) across ${sets.length} set(s). Ready to download.`,
-        );
-        setStatusType(mappingAudit.hasWarnings ? 'warn' : 'ok');
+        allData = sheets.flatMap(s => s.parsed.data);
       } else {
-        const parsed = parseSheet(ab, template);
+        parsed = parseSheet(ab, activeTemplate);
         if (!parsed.data.length) {
           setStatusMsg('No data rows found in file.');
           setStatusType('err');
@@ -597,37 +491,235 @@ export default function FormatterPage() {
           setProcessing(false);
           return;
         }
-
-        const { rows: formattedRows, mappedCount, defaultCount } = formatParsedRows(parsed.data, template, targetSources);
-        const rows = preselectedDue ? applyDueDateToRows(formattedRows, preselectedDue, true) : formattedRows;
-
-        setOutputRows(rows);
-        setGroupedSets([]);
-        setInputRowCount(parsed.data.length);
-        setMappedCells(mappedCount);
-        setDefaultCells(defaultCount);
-
-        const mappingAudit = buildMappingAudit(template, parsed, rows);
-        setAudit(mappingAudit);
-
-        batchFingerprintRef.current = fileBatchFingerprint(rawFile, parsed.data.length);
-        batchInputRowCountRef.current = parsed.data.length;
-        batchTemplateIdRef.current = templateId;
-        setStartLead(1);
-        setNumBatches(1);
-
-        setStatusMsg(mappingAudit.hasWarnings
-          ? `Formatted ${rows.length} row(s). Review mapping audit before download.`
-          : `Formatted ${rows.length} row(s). Ready to download.`,
-        );
-        setStatusType(mappingAudit.hasWarnings ? 'warn' : 'ok');
+        rawHeaders = parsed.rawHeaders;
+        allData = parsed.data;
       }
+
+      const samples = collectSamples(rawHeaders, allData);
+      const targetSources = buildTargetSources(activeTemplate);
+      const sessionKey = `${detectedId}:${buildHeaderSignature(rawHeaders)}`;
+      const autoRows = autoMapHeaders(activeTemplate.outputOrder, targetSources, rawHeaders, samples);
+      const saved = loadSessionMapping(sessionKey);
+      const initialRows = saved && saved.length === autoRows.length ? saved : autoRows;
+
+      pendingParseRef.current = {
+        ab,
+        mode: activeTemplate.splitBySheet ? 'multisheet' : 'single',
+        sheets,
+        parsed,
+        sessionKey,
+      };
+      setUploadedHeaders(rawHeaders);
+      setColumnSamples(samples);
+      setMappingRows(initialRows);
+      setMappingModalOpen(true);
+      setStatusMsg('Review column mapping to continue.');
+      setStatusType('');
     } catch (err: unknown) {
       setStatusMsg('Error processing request.');
       setStatusType('err');
     } finally {
       setProcessing(false);
     }
+  }
+
+  function applyConfirmedMapping() {
+    const pending = pendingParseRef.current;
+    if (!pending) return;
+
+    saveSessionMapping(pending.sessionKey, mappingRows);
+    const enabledOrder = mappingRows.filter(r => r.enabled).map(r => r.target);
+    const customSources: Record<string, string[]> = {};
+    for (const r of mappingRows) {
+      customSources[r.target] = r.enabled && r.source ? [normalizeHeader(r.source)] : [];
+    }
+    const customTemplate: FormatterTemplate = { ...template, outputOrder: enabledOrder };
+    const preselectedDue = customTemplate.outputOrder.includes('next_service_due') ? formatCalendarDate(serviceDueDate) : '';
+
+    if (pending.mode === 'multisheet' && pending.sheets) {
+      const sheets = pending.sheets;
+      const isInsuranceSingleSheet =
+        templateId === 'anant_sales_multisheet' &&
+        multiSheetMode === 'postsales' &&
+        sheets.length === 1 &&
+        sheets[0].parsed.rawHeaders.some(h => canonicalHeader(h) === canonicalHeader('Assigned To'));
+
+      if (isInsuranceSingleSheet) {
+        const parsed = sheets[0].parsed;
+        const res = formatParsedRows(parsed.data, customTemplate, customSources);
+        const rows = preselectedDue ? applyDueDateToRows(res.rows, preselectedDue, true) : res.rows;
+        const colKey = canonicalHeader('Assigned To');
+        const groupMap = new Map<string, Record<string, string>[]>();
+        for (let i = 0; i < rows.length; i++) {
+          const agent = extractAgentName(parsed.data[i]?.[colKey] || '');
+          const list = groupMap.get(agent);
+          if (list) list.push(rows[i]);
+          else groupMap.set(agent, [rows[i]]);
+        }
+        const sets: GroupedSet[] = Array.from(groupMap.entries()).map(([name, groupRows]) => ({
+          name: `Insurance_${name}`,
+          rows: groupRows,
+        }));
+        setOutputRows(rows);
+        setGroupedSets(sets);
+        setInputRowCount(parsed.data.length);
+        setMappedCells(res.mappedCount);
+        setDefaultCells(res.defaultCount);
+        setDueDateTargets(new Set(sets.map(s => s.name)));
+
+        const mappingAudit = buildMappingAudit(customTemplate, parsed, rows);
+        setAudit(mappingAudit);
+
+        if (rawFile) {
+          batchFingerprintRef.current = fileBatchFingerprint(rawFile, parsed.data.length);
+        }
+        batchInputRowCountRef.current = parsed.data.length;
+        batchTemplateIdRef.current = templateId;
+        setStartLead(1);
+        setNumBatches(1);
+
+        setStatusMsg(mappingAudit.hasWarnings
+          ? `Formatted ${rows.length} insurance row(s) across ${sets.length} assignee(s). Review mapping audit before download.`
+          : `Formatted ${rows.length} insurance row(s) across ${sets.length} assignee(s). Ready to download.`);
+        setStatusType(mappingAudit.hasWarnings ? 'warn' : 'ok');
+        setActiveOutputOrder(enabledOrder);
+        setMappingModalOpen(false);
+        return;
+      }
+
+      const sets: GroupedSet[] = [];
+      const usedSetNames = new Set<string>();
+      const rows: Record<string, string>[] = [];
+      const mergedHeaders: string[] = [];
+      const seenHeaders = new Set<string>();
+      const allInputData: Record<string, string>[] = [];
+      let mappedCount = 0;
+      let defaultCount = 0;
+      let totalInputRows = 0;
+
+      for (const s of sheets) {
+        const res = formatParsedRows(s.parsed.data, customTemplate, customSources);
+        const finalRows = preselectedDue ? applyDueDateToRows(res.rows, preselectedDue, true) : res.rows;
+        const baseSetName = templateId === 'anant_sales_multisheet'
+          ? formatAnantSheetBase(s.sheetName)
+          : s.sheetName;
+        let normalizedSetName = baseSetName;
+        let suffix = 2;
+        while (usedSetNames.has(normalizedSetName)) {
+          normalizedSetName = `${baseSetName}_${suffix}`;
+          suffix += 1;
+        }
+        usedSetNames.add(normalizedSetName);
+        sets.push({ name: normalizedSetName, rows: finalRows });
+        rows.push(...finalRows);
+        for (const h of s.parsed.rawHeaders) {
+          if (!seenHeaders.has(h)) {
+            seenHeaders.add(h);
+            mergedHeaders.push(h);
+          }
+        }
+        allInputData.push(...s.parsed.data);
+        mappedCount += res.mappedCount;
+        defaultCount += res.defaultCount;
+        totalInputRows += s.parsed.data.length;
+      }
+
+      setOutputRows(rows);
+      setGroupedSets(sets);
+      setInputRowCount(totalInputRows);
+      setMappedCells(mappedCount);
+      setDefaultCells(defaultCount);
+      setDueDateTargets(new Set(sets.map(s => s.name)));
+
+      const mappingAudit = buildMappingAudit(customTemplate, { data: allInputData, rawHeaders: mergedHeaders }, rows);
+      setAudit(mappingAudit);
+
+      if (rawFile) {
+        batchFingerprintRef.current = fileBatchFingerprint(rawFile, totalInputRows);
+      }
+      batchInputRowCountRef.current = totalInputRows;
+      batchTemplateIdRef.current = templateId;
+      setStartLead(1);
+      setNumBatches(1);
+
+      setStatusMsg(mappingAudit.hasWarnings
+        ? `Formatted ${rows.length} row(s) across ${sets.length} sheet(s). Review mapping audit before download.`
+        : `Formatted ${rows.length} row(s) across ${sets.length} sheet(s). Ready to download.`,
+      );
+      setStatusType(mappingAudit.hasWarnings ? 'warn' : 'ok');
+    } else if (customTemplate.splitByColumn && pending.parsed) {
+      const parsed = pending.parsed;
+      const { rows: formattedRows, mappedCount, defaultCount } = formatParsedRows(parsed.data, customTemplate, customSources);
+      const rows = preselectedDue ? applyDueDateToRows(formattedRows, preselectedDue, true) : formattedRows;
+      const colKey = canonicalHeader(customTemplate.splitByColumn);
+      const groupMap = new Map<string, Record<string, string>[]>();
+
+      for (let i = 0; i < rows.length; i++) {
+        const agent = extractAgentName(parsed.data[i]?.[colKey] || '');
+        const list = groupMap.get(agent);
+        if (list) list.push(rows[i]);
+        else groupMap.set(agent, [rows[i]]);
+      }
+
+      const sets: GroupedSet[] = Array.from(groupMap.entries()).map(([name, groupRows]) => ({
+        name,
+        rows: groupRows,
+      }));
+
+      setOutputRows(rows);
+      setGroupedSets(sets);
+      setDueDateTargets(new Set(sets.map(s => s.name)));
+      setInputRowCount(parsed.data.length);
+      setMappedCells(mappedCount);
+      setDefaultCells(defaultCount);
+
+      const mappingAudit = buildMappingAudit(customTemplate, parsed, rows);
+      setAudit(mappingAudit);
+
+      if (rawFile) {
+        batchFingerprintRef.current = fileBatchFingerprint(rawFile, parsed.data.length);
+      }
+      batchInputRowCountRef.current = parsed.data.length;
+      batchTemplateIdRef.current = templateId;
+      setStartLead(1);
+      setNumBatches(1);
+
+      setStatusMsg(mappingAudit.hasWarnings
+        ? `Formatted ${rows.length} row(s) across ${sets.length} set(s). Review mapping audit before download.`
+        : `Formatted ${rows.length} row(s) across ${sets.length} set(s). Ready to download.`,
+      );
+      setStatusType(mappingAudit.hasWarnings ? 'warn' : 'ok');
+    } else if (pending.parsed) {
+      const parsed = pending.parsed;
+      const { rows: formattedRows, mappedCount, defaultCount } = formatParsedRows(parsed.data, customTemplate, customSources);
+      const rows = preselectedDue ? applyDueDateToRows(formattedRows, preselectedDue, true) : formattedRows;
+
+      setOutputRows(rows);
+      setGroupedSets([]);
+      setInputRowCount(parsed.data.length);
+      setMappedCells(mappedCount);
+      setDefaultCells(defaultCount);
+
+      const mappingAudit = buildMappingAudit(customTemplate, parsed, rows);
+      setAudit(mappingAudit);
+
+      if (rawFile) {
+        batchFingerprintRef.current = fileBatchFingerprint(rawFile, parsed.data.length);
+      }
+      batchInputRowCountRef.current = parsed.data.length;
+      batchTemplateIdRef.current = templateId;
+      setStartLead(1);
+      setNumBatches(1);
+
+      setStatusMsg(mappingAudit.hasWarnings
+        ? `Formatted ${rows.length} row(s). Review mapping audit before download.`
+        : `Formatted ${rows.length} row(s). Ready to download.`,
+      );
+      setStatusType(mappingAudit.hasWarnings ? 'warn' : 'ok');
+    }
+
+    setActiveOutputOrder(enabledOrder);
+    setMappingModalOpen(false);
   }
 
   function downloadCsvSlice(fileName: string, headers: string[], slice: Record<string, string>[]) {
@@ -663,8 +755,10 @@ export default function FormatterPage() {
         : `${safeSetName}_AutoEngage_${dateStr}`;
   }
 
+  const effectiveOutputOrder = activeOutputOrder ?? template.outputOrder;
+
   async function exportSetFiles(set: GroupedSet, effectiveBatchSize: number, startDelayMs = 80, safeSetNameOverride?: string): Promise<{ filesWritten: number; exported: number }> {
-    const headers = template.outputOrder;
+    const headers = effectiveOutputOrder;
     const safeSetName = safeSetNameOverride ?? (set.name.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '') || 'Set');
     const total = set.rows.length;
     const num = Math.max(1, Math.ceil(total / effectiveBatchSize));
@@ -725,7 +819,7 @@ export default function FormatterPage() {
       if (num < 1) num = 1;
       if (num > maxBatches) num = maxBatches;
 
-      const headers = template.outputOrder;
+      const headers = effectiveOutputOrder;
       const now = new Date();
       const dateStr = now.toISOString().slice(0, 10);
       const shortDate = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][now.getMonth()] + now.getDate();
@@ -776,6 +870,9 @@ export default function FormatterPage() {
     setMappedCells(0);
     setDefaultCells(0);
     setAudit(null);
+    setActiveOutputOrder(null);
+    setMappingModalOpen(false);
+    pendingParseRef.current = null;
   }
 
   function handleReset() {
@@ -863,7 +960,7 @@ export default function FormatterPage() {
           </div>
         </div>
       </header>
-      <main style={{ maxWidth: 1400, margin: '0 auto', padding: '1.5rem' }}>
+      <main style={{ maxWidth: '1580px', width: '96%', margin: '0 auto', padding: '1.5rem 1rem' }}>
         <section className={styles.panel}>
           <div className={styles['card-header']}>
             <span className={styles['step-badge']}>STEP 1</span>
@@ -871,12 +968,7 @@ export default function FormatterPage() {
             <span className={styles['card-desc']}>Choose template, drop client spreadsheet, and format to schema.</span>
           </div>
           <div className={styles.controls}>
-            <select className={styles.select} aria-label="Formatter Template" value={templateId} onChange={e => handleTemplateChange(e.target.value)}>
-              {Object.entries(TEMPLATES).map(([key, tpl]) => (
-                <option key={key} value={key}>{tpl.label}</option>
-              ))}
-            </select>
-            {isAnantSalesFamily && (
+            {(
               <div
                 role="group"
                 aria-label="Sales stage mode"
@@ -917,7 +1009,7 @@ export default function FormatterPage() {
             )}
           </div>
 
-          {template.outputOrder.includes('next_service_due') && outputRows.length > 0 && (
+          {(multiSheetMode === 'postsales' || (template.outputOrder.includes('next_service_due') && outputRows.length > 0)) && (
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem', marginBottom: '0.85rem', padding: '0.65rem 0.9rem', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface-2, rgba(255,255,255,0.03))' }}>
               <label htmlFor="service-due-picker" style={{ fontSize: '0.84rem', fontWeight: 600 }}>
                 Next Service Due Date:
@@ -1062,7 +1154,6 @@ export default function FormatterPage() {
             <input ref={fileInputRef} type="file" aria-label="Upload Client Data File" accept=".csv,.xlsx,.xls" onChange={handleFileChange} style={{ display: 'none' }} />
           </div>
 
-          <div className={`${styles.hint} ${styles.mono}`}>{mappingHint}</div>
           <div className={`${styles.status} ${statusType ? styles[statusType] : ''}`}>{statusMsg}</div>
 
           <div className={styles['batch-panel']} style={{ display: outputRows.length ? 'block' : 'none' }}>
@@ -1211,10 +1302,10 @@ export default function FormatterPage() {
               <div className={styles['table-wrap']} style={{ display: sortedRows.length ? 'block' : 'none' }}>
                 <div className={styles['table-scroll']}>
                   <table>
-                    <thead><tr>{template.outputOrder.map(h => <th key={h}>{esc(h)}</th>)}</tr></thead>
+                    <thead><tr>{effectiveOutputOrder.map(h => <th key={h}>{esc(h)}</th>)}</tr></thead>
                     <tbody>
                       {sortedRows.map((row, i) => (
-                        <tr key={i}>{template.outputOrder.map(h => <td key={h}>{esc(row[h])}</td>)}</tr>
+                        <tr key={i}>{effectiveOutputOrder.map(h => <td key={h}>{esc(row[h])}</td>)}</tr>
                       ))}
                     </tbody>
                   </table>
@@ -1239,6 +1330,22 @@ export default function FormatterPage() {
       </main>
       <footer>AutoNage — AutoEngage Formatter</footer>
       <ProcessingOverlay show={processing} message="Formatting file…" />
+      <MappingModal
+        open={mappingModalOpen}
+        title={`Verify column mapping — ${template.label}`}
+        uploadedHeaders={uploadedHeaders}
+        samples={columnSamples}
+        rows={mappingRows}
+        onChangeRows={setMappingRows}
+        onReset={() => {
+          if (!pendingParseRef.current) return;
+          clearSessionMapping(pendingParseRef.current.sessionKey);
+          const fresh = autoMapHeaders(template.outputOrder, buildTargetSources(template), uploadedHeaders, columnSamples);
+          setMappingRows(fresh);
+        }}
+        onConfirm={applyConfirmedMapping}
+        onClose={() => setMappingModalOpen(false)}
+      />
     </div>
   );
 }

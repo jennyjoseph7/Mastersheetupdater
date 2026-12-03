@@ -8,9 +8,9 @@ const nextConfig: NextConfig = {
   basePath: isDev ? '' : '/Mastersheetupdater',
   assetPrefix: isDev ? '' : '/Mastersheetupdater/',
   trailingSlash: true,
-  skipTrailingSlashRedirect: true,
+  skipTrailingSlashRedirect: isDev,
   images: { unoptimized: true },
-  // ponytail: dev proxy to bypass browser cross-origin CORS on non-3000 ports
+  // dev proxy to bypass browser cross-origin CORS on non-3000 ports
   ...(isDev ? {
     async rewrites() {
       return [
@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
           source: '/gryd/:path*',
           destination: 'https://autongagetools.jennyjoseph-k.workers.dev/gryd/:path*',
         },
-        // ponytail: proxy billing API through server-side so Origin header is not localhost:3000
+        // proxy billing API through server-side so Origin header is not localhost:3000
         {
           source: '/api-proxy/billing',
           destination: 'https://api.autongage.com/gryd/db/objects/billing',

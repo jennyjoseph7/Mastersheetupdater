@@ -8,6 +8,11 @@ const items = fs.readdirSync(out, { withFileTypes: true });
 for (const item of items) {
   if (!item.isDirectory()) continue;
   const pageDir = path.join(out, item.name);
+  const indexTxt = path.join(pageDir, 'index.txt');
+  if (fs.existsSync(path.join(pageDir, 'index.html')) && fs.existsSync(indexTxt)) {
+    fs.cpSync(indexTxt, path.join(out, item.name + '.txt'));
+    console.log('  + ' + item.name + '.txt');
+  }
   const sub = fs.readdirSync(pageDir, { withFileTypes: true });
   for (const entry of sub) {
     if (!entry.isDirectory() || !entry.name.startsWith('__next.')) continue;

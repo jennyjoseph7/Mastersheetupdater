@@ -45,13 +45,19 @@ function grydSignupToken(): string {
   return '';
 }
 
+let lastCheckAt = 0;
+let lastCheckToken: string | null = null;
+let lastCheckValid = false;
+let inflightCheck: Promise<boolean> | null = null;
+const AUTH_CACHE_TTL_MS = 60_000;
+
 export function useAuth() {
   const [state, setState] = useState<AuthState>({
     token: null, sessionId: null, enterpriseId: null, userId: null,
     expiry: 0, isAuthenticated: false, loading: true,
   });
 
-  const checkSession = useCallback(async () => {
+  const checkSession = useCallback(async (force = false) => {
     const token = storage('gryd_token');
     const sessionId = storage('gryd_session_id');
     const enterpriseId = storage('gryd_enterprise_id') || 'autocrm';
@@ -60,19 +66,32 @@ export function useAuth() {
     const now = Math.floor(Date.now() / 1000);
     const clientValid = Boolean(token) && expiry > now;
     let serverValid = clientValid;
+
     if (clientValid && token) {
-      try {
-        const res = await fetch(`${grydEndpoint()}/auth/check`, {
-          headers: { 'X-GRYD-TOKEN': token, 'X-GRYD-SESSION-ID': sessionId || '' },
-        });
-        if (!res.ok) {
-          // ponytail: 502/526/5xx = gryd origin down/cert expired — don't invalidate session
-          if (res.status === 502 || res.status === 526 || res.status >= 500) {
-            /* degraded — trust client */
-          } else serverValid = false;
+      const cacheFresh = !force && lastCheckToken === token && (Date.now() - lastCheckAt) < AUTH_CACHE_TTL_MS;
+      if (cacheFresh) {
+        serverValid = lastCheckValid;
+      } else {
+        if (!inflightCheck) {
+          inflightCheck = (async () => {
+            try {
+              const res = await fetch(`${grydEndpoint()}/auth/check`, {
+                headers: { 'X-GRYD-TOKEN': token, 'X-GRYD-SESSION-ID': sessionId || '' },
+              });
+              if (!res.ok) {
+                if (res.status === 502 || res.status === 526 || res.status >= 500) return true;
+                return false;
+              }
+              return true;
+            } catch {
+              return true;
+            }
+          })().finally(() => { inflightCheck = null; });
         }
-      } catch {
-        /* worker unreachable, trust client check */
+        serverValid = await inflightCheck;
+        lastCheckToken = token;
+        lastCheckAt = Date.now();
+        lastCheckValid = serverValid;
       }
     }
     if (!serverValid) {
@@ -121,7 +140,9 @@ export function useAuth() {
       setStorage('gryd_expiry', String(expiry));
       document.cookie = `gryd_token=${data.token}; path=/; max-age=${Math.max(expiry, 86400)}; SameSite=Lax`;
       document.cookie = `gryd_expiry=${expiry}; path=/; max-age=${Math.max(expiry, 86400)}; SameSite=Lax`;
-      checkSession();
+      lastCheckAt = 0;
+      lastCheckToken = null;
+      checkSession(true);
       return { ok: true };
     } catch (err: unknown) {
       // ponytail: network/CORS failure — distinguish from gryd 5xx which is handled above
@@ -132,6 +153,9 @@ export function useAuth() {
   };
 
   const logout = () => {
+    lastCheckAt = 0;
+    lastCheckToken = null;
+    lastCheckValid = false;
     setStorage('gryd_token', null);
     setStorage('gryd_session_id', null);
     setStorage('gryd_enterprise_id', null);

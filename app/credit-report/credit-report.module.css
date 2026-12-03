@@ -1,13 +1,19 @@
-/* Credit Report — Lime Theme (#84cc16) */
+/* Credit Report — Dark Lime Theme */
 :global([data-theme="dark"]) {
-  --accent-cr: var(--accent-p, #84cc16);
-  --accent-soft-cr: var(--accent-soft-p, rgba(132, 204, 22, 0.12));
-  --accent-dim-cr: var(--accent-dim-p, #65a30d);
+  --accent-p: #84cc16;
+  --accent-soft-p: rgba(132, 204, 22, 0.14);
+  --accent-dim-p: #10b981;
+  --accent-cr: #84cc16;
+  --accent-soft-cr: rgba(132, 204, 22, 0.14);
+  --accent-dim-cr: #10b981;
 }
 :global([data-theme="light"]) {
-  --accent-cr: var(--accent-p, #65a30d);
-  --accent-soft-cr: var(--accent-soft-p, rgba(101, 163, 13, 0.1));
-  --accent-dim-cr: var(--accent-dim-p, #4d7c0f);
+  --accent-p: #65a30d;
+  --accent-soft-p: rgba(101, 163, 13, 0.1);
+  --accent-dim-p: #059669;
+  --accent-cr: #65a30d;
+  --accent-soft-cr: rgba(101, 163, 13, 0.1);
+  --accent-dim-cr: #059669;
 }
 
 .workflow-panel {
@@ -246,7 +252,7 @@
   gap: 0.5rem;
   padding: 0.4rem 0.85rem;
   border-radius: 9999px;
-  background: rgba(132, 204, 22, 0.18);
+  background: var(--accent-soft-cr);
   color: var(--accent-cr);
   font-size: 0.82rem;
   font-weight: 600;
@@ -298,7 +304,7 @@
   padding: 0.55rem 1.15rem;
   border-radius: 8px;
   border: none;
-  background: var(--accent-cr);
+  background: linear-gradient(135deg, var(--accent-cr), var(--accent-dim-cr));
   color: #0b1304;
   font-weight: 600;
   font-size: 0.85rem;
@@ -559,7 +565,7 @@
   padding: 0.25rem 0.55rem;
   border-radius: 6px;
   border: none;
-  background: var(--accent-cr);
+  background: linear-gradient(135deg, var(--accent-cr), var(--accent-dim-cr));
   color: #0b1304;
   font-size: 0.75rem;
   font-weight: 700;
@@ -845,9 +851,9 @@
 
 .tab-btn-active {
   color: #000 !important;
-  background: var(--accent-cr) !important;
+  background: linear-gradient(135deg, var(--accent-cr), var(--accent-dim-cr)) !important;
   font-weight: 700;
-  box-shadow: 0 2px 10px rgba(132, 204, 22, 0.3);
+  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.3);
 }
 
 /* API Controls Panel */

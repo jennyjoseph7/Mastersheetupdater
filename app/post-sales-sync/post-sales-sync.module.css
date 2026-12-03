@@ -1,6 +1,6 @@
 /* Post-Sales Sync — Orange accent */
-:global([data-theme="dark"]) { --accent-p: #f97316; --accent-soft-p: rgba(249,115,22,0.13); --accent-dim-p: #ea580c; }
-:global([data-theme="light"]) { --accent-p: #ea580c; --accent-soft-p: rgba(234,88,12,0.1); --accent-dim-p: #c2410c; }
+:global([data-theme="dark"]) { --accent-p: #ef4444; --accent-soft-p: rgba(239,68,68,0.13); --accent-dim-p: #dc2626; }
+:global([data-theme="light"]) { --accent-p: #dc2626; --accent-soft-p: rgba(220,38,38,0.1); --accent-dim-p: #b91c1c; }
 
 .workflow-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.5rem; }
 .results-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.5rem; }

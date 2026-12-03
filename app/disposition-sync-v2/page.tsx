@@ -35,7 +35,7 @@ export default function DispositionSyncV2Page() {
 
   const [rawFile1, setRawFile1] = useState<File | null>(null);
   const [rawFile2, setRawFile2] = useState<File | null>(null);
-  const [dealerKey, setDealerKey] = useState('anant_cars');
+  const [dealerKey, setDealerKey] = useState('anant');
   const [leadIdStart, setLeadIdStart] = useState('');
   const [language, setLanguage] = useState('English');
   const [fromDate, setFromDate] = useState('');
@@ -216,6 +216,7 @@ export default function DispositionSyncV2Page() {
       const [ab1, ab2] = await Promise.all([readFileAsArrayBuffer(rawFile1), readFileAsArrayBuffer(rawFile2)]);
       const rows1 = parseSheet(ab1);
       const rows2 = parseSheet(ab2);
+      setStatusMsg('Syncing records...'); setStatusType('');
 
       // Early validation — check required columns
       const missingFile1Required = getMissingColumnGroups(rows1, BUSINESS_CONFIG.validation.file1RequiredGroups);
@@ -831,7 +832,7 @@ export default function DispositionSyncV2Page() {
           </div>
         </div>
       </header>
-      <main style={{ maxWidth: 1400, margin: '0 auto', padding: '1.5rem' }}>
+      <main style={{ maxWidth: '1580px', width: '96%', margin: '0 auto', padding: '1.5rem 1rem' }}>
         <section className={`${styles['workflow-panel'] || styles.workflowPanel || ''}`}>
           <div className={styles['section-head']}>
             <div>
@@ -853,7 +854,6 @@ export default function DispositionSyncV2Page() {
               <div className={styles['dz-icon']}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
               <div className={styles['dz-label']}>File 1 — Audience & Leads</div>
               <div className={styles['dz-sublabel']}>AutoEngage → Audience & Leads export</div>
-              <div className={styles['dz-cols']}>person_name · phone_number · city · campaign_id<br />lead_source · disposition · updated · model_preference<br />seating_capacity_preference · disposition_detail</div>
               <div className={`${styles['dz-status']} ${hasFile1 ? styles['ok'] : ''}`}>{file1Status}</div>
               <input ref={file1Ref} type="file" aria-label="Upload Audience & Leads Export File" accept=".csv,.xlsx,.xls" onChange={handleFile1Change} style={{ display: 'none' }} />
             </div>
@@ -867,7 +867,6 @@ export default function DispositionSyncV2Page() {
               <div className={styles['dz-icon']}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg></div>
               <div className={styles['dz-label']}>File 2 — Sessions</div>
               <div className={styles['dz-sublabel']}>AutoEngage → Sessions export</div>
-              <div className={styles['dz-cols']}>phone_number · created · start_time<br />summary · history · call_recording · sentiment_score</div>
               <div className={`${styles['dz-status']} ${hasFile2 ? styles['ok'] : ''}`}>{file2Status}</div>
               <input ref={file2Ref} type="file" aria-label="Upload Sessions Export File" accept=".csv,.xlsx,.xls" onChange={handleFile2Change} style={{ display: 'none' }} />
             </div>
@@ -887,22 +886,11 @@ export default function DispositionSyncV2Page() {
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Process Both Files
             </button>
             <div className={styles['control-group']}>
-              <span className={styles['control-label']}>Dealership</span>
+              <span className={styles['control-label']}>Campaign Type</span>
               <div className={styles['select-wrapper']}>
                 <select className="custom-select" value={dealerKey} onChange={e => setDealerKey(e.target.value)} style={{ padding: '0.5rem 1.8rem 0.5rem 0.75rem', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', background: 'var(--bg)', color: 'var(--text)', fontSize: '0.85rem', cursor: 'pointer', appearance: 'none', fontFamily: 'var(--body)' }}>
-                  <option value="anant_cars">Anant Cars</option>
-                  <option value="anant_wa">Anant WA</option>
-                  <option value="chennai_ev">ChennaiEV</option>
-                  <option value="singhal">Singhal</option>
-                  <option value="fortune_hyryder">Fortune Hyryder</option>
-                  <option value="fortune_honda">Fortune Honda</option>
-                  <option value="fortune_mg">Fortune MG</option>
-                  <option value="fortune_wa">Fortune WA</option>
-                  <option value="stellantis_wa">Stellantis WA</option>
-                  <option value="bimal">Bimal</option>
-                  <option value="saisamarth">Saisamarth</option>
-                  <option value="swati_honda">Swati Honda</option>
-                  <option value="rng">RNG</option>
+                  <option value="anant">Pre-Sales Voice</option>
+                  <option value="anant_wa">Pre-Sales WhatsApp</option>
                 </select>
               </div>
             </div>
@@ -977,40 +965,67 @@ export default function DispositionSyncV2Page() {
 
               {/* Quality card */}
               {qualityReport && (
-                <div className={styles['quality-card']} style={{ display: 'block' }}>
-                  <div className={styles['quality-header']}>
-                    <div>
-                      <div className={styles.eyebrow}>Data quality</div>
-                      <div className={styles['quality-title']}>{qualityReport.status}</div>
-                      <div className={styles['quality-subtitle']}>{qualityReport.subtitle}</div>
+                <details className={styles['quality-card']} style={{ display: 'block' }}>
+                  <summary style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', cursor: 'pointer', listStyle: 'none', padding: '0.25rem 0' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                      <span className={styles.eyebrow} style={{ margin: 0 }}>Data quality</span>
+                      <span style={{ fontSize: '0.84rem', fontWeight: 600, color: qualityReport.warnings.filter((w: any) => w.level !== 'info').length > 0 ? 'var(--warn)' : 'var(--success)' }}>
+                        {qualityReport.warnings.filter((w: any) => w.level !== 'info').length > 0
+                          ? `${qualityReport.warnings.filter((w: any) => w.level !== 'info').length} warning(s) — click to inspect`
+                          : 'All checks passed'}
+                      </span>
                     </div>
-                    <button className={`${styles.btn} ${styles['btn-secondary']}`} onClick={copyQualityReport} style={{ padding: '0.25rem 0.6rem', fontSize: '0.75rem', height: 'auto' }}>Copy Report</button>
-                  </div>
-                  <div className={styles['quality-grid']}>
-                    {qualityReport.metrics.map((m: any, i: number) => (
-                      <div key={i} className={styles['quality-metric']}>
-                        <div className={styles['quality-metric-label']}>{m.label}</div>
-                        <div className={styles['quality-metric-value']} style={{ color: m.tone === 'green' ? 'var(--success)' : m.tone === 'amber' ? 'var(--warn)' : m.tone === 'red' ? 'var(--danger)' : '#60a5fa' }}>{m.value}</div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className={styles['quality-sections']}>
+                    <button
+                      type="button"
+                      className={`${styles.btn} ${styles['btn-secondary']}`}
+                      onClick={(e) => { e.preventDefault(); copyQualityReport(); }}
+                      style={{ padding: '0.25rem 0.6rem', fontSize: '0.75rem', height: 'auto' }}
+                    >
+                      Copy Report
+                    </button>
+                  </summary>
+                  <div className={styles['quality-sections']} style={{ marginTop: '0.75rem' }}>
                     <div>
                       <div className={styles['quality-list-title']}>Warnings</div>
-                      {qualityReport.warnings.map((w: any, i: number) => (
-                        <div key={i} className={`${styles['quality-list-item']} ${styles[w.level as keyof typeof styles] || ''}`}><strong>{w.title}</strong><br />{w.detail}</div>
+                      {qualityReport.warnings.filter((w: any) => w.level !== 'info').map((w: any, i: number) => (
+                        <div key={i} className={`${styles['quality-list-item']} ${styles[w.level as keyof typeof styles] || ''}`}><strong>{w.title}</strong><div>{w.detail}</div></div>
                       ))}
+                      {qualityReport.warnings.some((w: any) => w.level === 'info') && (
+                        <details style={{ marginTop: '0.5rem' }}>
+                          <summary style={{ cursor: 'pointer', fontSize: '0.78rem', color: 'var(--text-dim)', userSelect: 'none' }}>
+                            Show {qualityReport.warnings.filter((w: any) => w.level === 'info').length} optional column notice(s)
+                          </summary>
+                          <div style={{ marginTop: '0.4rem', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                            {qualityReport.warnings.filter((w: any) => w.level === 'info').map((w: any, i: number) => (
+                              <div key={i} className={`${styles['quality-list-item']} ${styles['info']}`}><strong>{w.title}</strong><div>{w.detail}</div></div>
+                            ))}
+                          </div>
+                        </details>
+                      )}
                     </div>
                     <div>
                       <div className={styles['quality-list-title']}>Reconciliation samples</div>
                       {qualityReport.samples.map((s: any, i: number) => (
                         <div key={i} className={`${styles['quality-list-item']} ${styles['info']}`}>
-                          <strong>{s.title}</strong><br />{s.rows.join('<br />')}
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.25rem' }}>
+                            <strong>{s.title}</strong>
+                            <button
+                              type="button"
+                              className={`${styles.btn} ${styles['btn-secondary']}`}
+                              style={{ padding: '0.15rem 0.5rem', fontSize: '0.7rem', height: 'auto' }}
+                              onClick={() => copyText(s.rows.join('\n'), s.title)}
+                            >
+                              Copy
+                            </button>
+                          </div>
+                          {s.rows.map((rowText: string, j: number) => (
+                            <div key={j} style={{ fontFamily: 'var(--mono)', fontSize: '0.76rem' }}>{rowText}</div>
+                          ))}
                         </div>
                       ))}
                     </div>
                   </div>
-                </div>
+                </details>
               )}
 
               {/* Main output table */}

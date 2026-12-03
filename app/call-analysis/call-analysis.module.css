@@ -1,5 +1,5 @@
-:global([data-theme="dark"]) { --accent-p: #a855f7; --accent-soft-p: rgba(168,85,247,0.12); --accent-dim-p: #9333ea; }
-:global([data-theme="light"]) { --accent-p: #7c3aed; --accent-soft-p: rgba(124,58,237,0.1); --accent-dim-p: #6d28d9; }
+:global([data-theme="dark"]) { --accent-p: #ef4444; --accent-soft-p: rgba(239,68,68,0.13); --accent-dim-p: #dc2626; }
+:global([data-theme="light"]) { --accent-p: #dc2626; --accent-soft-p: rgba(220,38,38,0.1); --accent-dim-p: #b91c1c; }
 
 /* Card container & elevation */
 .card {

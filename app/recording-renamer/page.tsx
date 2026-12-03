@@ -578,7 +578,7 @@ export default function RecordingRenamerPage() {
         </div>
       </header>
 
-      <main style={{ maxWidth: 1400, margin: '0 auto', padding: '1.5rem' }}>
+      <main style={{ maxWidth: '1580px', width: '96%', margin: '0 auto', padding: '1.5rem 1rem' }}>
         <section className={styles['workflow-panel']}>
           <div className={styles['card-header']}>
             <span className={styles['step-badge']}>STEP 1</span>
