@@ -69,10 +69,8 @@ export default function SessionReportPage() {
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    if (!loading && !isAuthenticated) router.push('/login');
+    if (!loading && !isAuthenticated) router.replace('/login');
   }, [loading, isAuthenticated, router]);
-
-  if (!isAuthenticated && !loading) return null;
 
   async function parseSheet(file: File): Promise<Record<string, string>[]> {
     const ab = await file.arrayBuffer();
@@ -742,6 +740,8 @@ export default function SessionReportPage() {
   const warmCount = outputRows.filter(r => (r['Lead Category'] || '').toLowerCase().includes('warm')).length;
   const vehicleCount = outputRows.filter(r => r['Vehicle Number'] && String(r['Vehicle Number']).trim() !== '').length;
   const summaryCount = outputRows.filter(r => r['Call Summary'] && String(r['Call Summary']).trim() !== '').length;
+
+  if (loading || !isAuthenticated) return null;
 
   return (
     <div className="sub-page">

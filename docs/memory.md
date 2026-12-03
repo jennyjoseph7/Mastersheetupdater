@@ -333,3 +333,9 @@ images: { unoptimized: true },                 // No Next.js image optimization
 - **Lesson:** Whenever creating or updating an on-demand skill or rule, register its task-type trigger in `.agents/rules/before.md` Step 3 immediately so future sessions route to it. Before finishing any edit, grep the diff to confirm zero internal agent/skill/framework tags appear in code or comments.
 - **Evidence:** User corrected repeated internal-tag comments in `worker/worker.js` / `billing-api.ts` and flagged that new `app-performance` / UX Laws weren't referenced in `before.md`.
 - **Confidence:** high — direct user corrections in session.
+
+### 2026-12-03 — Auth Guard Placement (`loading || !isAuthenticated`) After All Hooks
+- **Cue:** Adding `useAuth()` redirects/guards or `useMemo`/`useEffect` hooks in any `app/*/page.tsx` page.
+- **Lesson:** Always place `if (loading || !isAuthenticated) return null;` below every React hook (`useState`, `useEffect`, `useMemo`, `useRef`) immediately before the final JSX `return`, and use `router.replace('/login')`. Returning `null` on `!isAuthenticated && !loading` above later hooks registers hooks while `loading: true` and skips them once `checkSession()` resolves unauthenticated, crashing with React Error #310 (`"This page couldn't load"`).
+- **Evidence:** Live crash on `/Mastersheetupdater/credit-report/` (2 post-guard `useMemo`s) and 3 identical unauth crashes in `keerthi-report`, `session-report`, and `master-lead-matcher`.
+- **Confidence:** high — verified across all 13 `app/*/page.tsx` pages and `npm run build` (16/16 static routes).

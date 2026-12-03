@@ -90,10 +90,8 @@ export default function CreditReportPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!loading && !isAuthenticated) router.push('/login');
+    if (!loading && !isAuthenticated) router.replace('/login');
   }, [loading, isAuthenticated, router]);
-
-  if (!isAuthenticated && !loading) return null;
 
   function handleFileSelect(selectedFile: File) {
     if (!selectedFile) return;
@@ -715,6 +713,8 @@ export default function CreditReportPage() {
     setStatusType('ok');
     setStatusMsg(`Saved changes to "${newName}". Excel and PPTX downloads updated.`);
   }
+
+  if (loading || !isAuthenticated) return null;
 
   return (
     <div className="sub-page">

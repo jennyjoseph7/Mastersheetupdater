@@ -114,9 +114,8 @@ export default function FormatterPage() {
   }, [dueDropdownOpen]);
 
   useEffect(() => {
-    if (!loading && !isAuthenticated) router.push('/login');
+    if (!loading && !isAuthenticated) router.replace('/login');
   }, [loading, isAuthenticated, router]);
-  if (!isAuthenticated && !loading) return null;
 
   const isAnantSalesFamily = templateId === 'anant_sales_multisheet' || templateId === 'anant_sales';
   const template =
@@ -381,13 +380,14 @@ export default function FormatterPage() {
     if (!formatted || !outputRows.length) return;
 
     if (groupedSets.length > 0) {
-      if (dueDateTargets.size === 0) {
+      if (groupedSets.length > 1 && dueDateTargets.size === 0) {
         setStatusMsg('Select at least one sheet to apply the due date.');
         setStatusType('warn');
         return;
       }
+      const applyAllSingle = groupedSets.length === 1;
       const updatedSets = groupedSets.map(set => {
-        if (dueDateTargets.has(set.name)) {
+        if (applyAllSingle || dueDateTargets.has(set.name)) {
           return { ...set, rows: applyDueDateToRows(set.rows, formatted, false) };
         }
         return set;
@@ -395,9 +395,11 @@ export default function FormatterPage() {
       setGroupedSets(updatedSets);
       setOutputRows(updatedSets.flatMap(s => s.rows));
       setDueDropdownOpen(false);
-      const scopeLabel = dueDateTargets.size === groupedSets.length
-        ? `all ${groupedSets.length} sheets`
-        : `${dueDateTargets.size} sheet(s)`;
+      const scopeLabel = applyAllSingle
+        ? `all ${updatedSets[0].rows.length} row(s)`
+        : dueDateTargets.size === groupedSets.length
+          ? `all ${groupedSets.length} sheets`
+          : `${dueDateTargets.size} sheet(s)`;
       setStatusMsg(`Applied Next Service Due (${formatted}) to ${scopeLabel}.`);
       setStatusType('ok');
     } else {
@@ -416,7 +418,7 @@ export default function FormatterPage() {
     try {
       const ab = await readFileAsArrayBuffer(rawFile);
       const targetSources = buildTargetSources(template);
-      const preselectedDue = multiSheetMode === 'postsales' ? formatCalendarDate(serviceDueDate) : '';
+      const preselectedDue = template.outputOrder.includes('next_service_due') ? formatCalendarDate(serviceDueDate) : '';
 
       if (template.splitBySheet) {
         const sheets = parseAllSheets(ab, template);
@@ -477,6 +479,7 @@ export default function FormatterPage() {
         }
 
         const sets: GroupedSet[] = [];
+        const usedSetNames = new Set<string>();
         const rows: Record<string, string>[] = [];
         const mergedHeaders: string[] = [];
         const seenHeaders = new Set<string>();
@@ -488,9 +491,16 @@ export default function FormatterPage() {
         for (const s of sheets) {
           const res = formatParsedRows(s.parsed.data, template, targetSources);
           const finalRows = preselectedDue ? applyDueDateToRows(res.rows, preselectedDue, true) : res.rows;
-          const normalizedSetName = templateId === 'anant_sales_multisheet'
+          const baseSetName = templateId === 'anant_sales_multisheet'
             ? formatAnantSheetBase(s.sheetName)
             : s.sheetName;
+          let normalizedSetName = baseSetName;
+          let suffix = 2;
+          while (usedSetNames.has(normalizedSetName)) {
+            normalizedSetName = `${baseSetName}_${suffix}`;
+            suffix += 1;
+          }
+          usedSetNames.add(normalizedSetName);
           sets.push({ name: normalizedSetName, rows: finalRows });
           rows.push(...finalRows);
           for (const h of s.parsed.rawHeaders) {
@@ -557,6 +567,7 @@ export default function FormatterPage() {
 
         setOutputRows(rows);
         setGroupedSets(sets);
+        setDueDateTargets(new Set(sets.map(s => s.name)));
         setInputRowCount(parsed.data.length);
         setMappedCells(mappedCount);
         setDefaultCells(defaultCount);
@@ -759,6 +770,8 @@ export default function FormatterPage() {
   function clearOutput() {
     setOutputRows([]);
     setGroupedSets([]);
+    setDueDateTargets(new Set());
+    setDueDropdownOpen(false);
     setInputRowCount(0);
     setMappedCells(0);
     setDefaultCells(0);
@@ -811,6 +824,7 @@ export default function FormatterPage() {
   function handleTemplateChange(val: string) {
     setTemplateId(val);
     try { localStorage.setItem(FORMATTER_TEMPLATE_KEY, val); } catch {}
+    setServiceDueDate('');
     clearOutput();
     if (rawFile) { setStatusMsg('Template changed. Click Format File again.'); setStatusType('warn'); }
   }
@@ -829,6 +843,8 @@ export default function FormatterPage() {
   if (outputRows.length > 0 && batchFingerprintRef.current && batchTemplateIdRef.current) {
     resumeData = getSavedBatchProgress(batchFingerprintRef.current, batchTemplateIdRef.current, batchInputRowCountRef.current);
   }
+
+  if (loading || !isAuthenticated) return null;
 
   return (
     <div className="sub-page">
@@ -901,7 +917,7 @@ export default function FormatterPage() {
             )}
           </div>
 
-          {isAnantSalesFamily && multiSheetMode === 'postsales' && outputRows.length > 0 && (
+          {template.outputOrder.includes('next_service_due') && outputRows.length > 0 && (
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem', marginBottom: '0.85rem', padding: '0.65rem 0.9rem', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface-2, rgba(255,255,255,0.03))' }}>
               <label htmlFor="service-due-picker" style={{ fontSize: '0.84rem', fontWeight: 600 }}>
                 Next Service Due Date:

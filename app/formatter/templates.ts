@@ -309,21 +309,27 @@ export const TEMPLATES: Record<string, FormatterTemplate> = {
       'Customer Name': 'person_name',
       'Vehicle Registration Number': 'reg_number',
       'vehicle Model': 'vehicle_model',
-      'SALE': 'phone_number',
+      'MOBILE NUMBER': 'phone_number',
       'Next Service Due': 'next_service_due',
       'Service Plan Type': 'service_plan_type',
       'Workshop Code': 'workshop_code',
+      'Last Schedule Service date': 'last_service_date',
+      'Last Schedule Service Mileage': 'odometer_reading',
+      'EW Expiry': 'warranty_expiry_date',
     },
     multiSource: {
       person_name: ['Customer Name', 'CUSTOMER NAME', 'Customer', 'Name', 'Full Name', 'Person Name', 'CUST NAME'],
-      reg_number: ['Vehicle Registration Number', 'register_name', 'Registration Number', 'Reg Number', 'Reg No', 'Registration No', 'Registration No.', 'REG NUMBER', 'VEHICLE NUMBER'],
-      vehicle_model: ['vehicle Model', 'Vehicle Model', 'Interested Vehicle', 'Model', 'MODEL', 'Model Name', 'MODEL NAME'],
-      phone_number: ['SALE', 'Sale', 'Phone Number', 'Phone', 'Mobile Number', 'Mobile', 'Mobile No', 'Customer Mobile', 'Contact Number', 'CONTACT NUMBER', 'PHONE NUMBER'],
+      reg_number: ['Vehicle Registration Number', 'reg_number', 'Register Number', 'Registration Number', 'Reg Number', 'Reg No', 'Registration No', 'Registration No.', 'REG NUMBER', 'VEHICLE NUMBER', 'register_name'],
+      vehicle_model: ['vehicle Model', 'Vehicle Model', 'Model', 'MODEL', 'Model Name', 'MODEL NAME', 'Interested Vehicle'],
+      phone_number: ['Phone Number', 'Phone', 'Mobile Number', 'Mobile', 'Mobile No', 'Customer Mobile', 'Contact Number', 'CONTACT NUMBER', 'PHONE NUMBER', 'SALE', 'Sale'],
       next_service_due: ['next_service_due', 'Next Service Due', 'Service Due Date', 'Next Service Date', 'Due Date', 'Service Due'],
       service_plan_type: ['service_plan_type', 'Service Plan Type', 'Service Type', 'Plan Type', 'Predicted Service Type'],
       workshop_code: ['workshop_code', 'Workshop Code', 'Workshop', 'Dealer Code', 'Branch', 'Location Name'],
+      last_service_date: ['Last Schedule Service date', 'Last Scheduled Service Date', 'Last Service Date', 'last_service_date'],
+      odometer_reading: ['Last Schedule Service Mileage', 'Last Scheduled Service KM', 'Odometer', 'KM Reading', 'odometer_reading'],
+      warranty_expiry_date: ['EW Expiry', 'EW Expiry Date', 'EW Valid Date', 'warranty_expiry_date'],
     },
-    outputOrder: ['next_service_due', 'service_plan_type', 'person_name', 'phone_number', 'reg_number', 'vehicle_model', 'workshop_code'],
+    outputOrder: ['next_service_due', 'service_plan_type', 'person_name', 'phone_number', 'reg_number', 'vehicle_model', 'workshop_code', 'last_service_date', 'odometer_reading', 'warranty_expiry_date'],
     defaults: {
       service_plan_type: 'PMS',
     },
@@ -487,7 +493,7 @@ export function cleanPhoneNumber(raw: unknown): string {
   }
   const digits = String(val).replace(/\D/g, '');
   if (!digits) return '';
-  // ponytail: slice(-10) strips 11/12/13-digit country & trunk prefixes (e.g. 1..., 91..., 091...)
+  // slice(-10) strips 11/12/13-digit country & trunk prefixes (e.g. 1..., 91..., 091...)
   if (digits.length > 10) return digits.slice(-10);
   return digits;
 }

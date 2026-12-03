@@ -41,11 +41,9 @@ export default function KeerthiReportPage() {
 
   useEffect(() => {
     if (!loading && !isAuthenticated) {
-      router.push('/login');
+      router.replace('/login');
     }
   }, [loading, isAuthenticated, router]);
-
-  if (!isAuthenticated && !loading) return null;
 
   async function handleFileUpload(uploadedFile: File) {
     try {
@@ -220,6 +218,8 @@ export default function KeerthiReportPage() {
       l.appointmentBookedLocation.toLowerCase().includes(q)
     );
   }, [dataset, searchQuery]);
+
+  if (loading || !isAuthenticated) return null;
 
   return (
     <div className="sub-page">

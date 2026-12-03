@@ -110,8 +110,6 @@ export default function MasterLeadMatcherPage() {
     router.replace('/');
   }, [router]);
 
-  if (!isAuthenticated && !loading) return null;
-
   function parseWorkbook(ab: ArrayBuffer, file: File): ParsedFile {
     const wb = XLSX.read(ab, { type: 'array', raw: true, cellDates: true });
     const sheetName = wb.SheetNames[0];
@@ -417,6 +415,8 @@ export default function MasterLeadMatcherPage() {
   }, [outputRows, outputHeaders, searchQuery]);
 
   const previewDisplayRows = useMemo(() => filteredRows.slice(0, 100), [filteredRows]);
+
+  if (loading || !isAuthenticated) return null;
 
   return (
     <div className="sub-page">
