@@ -390,6 +390,104 @@ export function resolveObjectives(
 }
 
 /**
+ * Aggregates debit rows into ObjectiveSummary[] either by objective alone
+ * or by "objective — campaign" when multiple campaigns share one objective.
+ */
+export function buildObjectiveSummaries(
+  debitRows: DebitRow[],
+  totalCredits: number,
+  groupBy: 'objective' | 'campaign' = 'objective',
+  orderedObjectives: string[] = [],
+  promotedCampaigns?: Set<string>
+): ObjectiveSummary[] {
+  const objMap = new Map<string, {
+    objective: string;
+    minDate: Date | null;
+    maxDate: Date | null;
+    voiceCredits: number;
+    whatsAppCredits: number;
+    totalCredits: number;
+    isUnmapped: boolean;
+  }>();
+
+  for (const row of debitRows) {
+    const camp = (row.campaign || '').trim();
+    const combinedKey =
+      camp && camp.toLowerCase() !== row.objective.toLowerCase()
+        ? `${row.objective} — ${camp}`
+        : row.objective;
+    const objName =
+      groupBy === 'campaign' || (promotedCampaigns && promotedCampaigns.has(combinedKey))
+        ? combinedKey
+        : row.objective;
+    const isUnmapped = row.objective.startsWith('Unmapped');
+    let entry = objMap.get(objName);
+    if (!entry) {
+      entry = {
+        objective: objName,
+        minDate: row.dateObj,
+        maxDate: row.dateObj,
+        voiceCredits: 0,
+        whatsAppCredits: 0,
+        totalCredits: 0,
+        isUnmapped,
+      };
+      objMap.set(objName, entry);
+    }
+
+    if (row.dateObj) {
+      if (!entry.minDate || row.dateObj < entry.minDate) entry.minDate = row.dateObj;
+      if (!entry.maxDate || row.dateObj > entry.maxDate) entry.maxDate = row.dateObj;
+    }
+
+    if (row.channel === 'voice_phone') {
+      entry.voiceCredits += row.creditsSpent;
+    } else {
+      entry.whatsAppCredits += row.creditsSpent;
+    }
+    entry.totalCredits += row.creditsSpent;
+  }
+
+  const allObjEntries = Array.from(objMap.values());
+  const clientOrderedList: typeof allObjEntries = [];
+  const otherList: typeof allObjEntries = [];
+  const unmappedList: typeof allObjEntries = [];
+
+  if (groupBy === 'objective') {
+    for (const objName of orderedObjectives) {
+      const found = allObjEntries.find(o => o.objective.toLowerCase() === objName.toLowerCase());
+      if (found) clientOrderedList.push(found);
+    }
+  }
+
+  for (const entry of allObjEntries) {
+    if (entry.isUnmapped) {
+      unmappedList.push(entry);
+    } else if (!clientOrderedList.some(o => o.objective === entry.objective)) {
+      otherList.push(entry);
+    }
+  }
+
+  otherList.sort((a, b) => b.totalCredits - a.totalCredits);
+
+  const combinedObjectives = [...clientOrderedList, ...otherList, ...unmappedList];
+
+  return combinedObjectives.map((o, idx) => ({
+    rank: idx + 1,
+    objective: o.objective,
+    startDate: formatDateDisplay(o.minDate),
+    endDate: formatDateDisplay(o.maxDate),
+    minDate: o.minDate,
+    maxDate: o.maxDate,
+    voiceCredits: o.voiceCredits,
+    whatsAppCredits: o.whatsAppCredits,
+    totalCredits: o.totalCredits,
+    shareOfTotal: totalCredits > 0 ? (o.totalCredits / totalCredits) * 100 : 0,
+    isUnmapped: o.isUnmapped,
+  }));
+}
+
+/**
  * Main parser: produces single source of truth CreditMetrics used by both Excel & PPTX.
  */
 export function processCreditData(
@@ -564,84 +662,7 @@ export function processCreditData(
     });
   }
 
-  // Group by objective
-  const objMap = new Map<string, {
-    objective: string;
-    minDate: Date | null;
-    maxDate: Date | null;
-    voiceCredits: number;
-    whatsAppCredits: number;
-    totalCredits: number;
-    isUnmapped: boolean;
-  }>();
-
-  for (const row of debitRows) {
-    const objName = row.objective;
-    const isUnmapped = objName.startsWith('Unmapped');
-    let entry = objMap.get(objName);
-    if (!entry) {
-      entry = {
-        objective: objName,
-        minDate: row.dateObj,
-        maxDate: row.dateObj,
-        voiceCredits: 0,
-        whatsAppCredits: 0,
-        totalCredits: 0,
-        isUnmapped,
-      };
-      objMap.set(objName, entry);
-    }
-
-    if (row.dateObj) {
-      if (!entry.minDate || row.dateObj < entry.minDate) entry.minDate = row.dateObj;
-      if (!entry.maxDate || row.dateObj > entry.maxDate) entry.maxDate = row.dateObj;
-    }
-
-    if (row.channel === 'voice_phone') {
-      entry.voiceCredits += row.creditsSpent;
-    } else {
-      entry.whatsAppCredits += row.creditsSpent;
-    }
-    entry.totalCredits += row.creditsSpent;
-  }
-
-  // Sort objectives per PRD §9:
-  // Client list objectives first (in client's order), then other objectives by total credits desc, Unmapped last.
-  const allObjEntries = Array.from(objMap.values());
-  const clientOrderedList: typeof allObjEntries = [];
-  const otherList: typeof allObjEntries = [];
-  const unmappedList: typeof allObjEntries = [];
-
-  for (const objName of orderedObjectives) {
-    const found = allObjEntries.find(o => o.objective.toLowerCase() === objName.toLowerCase());
-    if (found) clientOrderedList.push(found);
-  }
-
-  for (const entry of allObjEntries) {
-    if (entry.isUnmapped) {
-      unmappedList.push(entry);
-    } else if (!clientOrderedList.some(o => o.objective === entry.objective)) {
-      otherList.push(entry);
-    }
-  }
-
-  otherList.sort((a, b) => b.totalCredits - a.totalCredits);
-
-  const combinedObjectives = [...clientOrderedList, ...otherList, ...unmappedList];
-
-  const objectives: ObjectiveSummary[] = combinedObjectives.map((o, idx) => ({
-    rank: idx + 1,
-    objective: o.objective,
-    startDate: formatDateDisplay(o.minDate),
-    endDate: formatDateDisplay(o.maxDate),
-    minDate: o.minDate,
-    maxDate: o.maxDate,
-    voiceCredits: o.voiceCredits,
-    whatsAppCredits: o.whatsAppCredits,
-    totalCredits: o.totalCredits,
-    shareOfTotal: totalCredits > 0 ? (o.totalCredits / totalCredits) * 100 : 0,
-    isUnmapped: o.isUnmapped,
-  }));
+  const objectives = buildObjectiveSummaries(debitRows, totalCredits, 'objective', orderedObjectives);
 
   // Build sorted monthly trend
   const sortedMonthKeys = Array.from(monthMap.keys()).sort();

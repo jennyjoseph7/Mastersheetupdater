@@ -13,6 +13,7 @@ import {
   CreditMetrics,
   ObjectiveSummary,
   processCreditData,
+  buildObjectiveSummaries,
   generateCreditWorkbook,
   generateCreditPresentation,
   formatNum,
@@ -54,6 +55,8 @@ export default function CreditReportPage() {
   const [statusType, setStatusType] = useState<'ok' | 'err' | 'warn' | ''>('');
   const [metrics, setMetrics] = useState<CreditMetrics | null>(null);
   const [rawApiRows, setRawApiRows] = useState<Record<string, any>[] | null>(null);
+  const [groupBy, setGroupBy] = useState<'objective' | 'campaign'>('objective');
+  const [promotedCampaigns, setPromotedCampaigns] = useState<Set<string>>(new Set());
   // User-tweaked objectives: keyed by objective name. Overrides the parsed values
   // for voice credits, WhatsApp credits, start date, end date.
   const [edits, setEdits] = useState<Record<string, Partial<ObjectiveSummary>>>({});
@@ -61,6 +64,7 @@ export default function CreditReportPage() {
   const [editingIdx, setEditingIdx] = useState<number | null>(null);
   const [editForm, setEditForm] = useState<{
     rank: string;
+    objective: string;
     startDate: string;
     endDate: string;
     voiceCredits: string;
@@ -69,6 +73,7 @@ export default function CreditReportPage() {
     share: string;
   }>({
     rank: '',
+    objective: '',
     startDate: '',
     endDate: '',
     voiceCredits: '',
@@ -165,6 +170,8 @@ export default function CreditReportPage() {
         setClientName(processedMetrics.clientName);
       }
 
+      setGroupBy('objective');
+      setPromotedCampaigns(new Set());
       setEdits({});
       setEditingIdx(null);
       setSelectedRows(new Set());
@@ -282,6 +289,8 @@ export default function CreditReportPage() {
     setFile(null);
     setMetrics(null);
     setRawApiRows(null);
+    setGroupBy('objective');
+    setPromotedCampaigns(new Set());
     setEdits({});
     setEditingIdx(null);
     setSelectedRows(new Set());
@@ -289,6 +298,44 @@ export default function CreditReportPage() {
     setStatusType('');
     setCallDurationWarnings(0);
     if (fileInputRef.current) fileInputRef.current.value = '';
+  }
+
+  function handleGroupByChange(mode: 'objective' | 'campaign', nextPromoted: Set<string> = promotedCampaigns) {
+    setGroupBy(mode);
+    setEdits({});
+    setEditingIdx(null);
+    setSelectedRows(new Set());
+    setMetrics(prev => {
+      if (!prev) return prev;
+      const nextObjs = buildObjectiveSummaries(prev.rows, prev.totalCredits, mode, [], nextPromoted);
+      const next = { ...prev, objectives: nextObjs };
+      next.qaReport = runDeckQA(next);
+      return next;
+    });
+  }
+
+  function promoteSelectedToObjective() {
+    if (selectedRows.size === 0 || !metrics) return;
+    const nextPromoted = new Set(promotedCampaigns);
+    let added = 0;
+    effectiveObjectives.forEach((o, idx) => {
+      if (selectedRows.has(idx)) {
+        nextPromoted.add(o.objective);
+        added++;
+      }
+    });
+    setPromotedCampaigns(nextPromoted);
+    handleGroupByChange('objective', nextPromoted);
+    setStatusType('ok');
+    setStatusMsg(`Promoted ${added} campaign(s) to Objective view. Excel and PPTX updated.`);
+  }
+
+  function clearPromotedCampaigns() {
+    const empty = new Set<string>();
+    setPromotedCampaigns(empty);
+    handleGroupByChange('objective', empty);
+    setStatusType('ok');
+    setStatusMsg('Re-merged promoted campaigns back into their parent Objectives.');
   }
 
   async function handleApiFetch() {
@@ -346,6 +393,8 @@ export default function CreditReportPage() {
       processed.qaReport = runDeckQA(processed);
       setMetrics(processed);
       setRawApiRows(result.rows);
+      setGroupBy('objective');
+      setPromotedCampaigns(new Set());
       setEdits({});
       setEditingIdx(null);
       setSelectedRows(new Set());
@@ -529,6 +578,7 @@ export default function CreditReportPage() {
     setEditingIdx(idx);
     setEditForm({
       rank: String(o.rank),
+      objective: o.objective || '',
       startDate: o.startDate || '',
       endDate: o.endDate || '',
       voiceCredits: String(o.voiceCredits),
@@ -625,30 +675,36 @@ export default function CreditReportPage() {
       setStatusMsg('Credits must be valid non-negative numbers.');
       return;
     }
-    
-    // Check if slot rank changed
+
+    const newName = editForm.objective.trim() || o.objective;
     const targetRank = parseInt(editForm.rank, 10);
     const currentRank = idx + 1;
-    
-    // Save updated values
-    setEdits(prev => ({
-      ...prev,
-      [o.objective]: {
+
+    // Save updated values keyed by final objective name
+    setEdits(prev => {
+      const next = { ...prev };
+      if (newName !== o.objective) delete next[o.objective];
+      next[newName] = {
         startDate: editForm.startDate.trim() || o.startDate,
         endDate: editForm.endDate.trim() || o.endDate,
         voiceCredits: Number(v.toFixed(2)),
         whatsAppCredits: Number(w.toFixed(2)),
-      },
-    }));
+      };
+      return next;
+    });
 
-    // If rank changed, move objective in array
-    if (!isNaN(targetRank) && targetRank !== currentRank && metrics) {
-      const clampedTarget = Math.max(0, Math.min(metrics.objectives.length - 1, targetRank - 1));
+    // Apply name change and/or rank reorder on metrics.objectives
+    if ((newName !== o.objective || (!isNaN(targetRank) && targetRank !== currentRank)) && metrics) {
       setMetrics(prev => {
         if (!prev) return prev;
-        const list = [...prev.objectives];
-        const [moved] = list.splice(idx, 1);
-        list.splice(clampedTarget, 0, moved);
+        const list = prev.objectives.map((item, i) =>
+          i === idx ? { ...item, objective: newName, isUnmapped: false } : item
+        );
+        if (!isNaN(targetRank) && targetRank !== currentRank) {
+          const clampedTarget = Math.max(0, Math.min(list.length - 1, targetRank - 1));
+          const [moved] = list.splice(idx, 1);
+          list.splice(clampedTarget, 0, moved);
+        }
         const next = { ...prev, objectives: list };
         next.qaReport = runDeckQA(next);
         return next;
@@ -657,7 +713,7 @@ export default function CreditReportPage() {
 
     setEditingIdx(null);
     setStatusType('ok');
-    setStatusMsg(`Saved changes to "${o.objective}". Excel and PPTX downloads updated.`);
+    setStatusMsg(`Saved changes to "${newName}". Excel and PPTX downloads updated.`);
   }
 
   return (
@@ -1178,8 +1234,75 @@ export default function CreditReportPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.75rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                   <h2 style={{ fontSize: '1rem', fontWeight: 700, margin: 0 }}>
-                    Objective Wise Credits ({effectiveObjectives.length} Objectives)
+                    Objective Wise Credits ({effectiveObjectives.length} {groupBy === 'campaign' ? 'Campaigns' : 'Objectives'})
                   </h2>
+                  <div
+                    role="group"
+                    aria-label="Group breakdown by"
+                    style={{
+                      display: 'inline-flex',
+                      padding: 2,
+                      borderRadius: 8,
+                      border: '1px solid var(--border)',
+                      background: 'var(--surface-2, rgba(255,255,255,0.04))',
+                      gap: 2,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleGroupByChange('objective')}
+                      style={{
+                        padding: '0.28rem 0.65rem',
+                        fontSize: '0.78rem',
+                        fontWeight: 600,
+                        borderRadius: 6,
+                        border: 'none',
+                        cursor: 'pointer',
+                        background: groupBy === 'objective' ? 'var(--accent-cr)' : 'transparent',
+                        color: groupBy === 'objective' ? '#000' : 'var(--text-dim)',
+                      }}
+                    >
+                      By Objective
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleGroupByChange('campaign')}
+                      style={{
+                        padding: '0.28rem 0.65rem',
+                        fontSize: '0.78rem',
+                        fontWeight: 600,
+                        borderRadius: 6,
+                        border: 'none',
+                        cursor: 'pointer',
+                        background: groupBy === 'campaign' ? 'var(--accent-cr)' : 'transparent',
+                        color: groupBy === 'campaign' ? '#000' : 'var(--text-dim)',
+                      }}
+                    >
+                      Objective + Campaign
+                    </button>
+                  </div>
+                  {groupBy === 'objective' && promotedCampaigns.size > 0 && (
+                    <button
+                      type="button"
+                      onClick={clearPromotedCampaigns}
+                      className={styles['btn-secondary']}
+                      style={{ padding: '0.3rem 0.65rem', fontSize: '0.78rem' }}
+                      title="Re-merge promoted campaigns back into their parent objectives"
+                    >
+                      Reset Promoted ({promotedCampaigns.size})
+                    </button>
+                  )}
+                  {selectedRows.size > 0 && groupBy === 'campaign' && (
+                    <button
+                      type="button"
+                      onClick={promoteSelectedToObjective}
+                      className={styles['btn-primary']}
+                      style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }}
+                      title="Keep selected campaign rows split out in By Objective view"
+                    >
+                      Show in Objective ({selectedRows.size})
+                    </button>
+                  )}
                   {selectedRows.size > 0 && (
                     <button
                       type="button"
@@ -1249,8 +1372,14 @@ export default function CreditReportPage() {
                               />
                             </td>
                             <td>
-                              <strong>{o.objective}</strong>
-                              {o.isUnmapped && <span className={styles['badge-unmapped']}>Unmapped</span>}
+                              <input
+                                type="text"
+                                aria-label="Objective name"
+                                className={styles['inline-input']}
+                                style={{ textAlign: 'left', fontWeight: 600 }}
+                                value={editForm.objective}
+                                onChange={e => setEditForm(prev => ({ ...prev, objective: e.target.value }))}
+                              />
                             </td>
                             <td className={styles['text-center']}>
                               <input
