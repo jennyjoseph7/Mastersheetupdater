@@ -20,10 +20,10 @@ import {
 import * as XLSX from 'xlsx';
 import {
   TEMPLATES,
-  ANANT_POSTSALES_MULTISHEET,
-  ANANT_POSTSALES_SINGLESHEET,
   FormatterTemplate,
   buildTargetSources,
+  getNativeMode,
+  resolveTemplateForMode,
   normalizeHeader,
   normalizeToyotaVehicleModel,
   normalizeMahindraVehicleName,
@@ -66,7 +66,7 @@ export default function FormatterPage() {
   const router = useRouter();
 
   const [rawFile, setRawFile] = useState<File | null>(null);
-  const [templateId, setTemplateId] = useState<string>('anant_sales_multisheet');
+  const [templateId, setTemplateId] = useState<string>('standard');
   const [multiSheetMode, setMultiSheetMode] = useState<'presales' | 'postsales'>('presales');
   const [outputRows, setOutputRows] = useState<Record<string, string>[]>([]);
   const [groupedSets, setGroupedSets] = useState<GroupedSet[]>([]);
@@ -108,7 +108,7 @@ export default function FormatterPage() {
         if (v > 0) setBatchSize(v);
       }
       const savedTpl = localStorage.getItem(FORMATTER_TEMPLATE_KEY);
-      if (savedTpl && TEMPLATES[savedTpl]) {
+      if (savedTpl && (savedTpl === 'standard' || TEMPLATES[savedTpl]?.splitBySheet)) {
         setTemplateId(savedTpl);
       }
       const savedMode = localStorage.getItem(FORMATTER_MODE_KEY);
@@ -133,13 +133,7 @@ export default function FormatterPage() {
     if (!loading && !isAuthenticated) router.replace('/login');
   }, [loading, isAuthenticated, router]);
 
-  const isAnantSalesFamily = templateId === 'anant_sales_multisheet' || templateId === 'anant_sales';
-  const template =
-    templateId === 'anant_sales_multisheet' && multiSheetMode === 'postsales'
-      ? ANANT_POSTSALES_MULTISHEET
-      : templateId === 'anant_sales' && multiSheetMode === 'postsales'
-        ? ANANT_POSTSALES_SINGLESHEET
-        : (TEMPLATES[templateId] || TEMPLATES.bullmenn_service);
+  const template = resolveTemplateForMode(templateId, multiSheetMode);
 
   function readAeBatchStore(): Record<string, unknown> {
     try { return JSON.parse(localStorage.getItem(AE_BATCH_STORAGE_KEY) || '{}'); }
@@ -425,7 +419,7 @@ export default function FormatterPage() {
     }
   }
 
-  async function processFile() {
+  async function processFile(modeOverride?: 'presales' | 'postsales') {
     if (!rawFile) return;
     setProcessing(true);
     setStatusMsg('Parsing file...');
@@ -433,26 +427,7 @@ export default function FormatterPage() {
 
     try {
       const ab = await readFileAsArrayBuffer(rawFile);
-      const wbMeta = XLSX.read(ab, { type: 'array', bookSheets: true });
-      const isMultiSheet = (wbMeta.SheetNames?.length || 0) > 1;
-      let detectedId = isMultiSheet ? 'anant_sales_multisheet' : 'anant_sales';
-      if (multiSheetMode === 'presales' && isMultiSheet) {
-        const firstSheet = XLSX.read(ab, { type: 'array', sheets: wbMeta.SheetNames[0] }).Sheets[wbMeta.SheetNames[0]];
-        const firstRows = firstSheet ? (XLSX.utils.sheet_to_json(firstSheet, { header: 1 }) as unknown[][]) : [];
-        const headerRow = (firstRows[0] || []).map(c => String(c ?? '').trim());
-        if (headerRow.some(h => /^contact\s*name$/i.test(h))) {
-          detectedId = 'autoengage_presales';
-        }
-      }
-      if (detectedId !== templateId) {
-        setTemplateId(detectedId);
-      }
-      const activeTemplate =
-        detectedId === 'anant_sales_multisheet' && multiSheetMode === 'postsales'
-          ? TEMPLATES.anant_sales_multisheet_postsales
-          : detectedId === 'anant_sales' && multiSheetMode === 'postsales'
-            ? TEMPLATES.anant_sales_postsales
-            : (TEMPLATES[detectedId] || TEMPLATES.anant_sales_multisheet);
+      const activeTemplate = resolveTemplateForMode(templateId, modeOverride ?? multiSheetMode);
 
       let sheets: { sheetName: string; parsed: ParsedResult }[] | undefined;
       let parsed: ParsedResult | undefined;
@@ -497,7 +472,7 @@ export default function FormatterPage() {
 
       const samples = collectSamples(rawHeaders, allData);
       const targetSources = buildTargetSources(activeTemplate);
-      const sessionKey = `${detectedId}:${buildHeaderSignature(rawHeaders)}`;
+      const sessionKey = `${templateId}:${buildHeaderSignature(rawHeaders)}`;
       const autoRows = autoMapHeaders(activeTemplate.outputOrder, targetSources, rawHeaders, samples);
       const saved = loadSessionMapping(sessionKey);
       const initialRows = saved && saved.length === autoRows.length ? saved : autoRows;
@@ -921,6 +896,11 @@ export default function FormatterPage() {
   function handleTemplateChange(val: string) {
     setTemplateId(val);
     try { localStorage.setItem(FORMATTER_TEMPLATE_KEY, val); } catch {}
+    if (val !== 'standard' && TEMPLATES[val]) {
+      const nativeMode = getNativeMode(TEMPLATES[val]);
+      setMultiSheetMode(nativeMode);
+      try { localStorage.setItem(FORMATTER_MODE_KEY, nativeMode); } catch {}
+    }
     setServiceDueDate('');
     clearOutput();
     if (rawFile) { setStatusMsg('Template changed. Click Format File again.'); setStatusType('warn'); }
@@ -930,7 +910,9 @@ export default function FormatterPage() {
     setMultiSheetMode(mode);
     try { localStorage.setItem(FORMATTER_MODE_KEY, mode); } catch {}
     clearOutput();
-    if (rawFile) { setStatusMsg('Mode changed. Click Format File again.'); setStatusType('warn'); }
+    if (rawFile) {
+      void processFile(mode);
+    }
   }
 
   const mappingHint = buildMappingHint();
@@ -968,7 +950,54 @@ export default function FormatterPage() {
             <span className={styles['card-desc']}>Choose template, drop client spreadsheet, and format to schema.</span>
           </div>
           <div className={styles.controls}>
-            {(
+            <div
+              role="group"
+              aria-label="Template category"
+              style={{
+                display: 'inline-flex',
+                padding: 3,
+                borderRadius: 10,
+                border: '1px solid var(--border, rgba(255,255,255,0.14))',
+                background: 'var(--surface-2, rgba(0,0,0,0.06))',
+                gap: 2,
+              }}
+            >
+              <button
+                type="button"
+                className={`${styles.btn} ${templateId === 'standard' ? styles['btn-primary'] : styles['btn-secondary']}`}
+                style={{ border: 'none', padding: '0.4rem 0.85rem', fontSize: '0.84rem' }}
+                onClick={() => {
+                  if (templateId !== 'standard') {
+                    handleTemplateChange('standard');
+                  }
+                }}
+              >
+                Standard
+              </button>
+              <button
+                type="button"
+                className={`${styles.btn} ${templateId !== 'standard' ? styles['btn-primary'] : styles['btn-secondary']}`}
+                style={{ border: 'none', padding: '0.4rem 0.85rem', fontSize: '0.84rem' }}
+                onClick={() => {
+                  if (templateId === 'standard') {
+                    const firstCustom = Object.entries(TEMPLATES).find(([, tpl]) => tpl.splitBySheet)?.[0] || 'anant_sales_multisheet';
+                    handleTemplateChange(firstCustom);
+                  }
+                }}
+              >
+                Custom
+              </button>
+            </div>
+            {templateId !== 'standard' && (
+              <select className={styles.select} aria-label="Formatter Template" value={templateId} onChange={e => handleTemplateChange(e.target.value)}>
+                {Object.entries(TEMPLATES)
+                  .filter(([, tpl]) => Boolean(tpl.splitBySheet))
+                  .map(([key, tpl]) => (
+                    <option key={key} value={key}>{tpl.label}</option>
+                  ))}
+              </select>
+            )}
+            {(templateId === 'standard' || templateId === 'anant_sales_multisheet') && (
               <div
                 role="group"
                 aria-label="Sales stage mode"
@@ -999,7 +1028,7 @@ export default function FormatterPage() {
                 </button>
               </div>
             )}
-            <button type="button" className={`${styles.btn} ${styles['btn-primary']}`} onClick={processFile} disabled={!rawFile || processing}>
+            <button type="button" className={`${styles.btn} ${styles['btn-primary']}`} onClick={() => void processFile()} disabled={!rawFile || processing}>
               {processing ? 'Formatting...' : 'Format File'}
             </button>
             {(hasFile || outputRows.length > 0) && (
@@ -1247,9 +1276,18 @@ export default function FormatterPage() {
               </div>
 
               {audit && (
-                <div className={styles['audit-card']} style={{ display: 'block' }}>
-                  <div className={styles['audit-title']}>{audit.hasWarnings ? 'Mapping audit — review before download' : 'Mapping audit — ready'}</div>
-                  <div className={styles['audit-grid']}>
+                <details className={styles['audit-card']} style={{ display: 'block' }}>
+                  <summary style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', cursor: 'pointer', listStyle: 'none', padding: '0.2rem 0' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 600 }}>Mapping audit</span>
+                      <span style={{ fontSize: '0.84rem', fontWeight: 600, color: audit.sections.filter(s => s.level === 'warn').length > 0 ? 'var(--warn)' : 'var(--success)' }}>
+                        {audit.sections.filter(s => s.level === 'warn').length > 0
+                          ? `${audit.sections.filter(s => s.level === 'warn').length} warning(s) — click to inspect`
+                          : 'All columns mapped'}
+                      </span>
+                    </div>
+                  </summary>
+                  <div className={styles['audit-grid']} style={{ marginTop: '0.75rem' }}>
                     {audit.sections.map((s, i) => (
                       <div key={i} className={`${styles['audit-item']} ${styles[s.level]}`}>
                         <strong>{s.title}</strong>
@@ -1257,7 +1295,7 @@ export default function FormatterPage() {
                       </div>
                     ))}
                   </div>
-                </div>
+                </details>
               )}
 
               {groupedSets.length > 0 && (
