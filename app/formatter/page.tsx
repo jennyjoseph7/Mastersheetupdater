@@ -1097,7 +1097,7 @@ export default function FormatterPage() {
               )}
               <div className={styles['batch-field']}>
                 <label>Batch size</label>
-                <input type="number" min={1} max={500} value={batchSize || ''} onChange={e => { const v = Math.max(0, parseInt(e.target.value, 10) || 0); setBatchSize(v); if (v >= 1) { try { localStorage.setItem(AE_BATCH_SIZE_KEY, String(v)); } catch {} } }} onBlur={() => { const v = batchSize < 1 ? 100 : Math.min(500, batchSize); setBatchSize(v); try { localStorage.setItem(AE_BATCH_SIZE_KEY, String(v)); } catch {} }} />
+                <input type="number" min={1} value={batchSize || ''} onChange={e => { const v = Math.max(0, parseInt(e.target.value, 10) || 0); setBatchSize(v); if (v >= 1) { try { localStorage.setItem(AE_BATCH_SIZE_KEY, String(v)); } catch {} } }} onBlur={() => { const v = batchSize < 1 ? 100 : batchSize; setBatchSize(v); try { localStorage.setItem(AE_BATCH_SIZE_KEY, String(v)); } catch {} }} />
               </div>
               <div className={styles['batch-field']} style={{ marginLeft: 'auto', alignSelf: 'flex-end' }}>
                 <button
