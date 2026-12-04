@@ -345,3 +345,15 @@ images: { unoptimized: true },                 // No Next.js image optimization
 - **Lesson:** Keep `skipTrailingSlashRedirect: isDev` (never `true` in production `output: 'export'`), because `skipTrailingSlashRedirect: true` sets `__NEXT_MANUAL_TRAILING_SLASH=true` and prevents Next's client router from adding `/` to `<Link href="/tool">`, causing `fetch-server-response` to request `/tool.txt?_rsc=...` (404) instead of `/tool/index.txt`. Keep `scripts/postbuild.js` copying `out/<route>/index.txt` → `out/<route>.txt` as fallback, and normalize `usePathname()` with `(pathname ?? '').replace(/\/+$/, '') || '/'` in `components/Nav.tsx`.
 - **Evidence:** Live `404` on `https://jennyjoseph7.github.io/Mastersheetupdater/post-sales-sync.txt?_rsc=...` verified in `node_modules/next/dist/client/components/router-reducer/fetch-server-response.js` (`url.pathname.endsWith('/') ? 'index.txt' : '.txt'`) and `out/index.html` (`post-sales-sync` → `post-sales-sync/`).
 - **Confidence:** high — verified via Next.js runtime code, `npm run build`, and `out/` file inspection.
+
+### 2026-12-04 — External Scrape Verification Under Restricted Networking
+- **Cue:** Running the vehicle launch scraper or another job that fetches public pages from a restricted shell.
+- **Lesson:** Treat a zero-result run with source warnings as a transport failure candidate, not proof that parsing broke; preserve the prior dataset when all sources fail, then verify with authorized network access.
+- **Evidence:** The sandboxed scrape returned zero results and left the saved file intact; the live scrape returned 87 dated listings and 138 news reports.
+- **Confidence:** high — the same scraper succeeded after network access was approved.
+
+### 2026-12-04 — Optional Source Confidence Metadata
+- **Cue:** A listing portal exposes confidence metadata on individual model pages, separate from its upcoming-model feed.
+- **Lesson:** Enrich a valid listing with confidence from its model page, but keep that lookup optional so metadata failures do not discard the launch record.
+- **Evidence:** BikeWale's Honda detail pages expose “Launch confidence: Low”; the scraper preserved all four Honda listings while capturing that field.
+- **Confidence:** high — verified from the live model pages and regenerated dataset.

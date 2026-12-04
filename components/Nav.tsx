@@ -17,6 +17,7 @@ const ACCENT_MAP: Record<string, { dark: string; light: string; softDark: string
   'session-report':      { dark: '#0ea5e9', light: '#0284c7', softDark: 'rgba(14,165,233,0.13)', softLight: 'rgba(2,132,199,0.1)' },
   'credit-report':       { dark: '#84cc16', light: '#65a30d', softDark: 'rgba(132,204,22,0.14)', softLight: 'rgba(101,163,13,0.1)' },
   'keerthi-report':      { dark: '#06b6d4', light: '#0891b2', softDark: 'rgba(6,182,212,0.14)', softLight: 'rgba(8,145,178,0.1)' },
+  'vehicle-launches':    { dark: '#f59e0b', light: '#d97706', softDark: 'rgba(245,158,11,0.14)', softLight: 'rgba(217,119,6,0.1)' },
 };
 
 const LINKS = [
@@ -27,6 +28,7 @@ const LINKS = [
   { href: '/formatter', label: 'Formatter' },
   // { href: '/recording-renamer', label: 'Recording Renamer' },
   { href: '/credit-report', label: 'Credit Report' },
+  { href: '/vehicle-launches', label: 'Vehicle Launches' },
 ];
 
 export default function Nav() {
