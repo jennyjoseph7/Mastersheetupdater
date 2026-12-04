@@ -336,9 +336,190 @@ async function scrapeGoogleNewsRss(brand, query, market, region = 'IN', limit = 
   }
 }
 
+async function fetchWindowInitialState(url) {
+  try {
+    const res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(15000) });
+    if (!res.ok) return null;
+    const html = await res.text();
+    const match =
+      html.match(/window\.__INITIAL_STATE__\s*=\s*(\{[\s\S]*?\});\s*<\/script>/i) ||
+      html.match(/window\.__INITIAL_STATE__\s*=\s*(\{[\s\S]*?\});/i);
+    if (!match) return null;
+    return JSON.parse(match[1]);
+  } catch {
+    return null;
+  }
+}
+
+function parseTextDate(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  const cleaned = raw.replace(/(\d+)(st|nd|rd|th)\b/gi, '$1').replace(/,/g, '').trim();
+  const d = new Date(cleaned);
+  if (!Number.isNaN(d.getTime()) && d.getFullYear() >= 2020 && d.getFullYear() <= 2035) {
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return { launchDate: `${yyyy}-${mm}-${dd}`, launchMonth: `${yyyy}-${mm}`, year: yyyy };
+  }
+  const ym = cleaned.match(/\b(202[5-9]|203[0-5])\b/);
+  if (ym) {
+    return { launchDate: null, launchMonth: null, year: Number(ym[1]) };
+  }
+  return null;
+}
+
+async function scrapeCarDekhoAll() {
+  const state = await fetchWindowInitialState('https://www.cardekho.com/upcomingcars');
+  return state && Array.isArray(state.items) ? state.items : [];
+}
+
+async function scrapeBikeDekhoAll() {
+  const state = await fetchWindowInitialState('https://www.bikedekho.com/upcoming-bikes');
+  return state && Array.isArray(state.items) ? state.items : [];
+}
+
+function mapDekhoItems(items, slug, baseHost, sourceName) {
+  const target = slug.toLowerCase();
+  return items
+    .filter((x) => String(x.brandSlug || '').toLowerCase() === target)
+    .map((item) => {
+      const modelName = String(item.name || item.modelName || '').trim();
+      if (!modelName) return null;
+      const parsed = parseTextDate(item.launchedAt || item.startDate);
+      const pathPart = item.upcomingCarUrl || item.modelUrl || '';
+      const sourceUrl = pathPart ? `${baseHost}${pathPart}` : baseHost;
+      return {
+        vehicleModel: modelName,
+        modelYear: extractModelYear(modelName, parsed),
+        launchDate: parsed ? parsed.launchDate : null,
+        launchMonth: parsed ? parsed.launchMonth : null,
+        dateType: 'expected',
+        source: sourceName,
+        sourceUrl,
+        confidence: parsed && parsed.launchDate ? 'exact_date' : 'estimated',
+      };
+    })
+    .filter(Boolean);
+}
+
+async function scrapeCarTradeAll() {
+  const state = await fetchWindowInitialState('https://www.cartrade.com/upcoming-cars/');
+  if (!state) return [];
+  return findArrayByKeys(state, ['upcomingCars', 'upcomingModels']);
+}
+
+async function scrapeHtAutoAll() {
+  try {
+    const res = await fetch('https://auto.hindustantimes.com/new-cars/upcoming-cars', {
+      headers: HEADERS,
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) return [];
+    const html = await res.text();
+    const match = html.match(/<script[^>]*id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/i);
+    if (!match) return [];
+    const data = JSON.parse(match[1]);
+    return data?.props?.pageProps?.data?.searchResult?.content || [];
+  } catch {
+    return [];
+  }
+}
+
+function mapHtAutoItems(items, slug) {
+  const target = slug.toLowerCase().replace(/-/g, '');
+  return items
+    .filter((x) => String(x.manufacturerSlugName || '').toLowerCase().replace(/-/g, '') === target)
+    .map((item) => {
+      const modelName = String(item.modelName || '').trim();
+      if (!modelName) return null;
+      const parsed = parseTextDate(item.launchDate);
+      const modelSlug = item.modelSlugName || '';
+      const makeSlug = item.manufacturerSlugName || slug;
+      const sourceUrl = modelSlug
+        ? `https://auto.hindustantimes.com/new-cars/${makeSlug}/${modelSlug}`
+        : 'https://auto.hindustantimes.com/new-cars/upcoming-cars';
+      return {
+        vehicleModel: modelName,
+        modelYear: extractModelYear(modelName, parsed),
+        launchDate: parsed ? parsed.launchDate : null,
+        launchMonth: parsed ? parsed.launchMonth : null,
+        dateType: 'expected',
+        source: 'HT Auto',
+        sourceUrl,
+        confidence: parsed && parsed.launchDate ? 'exact_date' : 'estimated',
+      };
+    })
+    .filter(Boolean);
+}
+
+async function fetchRssFeedItems(url, sourceName, marketScope) {
+  try {
+    const res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(12000) });
+    if (!res.ok) return [];
+    const xml = await res.text();
+    const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)];
+    return items.map((m) => {
+      const block = m[1];
+      const title = decodeXmlEntities((block.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i) || [])[1] || '').trim();
+      const link = decodeXmlEntities((block.match(/<link>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/link>/i) || [])[1] || '').trim();
+      const pubDate = (block.match(/<pubDate>([\s\S]*?)<\/pubDate>/i) || [])[1] || '';
+      return { title, link, pubDate, sourceName, marketScope };
+    });
+  } catch {
+    return [];
+  }
+}
+
+function matchBrandReports(feedItems, brand, market, limit = 4) {
+  const out = [];
+  const reportCutoff = Date.now() - 180 * 24 * 60 * 60 * 1000;
+  for (const item of feedItems) {
+    if (item.marketScope && !item.marketScope.includes(market)) continue;
+    const hasLaunchSignal = /\b(launch|unveil|reveal|debut|upcoming|introduc|teas|confirm|spotted|arriv|expected|2026|2027)\w*/i.test(item.title);
+    if (!hasLaunchSignal || !headlineMentionsBrand(item.title, brand) || !headlineMatchesMarket(item.title, market)) continue;
+    const published = item.pubDate ? new Date(item.pubDate) : null;
+    if (!published || Number.isNaN(published.getTime()) || published.getTime() < reportCutoff || !item.link) continue;
+    out.push({
+      headline: item.title,
+      publishedAt: published.toISOString(),
+      publisher: item.sourceName,
+      source: item.sourceName,
+      sourceUrl: item.link,
+    });
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+const RSS_FEED_SPECS = [
+  ['https://www.caranddriver.com/rss/all.xml/', 'Car and Driver', ['US-4W', 'IN-4W']],
+  ['https://www.motor1.com/rss/news/all/', 'Motor1', ['US-4W', 'IN-4W']],
+  ['https://www.carscoops.com/feed/', 'Carscoops', ['US-4W', 'IN-4W']],
+  ['https://www.thedrive.com/feed', 'The Drive', ['US-4W']],
+  ['https://www.jalopnik.com/rss', 'Jalopnik', ['US-4W']],
+  ['https://insideevs.com/rss/news/all/', 'InsideEVs', ['US-4W', 'IN-4W']],
+  ['https://electrek.co/feed/', 'Electrek', ['US-4W', 'IN-4W']],
+  ['https://cleantechnica.com/feed/', 'CleanTechnica', ['US-4W', 'IN-4W']],
+  ['https://topelectricsuv.com/feed/', 'TopElectricSUV', ['US-4W', 'IN-4W']],
+  ['https://gaadiwaadi.com/feed/', 'GaadiWaadi', ['IN-4W', 'IN-2W']],
+  ['https://www.rushlane.com/feed/', 'RushLane', ['IN-4W', 'IN-2W']],
+  ['https://www.motorbeam.com/feed/', 'MotorBeam', ['IN-4W', 'IN-2W']],
+  ['https://www.motorindiaonline.in/feed/', 'Motorindia', ['IN-CE']],
+  ['https://www.rideapart.com/rss/news/all/', 'RideApart', ['IN-2W']],
+];
+
 async function main() {
   const uniqueBrands = [...new Set(RAW_PRODUCTION_BRANDS)];
-  const [allCarWale, allBikeWale] = await Promise.all([scrapeCarWaleAll(), scrapeBikeWaleAll()]);
+  const [allCarWale, allBikeWale, allCarDekho, allBikeDekho, allCarTrade, allHtAuto, ...rssFeedResults] = await Promise.all([
+    scrapeCarWaleAll(),
+    scrapeBikeWaleAll(),
+    scrapeCarDekhoAll(),
+    scrapeBikeDekhoAll(),
+    scrapeCarTradeAll(),
+    scrapeHtAutoAll(),
+    ...RSS_FEED_SPECS.map(([url, name, scope]) => fetchRssFeedItems(url, name, scope)),
+  ]);
+  const allRssItems = rssFeedResults.flat();
   const carwaleCache = new Map();
   const bikewaleCache = new Map();
 
@@ -367,6 +548,18 @@ async function main() {
         carwaleCache.set(cfg.carwaleSlug, await scrapeCarWaleSlug(cfg.carwaleSlug, allCarWale));
       }
       items.push(...carwaleCache.get(cfg.carwaleSlug));
+      items.push(...mapDekhoItems(allCarDekho, cfg.carwaleSlug, 'https://www.cardekho.com', 'CarDekho'));
+      items.push(
+        ...mapCarWaleItems(
+          allCarTrade.filter((x) => String(x.makeMaskingName || '').toLowerCase() === cfg.carwaleSlug.toLowerCase()),
+          'https://www.cartrade.com/upcoming-cars/'
+        ).map((x) => ({
+          ...x,
+          source: 'CarTrade',
+          sourceUrl: x.sourceUrl.replace('https://www.carwale.com', 'https://www.cartrade.com'),
+        }))
+      );
+      items.push(...mapHtAutoItems(allHtAuto, cfg.carwaleSlug));
     }
 
     if (cfg.bikewaleSlug) {
@@ -374,6 +567,7 @@ async function main() {
         bikewaleCache.set(cfg.bikewaleSlug, await scrapeBikeWaleSlug(cfg.bikewaleSlug, allBikeWale));
       }
       items.push(...bikewaleCache.get(cfg.bikewaleSlug));
+      items.push(...mapDekhoItems(allBikeDekho, cfg.bikedekhoSlug || cfg.bikewaleSlug, 'https://www.bikedekho.com', 'BikeDekho'));
     }
 
     items = await addBikeWaleConfidence(items.filter((item) => item.source === 'BikeWale'))
@@ -383,6 +577,7 @@ async function main() {
       ]);
 
     if (cfg.newsQuery) brandReports = await scrapeGoogleNewsRss(brand, cfg.newsQuery, cfg.market, cfg.region || 'IN', 6);
+    brandReports.push(...matchBrandReports(allRssItems, brand, cfg.market, 6));
 
     const dedup = new Map();
     for (const item of items) {
