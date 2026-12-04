@@ -1,6 +1,6 @@
 export function getStoredTheme(): 'dark' | 'light' {
-  if (typeof window === 'undefined') return 'dark';
-  return (localStorage.getItem('jejo-theme') as 'dark' | 'light') || 'dark';
+  if (typeof window === 'undefined') return 'light';
+  return (localStorage.getItem('jejo-theme') as 'dark' | 'light') || 'light';
 }
 
 export function applyTheme(theme: 'dark' | 'light'): void {

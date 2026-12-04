@@ -20,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script src={process.env.NODE_ENV === 'development' ? '/jejo-config.js' : '/Mastersheetupdater/jejo-config.js'} />
           <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){var t=localStorage.getItem('jejo-theme')||'dark';document.documentElement.setAttribute('data-theme',t);})()`
+            __html: `(function(){var t=localStorage.getItem('jejo-theme')||'light';document.documentElement.setAttribute('data-theme',t);})()`
           }}
         />
       </head>
