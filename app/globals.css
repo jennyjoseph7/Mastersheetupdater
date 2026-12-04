@@ -4,10 +4,11 @@
 :root, [data-theme="dark"] {
   interpolate-size: allow-keywords;
   color-scheme: dark;
-  --bg: #080b10;
-  --surface: #10151d;
-  --surface2: #151c27;
-  --border: rgba(218,230,242,0.09);
+  --bg: #000000;
+  --surface: #000000;
+  --surface2: #050505;
+  --surface3: #0a0a0a;
+  --border: rgba(255,255,255,0.12);
   --accent: #ef4444;
   --accent-soft: rgba(239,68,68,0.13);
   --accent2: #f97316;
@@ -35,9 +36,7 @@
   --mono: 'IBM Plex Mono', monospace;
   --radius: 12px;
   --radius-sm: 8px;
-  --bg-gradient: radial-gradient(ellipse at 20% -5%, rgba(230,164,86,0.12), transparent 38rem),
-    radial-gradient(ellipse at 80% 5%, rgba(91,156,245,0.10), transparent 32rem),
-    linear-gradient(180deg, #070a0f 0%, #0b1017 42%, #080c12 100%);
+  --bg-gradient: none;
   --grid-line: rgba(255,255,255,0.02);
   --radius-lg: 16px;
 }

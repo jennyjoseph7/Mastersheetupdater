@@ -70,7 +70,7 @@
   padding: 0 0.75rem;
   border-radius: 8px;
   border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
-  background: var(--bg, #0b0f17);
+  background: var(--bg, #000000);
   color: var(--text, #f3f4f6);
   font-size: 0.85rem;
 }
@@ -311,7 +311,7 @@
   font-weight: 600;
   font-size: 0.78rem;
   color: var(--text-muted, #9ca3af);
-  background: var(--bg, #0d121c);
+  background: var(--bg, #000000);
   border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.1));
 }
 
