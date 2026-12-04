@@ -11,27 +11,77 @@ export interface FormatterTemplate {
   shortDateFilename?: boolean;
 }
 
+const PRESALES_SCHEMA_ORDER = [
+  'showroom_code',
+  'person_name',
+  'phone_number',
+  'model_name',
+  'interested_vehicle_brand_name',
+];
+
+const POSTSALES_SCHEMA_ORDER = [
+  'workshop_code',
+  'next_service_due',
+  'person_name',
+  'vehicle_model',
+  'reg_number',
+  'vin_number',
+  'phone_number',
+  'alt_phone_number_2',
+  'odometer_reading',
+  'last_service_date',
+  'customer_score',
+  'purpose_of_visit',
+  'service_due_km',
+  'current_km',
+];
+
+const PRESALES_MODE_ALIASES: Record<string, string[]> = {
+  showroom_code: ['showroom_code', 'Showroom Code', 'Branch', 'Location', 'Branch Name', 'Showroom', 'Dealer', 'Dealership', 'Workshop', 'Workshop Code'],
+  person_name: ['person_name', 'Person Name', 'Customer Name', 'CUSTOMER NAME', 'Full Name', 'Name', 'Contact Name'],
+  phone_number: ['phone_number', 'Phone Number', 'Customer Mobile', 'Mobile', 'Phone', 'Mobile Number', 'Phone No', 'Contact Number', 'CONTACT NO'],
+  model_name: ['model_name', 'Model Name', 'interested_vehicle_name', 'Interested Vehicle Name', 'Vehicle Model', 'Model', 'MODEL', 'Product', 'Variant', 'Interested Vehicle'],
+  interested_vehicle_brand_name: ['interested_vehicle_brand_name', 'interested_brand_name', 'Brand', 'Make'],
+};
+
+const POSTSALES_MODE_ALIASES: Record<string, string[]> = {
+  workshop_code: ['workshop_code', 'Workshop Code', 'Workshop', 'Branch', 'Location', 'Showroom Code', 'Showroom', 'Dealer', 'Dealership'],
+  next_service_due: ['next_service_due', 'Next Service', 'Next Service Due', 'Next Service Date', 'Service Due', 'Service Due Date', 'Due Date'],
+  person_name: ['person_name', 'Person Name', 'Customer Name', 'CUSTOMER NAME', 'Full Name', 'Name', 'Contact Name'],
+  vehicle_model: ['vehicle_model', 'Vehicle Model', 'Model', 'MODEL', 'Model Name', 'Variant', 'Product', 'Interested Vehicle'],
+  reg_number: ['reg_number', 'Reg No', 'Registration No', 'Registration Number', 'Vehicle Number', 'Reg No.'],
+  vin_number: ['vin_number', 'VIN', 'VIN Number', 'Chassis No', 'Chassis Number', 'Frame #'],
+  phone_number: ['phone_number', 'Phone Number', 'Customer Mobile', 'Mobile', 'Phone', 'Mobile Number', 'Phone No', 'Contact Number', 'CONTACT NO'],
+  alt_phone_number_2: ['alt_phone_number_2', 'Alt Phone', 'Alternate Mobile', 'Alt Mobile', 'Alternate Mobile No', 'Secondary Mobile'],
+  odometer_reading: ['odometer_reading', 'Odometer', 'KM Reading', 'Last Service KM', 'Meter Reading'],
+  last_service_date: ['last_service_date', 'Last Service', 'Last Service Date', 'Service Date'],
+  customer_score: ['customer_score', 'Customer Score', 'Score', 'Rating'],
+  purpose_of_visit: ['purpose_of_visit', 'Purpose of Visit', 'Service Type'],
+  service_due_km: ['service_due_km', 'Service Due KM', 'Service Due Km', 'Due KM', 'Next Service KM'],
+  current_km: ['current_km', 'Current KM', 'Current Km', 'Current Odometer'],
+};
+
 const anantSalesBase: Omit<FormatterTemplate, 'label'> = {
   sourceToTarget: {
     'Customer Name': 'person_name',
     'Customer Phone': 'phone_number',
-    'Product Family': 'interested_vehicle_name',
+    'Product Family': 'model_name',
   },
   multiSource: {
     showroom_code: ['showroom_code', 'Showroom Code'],
     person_name: ['person_name', 'Person Name'],
     phone_number: ['phone_number', 'Phone Number', 'Customer Mobile', 'Mobile', 'Phone', 'Mobile Number', 'PHONE NUMBER', 'PHONE NO', 'CONTACT NUMBER', 'CONTACT NO'],
-    interested_vehicle_name: ['interested_vehicle_name', 'Interested Vehicle Name', 'Vehicle Model', 'MODEL', 'Product', 'Interested Vehicle', 'VARIANT'],
+    model_name: ['model_name', 'Model Name', 'interested_vehicle_name', 'Interested Vehicle Name', 'Vehicle Model', 'MODEL', 'Product', 'Interested Vehicle', 'VARIANT'],
     interested_vehicle_brand_name: ['interested_vehicle_brand_name', 'Brand'],
   },
-  outputOrder: ['showroom_code', 'region_name', 'dealership_id', 'person_name', 'phone_number', 'interested_vehicle_name', 'interested_vehicle_brand_name', 'seating_capacity_preference', 'city', 'pincode', 'subdivision_name', 'alt_phone_number_2', 'lead_source'],
+  outputOrder: PRESALES_SCHEMA_ORDER,
   defaults: { interested_vehicle_brand_name: 'Mahindra' },
   normalizeMahindraModels: true,
 };
 
 export const TEMPLATES: Record<string, FormatterTemplate> = {
   bullmenn_service: {
-    label: 'Bullmenn - Service Reminder',
+    label: 'Bullmenn',
     sourceToTarget: {
       'Sale Date': 'purchase_date',
       'Dealer': 'workshop_code',
@@ -47,7 +97,7 @@ export const TEMPLATES: Record<string, FormatterTemplate> = {
     defaults: {},
   },
   ambal_erode_service: {
-    label: 'Ambal ERODE - Service Reminder',
+    label: 'Ambal ERODE',
     sourceToTarget: {
       'Dealer Code': 'workshop_code',
       'VIN': 'vin_number',
@@ -64,7 +114,7 @@ export const TEMPLATES: Record<string, FormatterTemplate> = {
     defaults: { purpose_of_visit: 'yearly service' },
   },
   ambal_saibaba_service: {
-    label: 'Ambal SAIBABA - Service Reminder',
+    label: 'Ambal SAIBABA',
     sourceToTarget: {
       'Dealer Code': 'workshop_code',
       'VIN': 'vin_number',
@@ -81,7 +131,7 @@ export const TEMPLATES: Record<string, FormatterTemplate> = {
     defaults: { purpose_of_visit: 'yearly service' },
   },
   suryabala_service: {
-    label: 'SURYABALA - Service Reminder',
+    label: 'SURYABALA',
     sourceToTarget: {
       'Customer Name': 'person_name',
       'Contact Number': 'phone_number',
@@ -95,7 +145,7 @@ export const TEMPLATES: Record<string, FormatterTemplate> = {
     defaults: {},
   },
   icare_feedback: {
-    label: 'ICARE - Post Service Feedback',
+    label: 'ICARE',
     sourceToTarget: {
       'Location Name': 'showroom_code',
       'Bill No': 'lead_tags',
@@ -110,7 +160,7 @@ export const TEMPLATES: Record<string, FormatterTemplate> = {
     defaults: {},
   },
   anant_sales: {
-    label: 'Anant Cars - Sales / Lead Campaign',
+    label: 'Anant Cars',
     ...anantSalesBase,
     shortDateFilename: true,
   },
@@ -121,22 +171,23 @@ export const TEMPLATES: Record<string, FormatterTemplate> = {
     shortDateFilename: true,
   },
   autoengage_marketing_multisheet: {
-    label: 'AutoEngage Marketing - Multi-Sheet (Pre-Sales)',
+    label: 'AutoEngage Marketing - Multi-Sheet',
     sourceToTarget: {
       'Name': 'person_name',
       'WhatsApp / Phone Number': 'phone_number',
     },
     multiSource: {
-      person_name: ['Contact Name', 'Customer Name'],
-      phone_number: ['Phone Number', 'WhatsApp', 'Mobile', 'Phone', 'Mobile Number'],
+      ...PRESALES_MODE_ALIASES,
+      person_name: ['Contact Name', 'Customer Name', ...PRESALES_MODE_ALIASES.person_name],
+      phone_number: ['WhatsApp / Phone Number', 'WhatsApp', ...PRESALES_MODE_ALIASES.phone_number],
     },
-    outputOrder: ['showroom_code', 'person_name', 'phone_number', 'interested_vehicle_name', 'city', 'pincode'],
+    outputOrder: PRESALES_SCHEMA_ORDER,
     defaults: {},
     splitBySheet: true,
     shortDateFilename: true,
   },
   singhal_sales: {
-    label: 'Singhal - Sales / Lead Campaign',
+    label: 'Singhal',
     sourceToTarget: {
       'CUSTOMER NAME': 'person_name',
       'MOBILE NUMBER': 'phone_number',
@@ -153,7 +204,7 @@ export const TEMPLATES: Record<string, FormatterTemplate> = {
     defaults: { interested_vehicle_brand_name: 'Volkswagen' },
   },
   fortune_hyryder_sales: {
-    label: 'Fortune Hyryder - Sales / Lead Campaign',
+    label: 'Fortune Hyryder',
     sourceToTarget: {
       'Enquiry Name': 'person_name',
       'MODEL': 'interested_vehicle_name',
@@ -172,7 +223,7 @@ export const TEMPLATES: Record<string, FormatterTemplate> = {
     },
   },
   fortune_toyota_post: {
-    label: 'Fortune Toyota - Post Sales / Service Reminder',
+    label: 'Fortune Toyota',
     sourceToTarget: {
       'Service Due Date': 'next_service_due',
       'Workshop': 'workshop_code',
@@ -200,7 +251,7 @@ export const TEMPLATES: Record<string, FormatterTemplate> = {
     normalizeToyotaModels: true,
   },
   bimal_sales: {
-    label: 'Bimal - Sales / Lead Campaign',
+    label: 'Bimal',
     sourceToTarget: {
       'CUST_NAME': 'person_name',
       'MOBILE': 'phone_number',
@@ -259,7 +310,7 @@ export const TEMPLATES: Record<string, FormatterTemplate> = {
     },
   },
   saisamarth_sales: {
-    label: 'Saisamarth - Sales / Lead Campaign',
+    label: 'Saisamarth',
     sourceToTarget: {
       'Customer Name': 'person_name',
       'Contact Number': 'phone_number',
@@ -279,7 +330,7 @@ export const TEMPLATES: Record<string, FormatterTemplate> = {
     },
   },
   amrit_honda: {
-    label: 'Amrit Honda - Sales / Lead Campaign',
+    label: 'Amrit Honda',
     sourceToTarget: {
       'Showroom Code': 'showroom_code',
       'Person Name': 'person_name',
@@ -335,7 +386,7 @@ export const TEMPLATES: Record<string, FormatterTemplate> = {
     },
   },
   zedex_presales: {
-    label: 'Zedex - Pre-Sales / Lead Campaign',
+    label: 'Zedex',
     sourceToTarget: {
       showroom_code: 'showroom_code',
       person_name: 'person_name',
@@ -362,13 +413,14 @@ const anantPostSalesBase: Omit<FormatterTemplate, 'label'> = {
     'Enquiry Renewal Date': 'next_service_due',
   },
   multiSource: {
+    ...POSTSALES_MODE_ALIASES,
     person_name: ['person_name', 'Person Name', 'Customer Name', 'Cust. Name'],
     phone_number: ['phone_number', 'Phone Number', 'Mobile No', 'Mobile Number', 'Customer Phone', 'Contact Number'],
     vehicle_model: ['vehicle_model', 'Vehicle Model', 'Model', 'Product Family'],
     reg_number: ['reg_number', 'Register Number', 'Registration No', 'Registration Number'],
     next_service_due: ['next_service_due', 'Next Service Due', 'Next Service Date', 'Due Date', 'Service Due Date', 'Enquiry Renewal Date'],
   },
-  outputOrder: ['person_name', 'phone_number', 'vehicle_model', 'reg_number', 'next_service_due'],
+  outputOrder: POSTSALES_SCHEMA_ORDER,
   defaults: {},
   shortDateFilename: true,
 };
@@ -546,4 +598,110 @@ export function formatAnantSheetBase(rawName: string): string {
   }
 
   return s.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '') || 'Set';
+}
+
+export function getNativeMode(tpl: FormatterTemplate): 'presales' | 'postsales' {
+  return tpl.outputOrder.includes('next_service_due') || tpl.outputOrder.includes('workshop_code')
+    ? 'postsales'
+    : 'presales';
+}
+
+function collectStandardAliases(mode: 'presales' | 'postsales'): Record<string, string[]> {
+  const baseAliases = mode === 'presales' ? PRESALES_MODE_ALIASES : POSTSALES_MODE_ALIASES;
+  const order = mode === 'presales' ? PRESALES_SCHEMA_ORDER : POSTSALES_SCHEMA_ORDER;
+  const merged: Record<string, string[]> = {};
+  for (const key of order) {
+    merged[key] = [...(baseAliases[key] || [])];
+  }
+  for (const tpl of Object.values(TEMPLATES)) {
+    if (tpl.splitBySheet) continue;
+    for (const [src, target] of Object.entries(tpl.sourceToTarget || {})) {
+      const mapped =
+        mode === 'presales'
+          ? (target === 'workshop_code' ? 'showroom_code' : (target === 'vehicle_model' || target === 'interested_vehicle_name') ? 'model_name' : target)
+          : (target === 'showroom_code' ? 'workshop_code' : (target === 'interested_vehicle_name' || target === 'model_name') ? 'vehicle_model' : target);
+      if (merged[mapped] && !merged[mapped].includes(src)) merged[mapped].push(src);
+    }
+    for (const [k, list] of Object.entries(tpl.multiSource || {})) {
+      const mapped =
+        mode === 'presales'
+          ? (k === 'workshop_code' ? 'showroom_code' : (k === 'vehicle_model' || k === 'interested_vehicle_name') ? 'model_name' : k)
+          : (k === 'showroom_code' ? 'workshop_code' : (k === 'interested_vehicle_name' || k === 'model_name') ? 'vehicle_model' : k);
+      if (merged[mapped]) {
+        for (const item of list) {
+          if (!merged[mapped].includes(item)) merged[mapped].push(item);
+        }
+      }
+    }
+  }
+  return merged;
+}
+
+export const STANDARD_PRESALES: FormatterTemplate = {
+  label: 'Standard (Pre-Sales)',
+  sourceToTarget: {},
+  multiSource: collectStandardAliases('presales'),
+  outputOrder: PRESALES_SCHEMA_ORDER,
+  defaults: {},
+};
+
+export const STANDARD_POSTSALES: FormatterTemplate = {
+  label: 'Standard (Post-Sales)',
+  sourceToTarget: {},
+  multiSource: collectStandardAliases('postsales'),
+  outputOrder: POSTSALES_SCHEMA_ORDER,
+  defaults: { purpose_of_visit: 'yearly service' },
+};
+
+export function resolveTemplateForMode(templateId: string, mode: 'presales' | 'postsales'): FormatterTemplate {
+  if (templateId === 'standard') {
+    return mode === 'postsales' ? STANDARD_POSTSALES : STANDARD_PRESALES;
+  }
+  if (templateId === 'anant_sales_multisheet' && mode === 'postsales') {
+    return ANANT_POSTSALES_MULTISHEET;
+  }
+  if (templateId === 'anant_sales' && mode === 'postsales') {
+    return ANANT_POSTSALES_SINGLESHEET;
+  }
+
+  const base = TEMPLATES[templateId] || STANDARD_PRESALES;
+  if (base.splitBySheet || getNativeMode(base) === mode) {
+    return base;
+  }
+
+  const crossSourceMap: Record<string, string> = {};
+  for (const [src, target] of Object.entries(base.sourceToTarget || {})) {
+    if (mode === 'presales') {
+      if (target === 'workshop_code') crossSourceMap[src] = 'showroom_code';
+      else if (target === 'vehicle_model') crossSourceMap[src] = 'interested_vehicle_name';
+      else if (PRESALES_SCHEMA_ORDER.includes(target)) crossSourceMap[src] = target;
+    } else {
+      if (target === 'showroom_code') crossSourceMap[src] = 'workshop_code';
+      else if (target === 'interested_vehicle_name') crossSourceMap[src] = 'vehicle_model';
+      else if (POSTSALES_SCHEMA_ORDER.includes(target)) crossSourceMap[src] = target;
+    }
+  }
+
+  const extraAliases = mode === 'presales' ? PRESALES_MODE_ALIASES : POSTSALES_MODE_ALIASES;
+  const mergedMultiSource: Record<string, string[]> = { ...extraAliases };
+  for (const [k, list] of Object.entries(base.multiSource || {})) {
+    const mappedKey =
+      mode === 'presales'
+        ? (k === 'workshop_code' ? 'showroom_code' : k === 'vehicle_model' ? 'interested_vehicle_name' : k)
+        : (k === 'showroom_code' ? 'workshop_code' : k === 'interested_vehicle_name' ? 'vehicle_model' : k);
+    if ((mode === 'presales' ? PRESALES_SCHEMA_ORDER : POSTSALES_SCHEMA_ORDER).includes(mappedKey)) {
+      mergedMultiSource[mappedKey] = Array.from(new Set([...list, ...(mergedMultiSource[mappedKey] || [])]));
+    }
+  }
+
+  return {
+    ...base,
+    sourceToTarget: crossSourceMap,
+    multiSource: mergedMultiSource,
+    outputOrder: mode === 'presales' ? PRESALES_SCHEMA_ORDER : POSTSALES_SCHEMA_ORDER,
+    defaults:
+      mode === 'postsales'
+        ? { ...base.defaults, purpose_of_visit: base.defaults?.purpose_of_visit || 'yearly service' }
+        : { ...base.defaults },
+  };
 }
