@@ -15,7 +15,7 @@ window.JEJO_CONFIG = {
   grydEndpoint: "http://localhost:3456",
 
   // Gryd model identifier
-  grydModel: "gcp-gemini-3.1-flash-lite-preview",
+  grydModel: "databricks-gemini-3.5-flash",
 
   // Signup token for gryd login authentication.
   // Get this from the gryd team (required — without it login will fail).

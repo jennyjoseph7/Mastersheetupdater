@@ -69,38 +69,38 @@ A **Next.js** application for automotive lead operations. Processes AutoEngage e
 
 ## Tools Overview
 
-| Route | Tool | Purpose |
-|---|---|---|
-| **`/`** | Landing Page | Tool catalog + auth gate |
-| **`/login`** | Login | Gryd session-based authentication |
-| **`/disposition-sync-v2`** | Pre-Sales Sync | Merge AutoEngage exports into Zoho Master Sheet format |
-| **`/post-sales-sync`** | Post-Sales Sync | Service campaign sync and AI validation |
-| **`/dashboard`** | Dashboard | Campaign KPIs, charts, AI analysis |
-| **`/recording-renamer`** | Recording Renamer | Bulk rename call recordings with metadata |
-| **`/formatter`** | AutoEngage Formatter | Map client columns → AutoEngage upload format |
-| **`/call-analysis`** | Call Summary | Daily call analysis KPI tables |
-| **`/master-lead-matcher`** | Master Matcher | Club client lead files with processed master sheets by Reg No / Phone No |
-| **`/reattempt-filter`** | Re-Attempt Filter | Filter and batch export re-attempt leads |
-| **`/campaign-generator`** | Campaign Gen | Generate 20-field structured campaign JSONs |
+| Route                      | Tool                 | Purpose                                                                  |
+| -------------------------- | -------------------- | ------------------------------------------------------------------------ |
+| **`/`**                    | Landing Page         | Tool catalog + auth gate                                                 |
+| **`/login`**               | Login                | Gryd session-based authentication                                        |
+| **`/disposition-sync-v2`** | Pre-Sales Sync       | Merge AutoEngage exports into Zoho Master Sheet format                   |
+| **`/post-sales-sync`**     | Post-Sales Sync      | Service campaign sync and AI validation                                  |
+| **`/dashboard`**           | Dashboard            | Campaign KPIs, charts, AI analysis                                       |
+| **`/recording-renamer`**   | Recording Renamer    | Bulk rename call recordings with metadata                                |
+| **`/formatter`**           | AutoEngage Formatter | Map client columns → AutoEngage upload format                            |
+| **`/call-analysis`**       | Call Summary         | Daily call analysis KPI tables                                           |
+| **`/master-lead-matcher`** | Master Matcher       | Club client lead files with processed master sheets by Reg No / Phone No |
+| **`/reattempt-filter`**    | Re-Attempt Filter    | Filter and batch export re-attempt leads                                 |
+| **`/campaign-generator`**  | Campaign Gen         | Generate 20-field structured campaign JSONs                              |
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| **Framework** | Next.js 16 (App Router) — statically exported |
-| **UI** | React 19 — Client Components |
-| **Styling** | CSS custom properties + per-page CSS files |
-| **TypeScript** | Full type safety across all source files |
-| **File parsing** | SheetJS (`xlsx`) via npm |
-| **PDF generation** | `jspdf` + `html2canvas` via npm |
-| **ZIP** | `jszip` via npm |
-| **Charts** | CSS-based bar charts (no chart library) |
-| **Fonts** | Inter, Manrope, IBM Plex Mono — self-hosted |
-| **AI backend** | Gryd AI (Gemini-based, direct from client) |
-| **Auth** | Gryd session-based (sessionStorage + localStorage) |
-| **Hosting** | GitHub Pages (static export via GitHub Actions) |
+| Layer              | Technology                                         |
+| ------------------ | -------------------------------------------------- |
+| **Framework**      | Next.js 16 (App Router) — statically exported      |
+| **UI**             | React 19 — Client Components                       |
+| **Styling**        | CSS custom properties + per-page CSS files         |
+| **TypeScript**     | Full type safety across all source files           |
+| **File parsing**   | SheetJS (`xlsx`) via npm                           |
+| **PDF generation** | `jspdf` + `html2canvas` via npm                    |
+| **ZIP**            | `jszip` via npm                                    |
+| **Charts**         | CSS-based bar charts (no chart library)            |
+| **Fonts**          | Inter, Manrope, IBM Plex Mono — self-hosted        |
+| **AI backend**     | Gryd AI (Gemini-based, direct from client)         |
+| **Auth**           | Gryd session-based (sessionStorage + localStorage) |
+| **Hosting**        | GitHub Pages (static export via GitHub Actions)    |
 
 ---
 
@@ -130,23 +130,23 @@ npm run dev
 
 Copy `public/legacy/config.example.js` to `public/config.js` and fill in:
 
-| Setting | Default | Required |
-|---|---|---|
-| `grydEndpoint` | `http://localhost:3456` | Yes |
-| `grydModel` | `gcp-gemini-3.1-flash-lite-preview` | Yes |
-| `grydSignupToken` | `""` | Yes |
-| `llmBatchSize` | `30` | No |
-| `llmMaxConcurrent` | `5` | No |
-| `llmMaxRetries` | `1` | No |
-| `llmRequestTimeoutMs` | `45000` | No |
-| `llmPromptCharLimit` | `1200` | No |
-| `llmMaxOutputTokens` | `1600` | No |
-| `llmDispositionBatchSize` | `25` | No |
-| `llmDispositionMaxConcurrent` | `5` | No |
-| `llmDispositionTimeoutMs` | `60000` | No |
-| `llmDispositionPromptCharLimit` | `2500` | No |
-| `llmDispositionMaxOutputTokens` | `1800` | No |
-| `corsProxyUrl` | `""` | No |
+| Setting                         | Default                       | Required |
+| ------------------------------- | ----------------------------- | -------- |
+| `grydEndpoint`                  | `http://localhost:3456`       | Yes      |
+| `grydModel`                     | `databricks-gemini-3.5-flash` | Yes      |
+| `grydSignupToken`               | `""`                          | Yes      |
+| `llmBatchSize`                  | `30`                          | No       |
+| `llmMaxConcurrent`              | `5`                           | No       |
+| `llmMaxRetries`                 | `1`                           | No       |
+| `llmRequestTimeoutMs`           | `45000`                       | No       |
+| `llmPromptCharLimit`            | `1200`                        | No       |
+| `llmMaxOutputTokens`            | `1600`                        | No       |
+| `llmDispositionBatchSize`       | `25`                          | No       |
+| `llmDispositionMaxConcurrent`   | `5`                           | No       |
+| `llmDispositionTimeoutMs`       | `60000`                       | No       |
+| `llmDispositionPromptCharLimit` | `2500`                        | No       |
+| `llmDispositionMaxOutputTokens` | `1800`                        | No       |
+| `corsProxyUrl`                  | `""`                          | No       |
 
 **Note:** `public/config.js` is gitignored. Only the example template is tracked.
 
@@ -190,6 +190,7 @@ npm run build
 ### Key Config
 
 `next.config.ts`:
+
 - `output: 'export'` — static HTML export (no Node.js server)
 - `basePath: '/Mastersheetupdater'` — matches the GitHub Pages repo path
 - `trailingSlash: true` — ensures directory-style URLs
@@ -219,4 +220,4 @@ npm run build
 
 Internal use — AutoNage Lead Operations Automation
 
-*JEJO — Lead Operations Automation*
+_JEJO — Lead Operations Automation_

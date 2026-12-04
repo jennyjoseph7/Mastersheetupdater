@@ -21,7 +21,7 @@ export function getLlmModel(): string {
   if (typeof window !== 'undefined' && (window as any).JEJO_CONFIG?.grydModel) {
     return (window as any).JEJO_CONFIG.grydModel;
   }
-  return 'gcp-gemini-3.1-flash-lite-preview';
+  return 'databricks-gemini-3.5-flash';
 }
 
 export function hashStr(str: string): string {

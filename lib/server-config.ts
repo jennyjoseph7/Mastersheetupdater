@@ -6,7 +6,7 @@ function getEnv(key: string, fallback: string): string {
 
 export const serverConfig = {
   grydEndpoint: getEnv('GRYD_ENDPOINT', 'http://localhost:3456'),
-  grydModel: getEnv('GRYD_MODEL', 'gcp-gemini-3.1-flash-lite-preview'),
+  grydModel: getEnv('GRYD_MODEL', 'databricks-gemini-3.5-flash'),
   grydSignupToken: getEnv('GRYD_SIGNUP_TOKEN', ''),
   corsProxyUrl: getEnv('CORS_PROXY_URL', ''),
   llmBatchSize: parseInt(getEnv('LLM_BATCH_SIZE', '30')),

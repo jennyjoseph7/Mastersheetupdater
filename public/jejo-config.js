@@ -1,6 +1,6 @@
 window.JEJO_CONFIG = {
   grydEndpoint: 'https://autongagetools.jennyjoseph-k.workers.dev',
-  grydModel: 'gcp-gemini-3.1-flash-lite-preview',
+  grydModel: 'databricks-gemini-3.5-flash',
   useGrydLlm: true,
   llmBatchSize: 30,
   llmMaxConcurrent: 5,

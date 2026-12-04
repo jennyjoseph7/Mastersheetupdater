@@ -95,7 +95,7 @@ export default {
             'x-gryd-token': token,
             'x-gryd-session-id': request.headers.get('X-GRYD-SESSION-ID') || '',
           },
-          body: JSON.stringify({ kwargs: { user_query: 'ping', system_prompt: 'respond with OK', model_identifier: 'gcp-gemini-3.1-flash-lite-preview' } }),
+          body: JSON.stringify({ kwargs: { user_query: 'ping', system_prompt: 'respond with OK', model_identifier: 'databricks-gemini-3.5-flash' } }),
           signal: AbortSignal.timeout(10000),
         });
         if (resp.status === 401 || resp.status === 403) {
@@ -142,7 +142,7 @@ export default {
         kwargs: {
           user_query: userQuery,
           system_prompt: systemPrompt,
-          model_identifier: env.GRYD_MODEL || 'gcp-gemini-3.1-flash-lite-preview'
+          model_identifier: env.GRYD_MODEL || 'databricks-gemini-3.5-flash'
         }
       });
 

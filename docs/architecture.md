@@ -37,29 +37,29 @@ disposition classification, AI-powered validation, and batch export.
 
 ### Tech Stack
 
-| Layer | Technology | Notes |
-|-------|-----------|-------|
-| Frontend | Vanilla HTML + CSS + JS | 10 HTML pages, all client-side |
-| Styling | CSS custom properties + per-file theme tokens | NO preprocessor, NO Tailwind |
-| Data Parsing | SheetJS (`xlsx`) | NPM / vendored copy |
-| AI / LLM | Gryd AI backend (Gemini-based) | Proxied via Cloudflare Worker or local Node.js proxy |
-| ZIP | JSZip | Vendored copy |
-| PDF | html2canvas + jsPDF | Vendored copy |
-| Auth | gryd login API | sessionStorage + localStorage |
-| Server | Cloudflare Worker (prod) / Node.js (dev) | Proxy only — no backend logic |
+| Layer        | Technology                                    | Notes                                                |
+| ------------ | --------------------------------------------- | ---------------------------------------------------- |
+| Frontend     | Vanilla HTML + CSS + JS                       | 10 HTML pages, all client-side                       |
+| Styling      | CSS custom properties + per-file theme tokens | NO preprocessor, NO Tailwind                         |
+| Data Parsing | SheetJS (`xlsx`)                              | NPM / vendored copy                                  |
+| AI / LLM     | Gryd AI backend (Gemini-based)                | Proxied via Cloudflare Worker or local Node.js proxy |
+| ZIP          | JSZip                                         | Vendored copy                                        |
+| PDF          | html2canvas + jsPDF                           | Vendored copy                                        |
+| Auth         | gryd login API                                | sessionStorage + localStorage                        |
+| Server       | Cloudflare Worker (prod) / Node.js (dev)      | Proxy only — no backend logic                        |
 
 ### What the tools do
 
-| Tool | Input | Output |
-|------|-------|--------|
-| Pre-Sales Sync | 2 Excel files (Audience & Leads + Sessions) | Merged Zoho Master Sheet-ready table |
-| Post-Sales Sync | 2 Excel files (leads + sessions) | Classified dispositions with quality report |
-| Dashboard | Zoho export (Excel) | Visual KPIs, charts, AI analysis, PDF |
-| Re-Attempt Filter | Multi-day Zoho export (Excel) | Cleaned re-attempt CSV batches |
-| AutoEngage Formatter | Client column data | Dealership-specific AutoEngage upload files |
-| Recording Renamer | Processed sync file (XLSX) | Renamed recording ZIP |
-| Call Analysis Summary | Processed sync export | Daily call analysis summary |
-| Campaign Generator | Form input (no file) | Structured 20-field campaign JSON |
+| Tool                  | Input                                       | Output                                      |
+| --------------------- | ------------------------------------------- | ------------------------------------------- |
+| Pre-Sales Sync        | 2 Excel files (Audience & Leads + Sessions) | Merged Zoho Master Sheet-ready table        |
+| Post-Sales Sync       | 2 Excel files (leads + sessions)            | Classified dispositions with quality report |
+| Dashboard             | Zoho export (Excel)                         | Visual KPIs, charts, AI analysis, PDF       |
+| Re-Attempt Filter     | Multi-day Zoho export (Excel)               | Cleaned re-attempt CSV batches              |
+| AutoEngage Formatter  | Client column data                          | Dealership-specific AutoEngage upload files |
+| Recording Renamer     | Processed sync file (XLSX)                  | Renamed recording ZIP                       |
+| Call Analysis Summary | Processed sync export                       | Daily call analysis summary                 |
+| Campaign Generator    | Form input (no file)                        | Structured 20-field campaign JSON           |
 
 ### Browser Support
 
@@ -229,42 +229,42 @@ MASTERSHEETUPDATER/
 
 ### All Files with Dependencies
 
-| # | File | Lines | Role | Depends On | Used By |
-|---|------|-------|------|------------|---------|
-| 1 | `index.html` | 229 | Landing page + auth gate | config.js, assets/scripts/index.js, assets/styles/index.css, fonts | Login, all 8 tools |
-| 2 | `login.html` | 304 | Login page (root path) | config.js, login.css, fonts | Users redirected from index |
-| 3 | `pages/login.html` | ~300 | Login page (sub-path) | ../config.js, login.css, fonts | Users redirected from tool pages |
-| 4 | `config.js` | 37 | GITIGNORED — config | Nothing | index, login, all AI tools, recording-renamer |
-| 5 | `config.example.js` | 26 | Config template | Nothing | Humans copying to config.js |
-| 6 | `nav.html` | ~80 | Shared nav links | theme.js (for active state) | All 8 tool pages (via fetch) |
-| 7 | `assets/js/init.js` | 56 | Theme + auth gate (blocking) | logger.js | All tool pages (loaded as first script) |
-| 8 | `assets/js/nav-init.js` | ~30 | Nav injection helper | init.js | All tool pages |
-| 9 | `assets/js/lib/logger.js` | 91 | Structured logging | Nothing | ALL scripts via window.$log |
-| 10 | `assets/js/lib/theme.js` | 31 | Theme management | logger.js | All pages (3 have inline duplicates) |
-| 11 | `assets/js/lib/data-pipeline.js` | 117 | Data parsing + normalization | XLSX (window.XLSX) | All 7 tool pages |
-| 12 | `assets/js/lib/date-utils.js` | ~280 | Multi-format date parsing | Nothing | Pages with date handling |
-| 13 | `assets/js/lib/excel-safe.js` | ~50 | Formula injection protection | Nothing | 5 export pages |
-| 14 | `assets/js/lib/batch-export.js` | ~120 | localStorage batch export | Nothing | reattempt_filter, autongage_formatter |
-| 15 | `assets/js/lib/ai-config.js` | 188 | AI config + sanitizer | config.js (via JEJO_CONFIG) | All 3 AI pages |
-| 16 | `assets/js/lib/ai-validator.js` | ~200 | AI validation + StatusBar | ai-config.js | All 3 AI pages |
-| 17 | `assets/js/lib/llm-batch-runner.js` | 452 | Adaptive LLM batch engine | ai-config.js | All 3 AI pages |
-| 18 | `assets/js/lib/history-helpers.js` | ~150 | Session history parsing | Nothing | disposition_sync_v2, post_sales_disposition |
-| 19 | `assets/styles/*.css` (9 files) | 1500-5000 each | Per-tool CSS + duplicated theme tokens | fonts.css | Corresponding tool page |
-| 20 | `assets/fonts/fonts.css` | 125 | @font-face definitions | Nothing | ALL HTML pages |
-| 21 | `server/proxy.js` | 495 | Local Node.js proxy server | .env file | config.js (apiEndpoint) |
-| 22 | `worker/worker.js` | 242 | Cloudflare Worker proxy | Cloudflare env vars | config.js (apiEndpoint) |
+| #   | File                                | Lines          | Role                                   | Depends On                                                         | Used By                                       |
+| --- | ----------------------------------- | -------------- | -------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------- |
+| 1   | `index.html`                        | 229            | Landing page + auth gate               | config.js, assets/scripts/index.js, assets/styles/index.css, fonts | Login, all 8 tools                            |
+| 2   | `login.html`                        | 304            | Login page (root path)                 | config.js, login.css, fonts                                        | Users redirected from index                   |
+| 3   | `pages/login.html`                  | ~300           | Login page (sub-path)                  | ../config.js, login.css, fonts                                     | Users redirected from tool pages              |
+| 4   | `config.js`                         | 37             | GITIGNORED — config                    | Nothing                                                            | index, login, all AI tools, recording-renamer |
+| 5   | `config.example.js`                 | 26             | Config template                        | Nothing                                                            | Humans copying to config.js                   |
+| 6   | `nav.html`                          | ~80            | Shared nav links                       | theme.js (for active state)                                        | All 8 tool pages (via fetch)                  |
+| 7   | `assets/js/init.js`                 | 56             | Theme + auth gate (blocking)           | logger.js                                                          | All tool pages (loaded as first script)       |
+| 8   | `assets/js/nav-init.js`             | ~30            | Nav injection helper                   | init.js                                                            | All tool pages                                |
+| 9   | `assets/js/lib/logger.js`           | 91             | Structured logging                     | Nothing                                                            | ALL scripts via window.$log                   |
+| 10  | `assets/js/lib/theme.js`            | 31             | Theme management                       | logger.js                                                          | All pages (3 have inline duplicates)          |
+| 11  | `assets/js/lib/data-pipeline.js`    | 117            | Data parsing + normalization           | XLSX (window.XLSX)                                                 | All 7 tool pages                              |
+| 12  | `assets/js/lib/date-utils.js`       | ~280           | Multi-format date parsing              | Nothing                                                            | Pages with date handling                      |
+| 13  | `assets/js/lib/excel-safe.js`       | ~50            | Formula injection protection           | Nothing                                                            | 5 export pages                                |
+| 14  | `assets/js/lib/batch-export.js`     | ~120           | localStorage batch export              | Nothing                                                            | reattempt_filter, autongage_formatter         |
+| 15  | `assets/js/lib/ai-config.js`        | 188            | AI config + sanitizer                  | config.js (via JEJO_CONFIG)                                        | All 3 AI pages                                |
+| 16  | `assets/js/lib/ai-validator.js`     | ~200           | AI validation + StatusBar              | ai-config.js                                                       | All 3 AI pages                                |
+| 17  | `assets/js/lib/llm-batch-runner.js` | 452            | Adaptive LLM batch engine              | ai-config.js                                                       | All 3 AI pages                                |
+| 18  | `assets/js/lib/history-helpers.js`  | ~150           | Session history parsing                | Nothing                                                            | disposition_sync_v2, post_sales_disposition   |
+| 19  | `assets/styles/*.css` (9 files)     | 1500-5000 each | Per-tool CSS + duplicated theme tokens | fonts.css                                                          | Corresponding tool page                       |
+| 20  | `assets/fonts/fonts.css`            | 125            | @font-face definitions                 | Nothing                                                            | ALL HTML pages                                |
+| 21  | `server/proxy.js`                   | 495            | Local Node.js proxy server             | .env file                                                          | config.js (apiEndpoint)                       |
+| 22  | `worker/worker.js`                  | 242            | Cloudflare Worker proxy                | Cloudflare env vars                                                | config.js (apiEndpoint)                       |
 
 ### Duplicate Files (Legacy Copies)
 
-| Current Location | Legacy Duplicate | Why Duplicate Exists |
-|-----------------|-----------------|---------------------|
-| `assets/js/lib/llm-batch-runner.js` | `assets/lib/llm-batch-runner.js` | Path migration — some pages still reference old path |
-| `assets/js/lib/history-helpers.js` | `assets/lib/history-helpers.js` | Path migration |
-| `assets/js/vendor/xlsx.full.min.js` | `assets/lib/xlsx.full.min.js` | Path migration |
-| `assets/js/vendor/jszip.min.js` | `assets/lib/jszip.min.js` | Path migration |
-| `assets/js/vendor/html2canvas.min.js` | `assets/lib/html2canvas.min.js` | Path migration |
-| `assets/js/vendor/jspdf.umd.min.js` | `assets/lib/jspdf.umd.min.js` | Path migration |
-| `login.html` | `pages/login.html` | Two copies for different relative asset paths |
+| Current Location                      | Legacy Duplicate                 | Why Duplicate Exists                                 |
+| ------------------------------------- | -------------------------------- | ---------------------------------------------------- |
+| `assets/js/lib/llm-batch-runner.js`   | `assets/lib/llm-batch-runner.js` | Path migration — some pages still reference old path |
+| `assets/js/lib/history-helpers.js`    | `assets/lib/history-helpers.js`  | Path migration                                       |
+| `assets/js/vendor/xlsx.full.min.js`   | `assets/lib/xlsx.full.min.js`    | Path migration                                       |
+| `assets/js/vendor/jszip.min.js`       | `assets/lib/jszip.min.js`        | Path migration                                       |
+| `assets/js/vendor/html2canvas.min.js` | `assets/lib/html2canvas.min.js`  | Path migration                                       |
+| `assets/js/vendor/jspdf.umd.min.js`   | `assets/lib/jspdf.umd.min.js`    | Path migration                                       |
+| `login.html`                          | `pages/login.html`               | Two copies for different relative asset paths        |
 
 ---
 
@@ -290,18 +290,18 @@ scripts depend on.
 
 ### Per-Page Script Matrix
 
-| Page | Config | theme.js | ai-config | history-helpers | llm-batch-runner | data-pipeline | date-utils | excel-safe | Extras |
-|------|--------|-----------|--------|-----------------|-------------------|--------------|------------|------------|--------|
-| disposition_sync_v2 | after xlsx | inline+file | yes | yes | yes | yes | yes | yes | — |
-| post_sales_disposition | **LAST** | inline+file | yes | yes | yes | yes | yes | yes | — |
-| dashboardv2 | after xlsx | inline+file | yes | no | yes | no | no | no | html2canvas, jspdf |
-| recording_renamer | after xlsx | inline+file | no | no | no | yes | yes | yes | jszip |
-| call_analysis_summary | after xlsx | inline+file | no | no | no | yes | yes | no | — |
-| reattempt_filter | **NOT LOADED** | inline+file | no | no | no | yes | yes | yes | — |
-| autongage_formatter | **NOT LOADED** | inline+file | no | no | no | yes | yes | yes | — |
-| campaign_generator | **NOT LOADED** | inline only | no | no | no | no | no | no | — |
-| login (root) | **FIRST** | inline only | no | no | no | no | no | no | — |
-| login (pages/) | **FIRST** | inline only | no | no | no | no | no | no | — |
+| Page                   | Config         | theme.js    | ai-config | history-helpers | llm-batch-runner | data-pipeline | date-utils | excel-safe | Extras             |
+| ---------------------- | -------------- | ----------- | --------- | --------------- | ---------------- | ------------- | ---------- | ---------- | ------------------ |
+| disposition_sync_v2    | after xlsx     | inline+file | yes       | yes             | yes              | yes           | yes        | yes        | —                  |
+| post_sales_disposition | **LAST**       | inline+file | yes       | yes             | yes              | yes           | yes        | yes        | —                  |
+| dashboardv2            | after xlsx     | inline+file | yes       | no              | yes              | no            | no         | no         | html2canvas, jspdf |
+| recording_renamer      | after xlsx     | inline+file | no        | no              | no               | yes           | yes        | yes        | jszip              |
+| call_analysis_summary  | after xlsx     | inline+file | no        | no              | no               | yes           | yes        | no         | —                  |
+| reattempt_filter       | **NOT LOADED** | inline+file | no        | no              | no               | yes           | yes        | yes        | —                  |
+| autongage_formatter    | **NOT LOADED** | inline+file | no        | no              | no               | yes           | yes        | yes        | —                  |
+| campaign_generator     | **NOT LOADED** | inline only | no        | no              | no               | no            | no         | no         | —                  |
+| login (root)           | **FIRST**      | inline only | no        | no              | no               | no            | no         | no         | —                  |
+| login (pages/)         | **FIRST**      | inline only | no        | no              | no               | no            | no         | no         | —                  |
 
 ### Key Anomalies
 
@@ -327,7 +327,9 @@ scripts depend on.
 ```html
 <!-- In each tool page -->
 <div id="navContainer"></div>
-<script>loadNavSafe("navContainer");</script>
+<script>
+  loadNavSafe("navContainer");
+</script>
 ```
 
 `loadNavSafe()` (defined in `assets/js/nav-init.js`) fetches `../nav.html`,
@@ -382,6 +384,7 @@ Body:
 ```
 
 The `expiry` field can be:
+
 - Unix epoch seconds (< 30000000000)
 - Milliseconds (> 30000000000 — divided by 1000)
 - Duration in seconds (< 31536000 — added to current time)
@@ -389,16 +392,16 @@ The `expiry` field can be:
 
 ### Storage Persistence
 
-| Key | Storage | Set By | Used By | Format |
-|-----|---------|--------|---------|--------|
-| `gryd_token` | sessionStorage + localStorage | login.html | index.html, all pages | JWT string |
-| `gryd_session_id` | sessionStorage + localStorage | login.html | AI pages (forwarded as header) | string |
-| `gryd_enterprise_id` | sessionStorage + localStorage | login.html | AI pages (forwarded as header) | `"autocrm"` |
-| `gryd_user_id` | sessionStorage + localStorage | login.html | Display | string |
-| `gryd_expiry` | sessionStorage + localStorage | login.html | Auth checks | Unix epoch seconds |
-| `jejo-theme` | localStorage | theme.js | All pages | `"dark"` or `"light"` |
-| `jejo-ae-batch-export-{prefix}` | localStorage | BatchExporter | reattempt_filter, formatter | JSON |
-| `last_login_redirect_time` | sessionStorage | handleLogin | Redirect loop detection | Unix epoch ms |
+| Key                             | Storage                       | Set By        | Used By                        | Format                |
+| ------------------------------- | ----------------------------- | ------------- | ------------------------------ | --------------------- |
+| `gryd_token`                    | sessionStorage + localStorage | login.html    | index.html, all pages          | JWT string            |
+| `gryd_session_id`               | sessionStorage + localStorage | login.html    | AI pages (forwarded as header) | string                |
+| `gryd_enterprise_id`            | sessionStorage + localStorage | login.html    | AI pages (forwarded as header) | `"autocrm"`           |
+| `gryd_user_id`                  | sessionStorage + localStorage | login.html    | Display                        | string                |
+| `gryd_expiry`                   | sessionStorage + localStorage | login.html    | Auth checks                    | Unix epoch seconds    |
+| `jejo-theme`                    | localStorage                  | theme.js      | All pages                      | `"dark"` or `"light"` |
+| `jejo-ae-batch-export-{prefix}` | localStorage                  | BatchExporter | reattempt_filter, formatter    | JSON                  |
+| `last_login_redirect_time`      | sessionStorage                | handleLogin   | Redirect loop detection        | Unix epoch ms         |
 
 ### Multi-Tab Sync
 
@@ -416,6 +419,7 @@ a warning.
 ### Auth Guard Implementation
 
 Two layers:
+
 1. **`assets/js/init.js`** — blocking script in `<head>` that checks auth on every page load
 2. **`index.html` inline script** — same check, plus `pageshow` and `visibilitychange` listeners
 
@@ -595,13 +599,13 @@ User Selects Campaign Family (tabs):
 
 ### 8.1 index.html — Landing Page (~5 functions)
 
-| Function | Lines | Purpose |
-|----------|-------|---------|
-| Theme IIFE | 1-5 | Sets `data-theme` before render |
-| `requireAuth()` | inline | Checks token, redirects to login |
-| `logAuthEvent()` | inline | Debug logging to localStorage |
-| `visibilitychange` handler | inline | Re-check auth on tab focus |
-| `pageshow` handler | inline | Re-check auth on bfcache restore |
+| Function                   | Lines  | Purpose                          |
+| -------------------------- | ------ | -------------------------------- |
+| Theme IIFE                 | 1-5    | Sets `data-theme` before render  |
+| `requireAuth()`            | inline | Checks token, redirects to login |
+| `logAuthEvent()`           | inline | Debug logging to localStorage    |
+| `visibilitychange` handler | inline | Re-check auth on tab focus       |
+| `pageshow` handler         | inline | Re-check auth on bfcache restore |
 
 **Inline scripts**: auth gate + theme FOUC prevention.
 **Connected to**: All 8 tool pages via `<a>` tags + login redirect.
@@ -610,32 +614,33 @@ User Selects Campaign Family (tabs):
 
 Duplicated identically in both files (same code, different relative paths):
 
-| Function | Purpose | Called By |
-|----------|---------|-----------|
-| `syncBrandLogo(t)` | Logo swap between dark/light | Init / toggleTheme |
-| `applyTheme(t)` | Set data-theme, localStorage, logo | Init / toggleTheme |
-| `toggleTheme()` | Dark/light toggle | onclick on theme-toggle button |
-| `togglePassword()` | Show/hide password | onclick on eye icon |
-| `showError(msg)` | Show error message, auto-dismiss 5s | handleLogin |
-| `showWarning(msg)` | Show warning banner | Init, handleLogin |
-| `setLoading(loading)` | Button spinner + disabled state | handleLogin |
-| `parseExpiry(expiryVal)` | Parse various expiry formats | handleLogin |
-| `updateSessionInfo()` | Show "Xh Ym remaining" | Init, handleLogin |
-| `checkSession()` | Check for existing valid session | Init |
-| `handleLogin(event)` | POST to gryd, store session data | onsubmit on form |
-| `handleLogout()` | Clear all gryd keys | onclick |
-| `goToDashboard()` | Redirect to index.html | onclick |
-| `escapeHtml(str)` | HTML entity encoding | Rendering helpers |
+| Function                 | Purpose                             | Called By                      |
+| ------------------------ | ----------------------------------- | ------------------------------ |
+| `syncBrandLogo(t)`       | Logo swap between dark/light        | Init / toggleTheme             |
+| `applyTheme(t)`          | Set data-theme, localStorage, logo  | Init / toggleTheme             |
+| `toggleTheme()`          | Dark/light toggle                   | onclick on theme-toggle button |
+| `togglePassword()`       | Show/hide password                  | onclick on eye icon            |
+| `showError(msg)`         | Show error message, auto-dismiss 5s | handleLogin                    |
+| `showWarning(msg)`       | Show warning banner                 | Init, handleLogin              |
+| `setLoading(loading)`    | Button spinner + disabled state     | handleLogin                    |
+| `parseExpiry(expiryVal)` | Parse various expiry formats        | handleLogin                    |
+| `updateSessionInfo()`    | Show "Xh Ym remaining"              | Init, handleLogin              |
+| `checkSession()`         | Check for existing valid session    | Init                           |
+| `handleLogin(event)`     | POST to gryd, store session data    | onsubmit on form               |
+| `handleLogout()`         | Clear all gryd keys                 | onclick                        |
+| `goToDashboard()`        | Redirect to index.html              | onclick                        |
+| `escapeHtml(str)`        | HTML entity encoding                | Rendering helpers              |
 
 ### 8.3 config.js — Global Configuration
 
 **File**: `config.js` (GITIGNORED — not tracked in git)
 
 **Format**:
+
 ```js
 window.JEJO_CONFIG = {
   grydEndpoint: "https://...",
-  grydModel: "gcp-gemini-3.1-flash-lite-preview",
+  grydModel: "databricks-gemini-3.5-flash",
   grydSignupToken: "YXV0b2NybTE3...",
   useGrydLlm: true,
   apiEndpoint: "https://...",
@@ -651,36 +656,37 @@ window.JEJO_CONFIG = {
   llmDispositionTimeoutMs: 60000,
   llmDispositionPromptCharLimit: 2500,
   llmDispositionMaxOutputTokens: 1800,
-  corsProxyUrl: ""
+  corsProxyUrl: "",
 };
 ```
 
-| Property | Type | Purpose | Used By |
-|----------|------|---------|---------|
-| `grydEndpoint` | string | Gryd AI backend base URL | All AI pages, login, proxy routes |
-| `grydModel` | string | Model name | All AI pages |
-| `grydSignupToken` | string | Auth token for gryd login | login.html, proxy routes |
-| `useGrydLlm` | boolean | Use gryd (always true) | AI pages |
-| `apiEndpoint` | string | Proxy URL (Worker or local) | AI pages |
-| `proxyHandshakeToken` | string | Auth header for proxy | AI pages |
-| `llmBatchSize` | number | Dashboard AI batch size | dashboard |
-| `llmMaxConcurrent` | number | Dashboard concurrent requests | dashboard |
-| `llmMaxRetries` | number | Max retries per batch | dashboard |
-| `llmRequestTimeoutMs` | number | Per-request timeout | dashboard |
-| `llmPromptCharLimit` | number | Max prompt characters | dashboard |
-| `llmMaxOutputTokens` | number | Max output tokens | dashboard |
-| `llmDispositionBatchSize` | number | Disposition batch size | pre/post sales |
-| `llmDispositionMaxConcurrent` | number | Disposition concurrent | pre/post sales |
-| `llmDispositionTimeoutMs` | number | Disposition timeout | pre/post sales |
-| `llmDispositionPromptCharLimit` | number | Max prompt for disposition | pre/post sales |
-| `llmDispositionMaxOutputTokens` | number | Max output for disposition | pre/post sales |
-| `corsProxyUrl` | string | Recording download proxy | recording_renamer |
+| Property                        | Type    | Purpose                       | Used By                           |
+| ------------------------------- | ------- | ----------------------------- | --------------------------------- |
+| `grydEndpoint`                  | string  | Gryd AI backend base URL      | All AI pages, login, proxy routes |
+| `grydModel`                     | string  | Model name                    | All AI pages                      |
+| `grydSignupToken`               | string  | Auth token for gryd login     | login.html, proxy routes          |
+| `useGrydLlm`                    | boolean | Use gryd (always true)        | AI pages                          |
+| `apiEndpoint`                   | string  | Proxy URL (Worker or local)   | AI pages                          |
+| `proxyHandshakeToken`           | string  | Auth header for proxy         | AI pages                          |
+| `llmBatchSize`                  | number  | Dashboard AI batch size       | dashboard                         |
+| `llmMaxConcurrent`              | number  | Dashboard concurrent requests | dashboard                         |
+| `llmMaxRetries`                 | number  | Max retries per batch         | dashboard                         |
+| `llmRequestTimeoutMs`           | number  | Per-request timeout           | dashboard                         |
+| `llmPromptCharLimit`            | number  | Max prompt characters         | dashboard                         |
+| `llmMaxOutputTokens`            | number  | Max output tokens             | dashboard                         |
+| `llmDispositionBatchSize`       | number  | Disposition batch size        | pre/post sales                    |
+| `llmDispositionMaxConcurrent`   | number  | Disposition concurrent        | pre/post sales                    |
+| `llmDispositionTimeoutMs`       | number  | Disposition timeout           | pre/post sales                    |
+| `llmDispositionPromptCharLimit` | number  | Max prompt for disposition    | pre/post sales                    |
+| `llmDispositionMaxOutputTokens` | number  | Max output for disposition    | pre/post sales                    |
+| `corsProxyUrl`                  | string  | Recording download proxy      | recording_renamer                 |
 
 ### 8.4 nav.html — Shared Navigation
 
 **File**: `nav.html` (~80 lines)
 
 **Links** (in order):
+
 1. Pre-Sales Sync → `pages/disposition_sync_v2.html`
 2. Post-Sales Sync → `pages/post_sales_disposition.html`
 3. Re-Attempt Filter → `pages/reattempt_filter.html`
@@ -698,20 +704,20 @@ Each link has an SVG icon + text. Active page gets `class="nav-link active"` + `
 
 **Internal Functions**:
 
-| Function | Purpose |
-|----------|---------|
-| `isRetryableStatus(status)` | True for 408, 409, 425, 429, 500, 502, 503, 504, 523, 524 |
-| `isClientError(status)` | 4xx non-retryable — throws immediately |
-| `sleep(ms)` | Promise-based setTimeout |
-| `jitter(ms)` | Random jitter (75%–125% of ms) |
-| `parseRetryAfter(header)` | Parse Retry-After (seconds or HTTP-date) |
-| `createThrottleState(initialGap)` | State: `{ gapMs, consecutiveSuccesses, cooldownUntil, initialGap }` |
-| `recordSuccess(state)` | After 5 consecutive successes, tighten gap by 70% |
-| `recordThrottle(state, retryAfterMs)` | Double gap (cap 5000ms), set cooldown |
-| `isProxyEndpoint(endpoint)` | Always true (gryd-only) |
-| `getConfiguredModel()` | Reads `window.getLlmModel()` → config → gryd model |
-| `sendBatch(batch, batchIndex)` | Core: retry loop → split-on-failure → half-retry |
-| `worker()` | Concurrent worker pulling next batch index |
+| Function                              | Purpose                                                             |
+| ------------------------------------- | ------------------------------------------------------------------- |
+| `isRetryableStatus(status)`           | True for 408, 409, 425, 429, 500, 502, 503, 504, 523, 524           |
+| `isClientError(status)`               | 4xx non-retryable — throws immediately                              |
+| `sleep(ms)`                           | Promise-based setTimeout                                            |
+| `jitter(ms)`                          | Random jitter (75%–125% of ms)                                      |
+| `parseRetryAfter(header)`             | Parse Retry-After (seconds or HTTP-date)                            |
+| `createThrottleState(initialGap)`     | State: `{ gapMs, consecutiveSuccesses, cooldownUntil, initialGap }` |
+| `recordSuccess(state)`                | After 5 consecutive successes, tighten gap by 70%                   |
+| `recordThrottle(state, retryAfterMs)` | Double gap (cap 5000ms), set cooldown                               |
+| `isProxyEndpoint(endpoint)`           | Always true (gryd-only)                                             |
+| `getConfiguredModel()`                | Reads `window.getLlmModel()` → config → gryd model                  |
+| `sendBatch(batch, batchIndex)`        | Core: retry loop → split-on-failure → half-retry                    |
+| `worker()`                            | Concurrent worker pulling next batch index                          |
 
 **Configuration**: `MIN_SPLIT_SIZE = 5` — won't split batches smaller than this.
 
@@ -719,6 +725,7 @@ Each link has an SVG icon + text. Active page gets `class="nav-link active"` + `
 as inline functions. The same engine behaves differently per page.
 
 **API Format** (NVIDIA-compatible, translated to Gryd by proxy):
+
 ```json
 POST /gryd/v1/chat/completions
 {
@@ -730,6 +737,7 @@ POST /gryd/v1/chat/completions
 ```
 
 **Response** (NVIDIA format):
+
 ```json
 {
   "choices": [{ "message": { "content": "..." } }]
@@ -738,24 +746,24 @@ POST /gryd/v1/chat/completions
 
 ### 8.6 assets/js/lib/history-helpers.js — Session History Parser (~150 lines)
 
-| Function | Purpose |
-|----------|---------|
-| `detectHistory(obj)` | Find history column by key name |
-| `parseHistoryJson(raw)` | Safely parse JSON string or return array |
-| `formatRelativeOffset(firstTs, currentTs)` | `[m:ss]` or `[h:mm:ss]` format |
-| `normalizeRoleLabel(role)` | Standardize agent/customer labels |
-| `formatHistoryForPrompt(raw)` | Full transcript for LLM prompt |
+| Function                                   | Purpose                                  |
+| ------------------------------------------ | ---------------------------------------- |
+| `detectHistory(obj)`                       | Find history column by key name          |
+| `parseHistoryJson(raw)`                    | Safely parse JSON string or return array |
+| `formatRelativeOffset(firstTs, currentTs)` | `[m:ss]` or `[h:mm:ss]` format           |
+| `normalizeRoleLabel(role)`                 | Standardize agent/customer labels        |
+| `formatHistoryForPrompt(raw)`              | Full transcript for LLM prompt           |
 
 **Column detection order**: `history`, `session_history`, `transcript`,
 `conversation_history`, `chat_history`, `messages` + `__raw` JSON fallback.
 
 ### 8.7 assets/js/lib/ai-config.js — Shared AI Config (188 lines)
 
-| Function | Purpose |
-|----------|---------|
-| `getConfigNumber(key, fallback)` | Read number from `JEJO_CONFIG` |
-| `isProxyEndpoint()` | Always returns `true` |
-| `hashStr(str)` | Fast non-crypto hash for cache keys |
+| Function                             | Purpose                                         |
+| ------------------------------------ | ----------------------------------------------- |
+| `getConfigNumber(key, fallback)`     | Read number from `JEJO_CONFIG`                  |
+| `isProxyEndpoint()`                  | Always returns `true`                           |
+| `hashStr(str)`                       | Fast non-crypto hash for cache keys             |
 | `sanitizeForPrompt(text, charLimit)` | Strip control chars, redact injection, truncate |
 
 **Cache**: In-memory `RESPONSE_CACHE` Map used by `runLlmBatches` to avoid re-sending
@@ -763,14 +771,14 @@ identical prompts.
 
 ### 8.8 assets/js/lib/ai-validator.js — AI Validator (~200 lines)
 
-| Method | Purpose |
-|--------|---------|
-| `showStatusBar(total)` | Creates DOM status bar, returns AbortSignal |
-| `updateStatusBar(done, total, msg, pct, correctedResults)` | Updates progress |
-| `hideStatusBar(correctedResults, aborted, rerunFn)` | Final state |
-| `dismissStatusBar()` | Quick dismiss |
-| `cancel()` | Abort current AbortController |
-| `isCancelled()` / `getSignal()` | Abort state |
+| Method                                                     | Purpose                                     |
+| ---------------------------------------------------------- | ------------------------------------------- |
+| `showStatusBar(total)`                                     | Creates DOM status bar, returns AbortSignal |
+| `updateStatusBar(done, total, msg, pct, correctedResults)` | Updates progress                            |
+| `hideStatusBar(correctedResults, aborted, rerunFn)`        | Final state                                 |
+| `dismissStatusBar()`                                       | Quick dismiss                               |
+| `cancel()`                                                 | Abort current AbortController               |
+| `isCancelled()` / `getSignal()`                            | Abort state                                 |
 
 **Auth helpers**:
 | Function | Purpose |
@@ -782,59 +790,59 @@ identical prompts.
 
 ### 8.9 assets/js/lib/data-pipeline.js — Data Pipeline (117 lines)
 
-| Function | Purpose |
-|----------|---------|
-| `cellToString(val)` | Cell value to string, handles scientific notation |
-| `normalizePhone(raw)` | Phone to 10-digit, handles 91/0 prefixes |
-| `readFileAsArrayBuffer(file)` | File to ArrayBuffer (Promise) |
-| `parseSheet(ab)` | XLSX to row objects with `__raw` and `__rowIndex` |
-| `esc(value)` / `escapeHtml(value)` | HTML entity encoding |
-| `clean(value)` / `lower(value)` | Trim / lowercase |
-| `canonicalHeader(h)` / `normalizeHeader(h)` | Header normalization |
-| `findCol(row, candidates)` | First non-empty cell from candidates |
-| `phoneKey(value)` | Last 10 digits for grouping |
-| `isPhoneLike(val)` | Phone pattern check |
-| `excelSafe(v)` / `excelSafeCsvCell(v)` / `excelSafeTsvCell(v)` | Formula injection protection |
-| `rowsToTsv(rows, keys)` | Rows to tab-separated text |
+| Function                                                       | Purpose                                           |
+| -------------------------------------------------------------- | ------------------------------------------------- |
+| `cellToString(val)`                                            | Cell value to string, handles scientific notation |
+| `normalizePhone(raw)`                                          | Phone to 10-digit, handles 91/0 prefixes          |
+| `readFileAsArrayBuffer(file)`                                  | File to ArrayBuffer (Promise)                     |
+| `parseSheet(ab)`                                               | XLSX to row objects with `__raw` and `__rowIndex` |
+| `esc(value)` / `escapeHtml(value)`                             | HTML entity encoding                              |
+| `clean(value)` / `lower(value)`                                | Trim / lowercase                                  |
+| `canonicalHeader(h)` / `normalizeHeader(h)`                    | Header normalization                              |
+| `findCol(row, candidates)`                                     | First non-empty cell from candidates              |
+| `phoneKey(value)`                                              | Last 10 digits for grouping                       |
+| `isPhoneLike(val)`                                             | Phone pattern check                               |
+| `excelSafe(v)` / `excelSafeCsvCell(v)` / `excelSafeTsvCell(v)` | Formula injection protection                      |
+| `rowsToTsv(rows, keys)`                                        | Rows to tab-separated text                        |
 
 ### 8.10 assets/js/lib/date-utils.js — Date Utilities (~280 lines)
 
-| Function | Purpose |
-|----------|---------|
-| `detectDateFormat(dateStrings)` | Auto-detect DMY vs MDY |
-| `updateDateParserNote()` | UI note for current format |
-| `handleDateFormatChange(onFormatChange)` | Read select, update `dateParseOrder` |
-| `applyDateFormat(getDateStrings)` | Auto-detect or set `dateParseOrder` |
-| `parseExcelSerialDate(value)` | Excel serial number to Date |
-| `buildValidatedDate(year, month, day, h, m, s)` | Validated Date constructor |
-| `parseDate(value)` | Multi-format date parser |
-| `formatDateDisplay(date)` | DD/MM/YYYY |
-| `formatDateToken(date)` | "1Jan" style token |
-| `formatSerialDate(val)` | Serial to DD/MM/YYYY |
+| Function                                        | Purpose                              |
+| ----------------------------------------------- | ------------------------------------ |
+| `detectDateFormat(dateStrings)`                 | Auto-detect DMY vs MDY               |
+| `updateDateParserNote()`                        | UI note for current format           |
+| `handleDateFormatChange(onFormatChange)`        | Read select, update `dateParseOrder` |
+| `applyDateFormat(getDateStrings)`               | Auto-detect or set `dateParseOrder`  |
+| `parseExcelSerialDate(value)`                   | Excel serial number to Date          |
+| `buildValidatedDate(year, month, day, h, m, s)` | Validated Date constructor           |
+| `parseDate(value)`                              | Multi-format date parser             |
+| `formatDateDisplay(date)`                       | DD/MM/YYYY                           |
+| `formatDateToken(date)`                         | "1Jan" style token                   |
+| `formatSerialDate(val)`                         | Serial to DD/MM/YYYY                 |
 
 **Date parse order**: Uses `window.dateParseOrder` set by UI toggle (DMY vs MDY).
 
 ### 8.11 assets/js/lib/excel-safe.js — Formula Injection Protection (~50 lines)
 
-| Function | Purpose |
-|----------|---------|
-| `excelSafe(v)` | Prefix `=`, `+`, `-`, `@` with `'` |
-| `excelSafeCsvCell(v)` | CSV-safe with quoting |
+| Function              | Purpose                             |
+| --------------------- | ----------------------------------- |
+| `excelSafe(v)`        | Prefix `=`, `+`, `-`, `@` with `'`  |
+| `excelSafeCsvCell(v)` | CSV-safe with quoting               |
 | `excelSafeTsvCell(v)` | TSV-safe with tab/newline stripping |
 
 ### 8.12 assets/js/lib/batch-export.js — Batch Export (~120 lines)
 
 **Class**: `window.BatchExporter`
 
-| Method | Purpose |
-|--------|---------|
-| `constructor(prefix)` | Sets localStorage key `jejo-ae-batch-export-{prefix}` |
-| `createFingerprint(file, rowCount)` | Unique file identity (name + size + rowCount) |
-| `readStore()` | Read from localStorage |
-| `writeStore(store)` | Write to localStorage (try/catch for quota) |
-| `getSavedProgress(fp, templateId, inputRowCount)` | Resume point |
-| `saveProgress(fp, templateId, inputRowCount, nextLeadIndex)` | Save point |
-| `clearProgressForFingerprint(fp)` | Clear saved progress |
+| Method                                                       | Purpose                                               |
+| ------------------------------------------------------------ | ----------------------------------------------------- |
+| `constructor(prefix)`                                        | Sets localStorage key `jejo-ae-batch-export-{prefix}` |
+| `createFingerprint(file, rowCount)`                          | Unique file identity (name + size + rowCount)         |
+| `readStore()`                                                | Read from localStorage                                |
+| `writeStore(store)`                                          | Write to localStorage (try/catch for quota)           |
+| `getSavedProgress(fp, templateId, inputRowCount)`            | Resume point                                          |
+| `saveProgress(fp, templateId, inputRowCount, nextLeadIndex)` | Save point                                            |
+| `clearProgressForFingerprint(fp)`                            | Clear saved progress                                  |
 
 **Migration**: On first constructor call, migrates from old shared key
 `jejo-ae-batch-export-v1` to prefix-isolated keys.
@@ -844,23 +852,23 @@ autongage_formatter.html (prefix: `'formatter'`).
 
 ### 8.13 assets/js/lib/theme.js — Theme Management (31 lines)
 
-| Function | Purpose |
-|----------|---------|
-| `getStoredTheme()` | Read from localStorage, default `'dark'` |
-| `syncBrandLogo(theme)` | Swap `<img>` src between light/dark |
-| `applyTheme(theme)` | Set `data-theme`, localStorage, logo |
-| `toggleTheme()` | Toggle dark/light |
+| Function               | Purpose                                  |
+| ---------------------- | ---------------------------------------- |
+| `getStoredTheme()`     | Read from localStorage, default `'dark'` |
+| `syncBrandLogo(theme)` | Swap `<img>` src between light/dark      |
+| `applyTheme(theme)`    | Set `data-theme`, localStorage, logo     |
+| `toggleTheme()`        | Toggle dark/light                        |
 
 ### 8.14 assets/js/lib/logger.js — Logger (91 lines)
 
-| Function | Purpose |
-|----------|---------|
-| `$log(tag, msg, data?)` | Tagged console.log |
-| `$warn(tag, msg, data?)` | Tagged console.warn |
-| `$error(tag, msg, data?)` | Tagged console.error |
-| `$start(tag, msg)` | console.group |
-| `$end()` | console.groupEnd |
-| `$mask(val, type)` | PII-safe masking (phone, email) |
+| Function                  | Purpose                         |
+| ------------------------- | ------------------------------- |
+| `$log(tag, msg, data?)`   | Tagged console.log              |
+| `$warn(tag, msg, data?)`  | Tagged console.warn             |
+| `$error(tag, msg, data?)` | Tagged console.error            |
+| `$start(tag, msg)`        | console.group                   |
+| `$end()`                  | console.groupEnd                |
+| `$mask(val, type)`        | PII-safe masking (phone, email) |
 
 **Tags used**: `App`, `Auth`, `Theme`, `Nav`, `API`, `AI`, `Conf`.
 Tags are padded to 5 characters for alignment.
@@ -906,16 +914,16 @@ Deployed at: `https://autongagetools.jennyjoseph-k.workers.dev`
 Each tool page has 25–88 inline functions (too many to list individually here).
 See [Data Flow Diagrams](#7-data-flow-diagrams) for the functional flow of each tool.
 
-| Tool Page | Lines | Functions | Unique Features |
-|-----------|-------|-----------|-----------------|
-| disposition_sync_v2 | ~5154 | ~88 | AI validation, dual file merge, quality scoring |
-| post_sales_disposition | ~5000 | ~85 | Auto file role detection, keyword classification |
-| dashboardv2 | ~3000 | ~65 | KPI cards, bar charts, AI analysis, PDF export |
-| recording_renamer | ~2000 | ~46 | Recording download, ZIP creation, retry logic |
-| call_analysis_summary | ~2000 | ~58 | KPI tables, date format detection |
-| reattempt_filter | ~2000 | ~57 | Phone grouping, batch export with resume |
-| autongage_formatter | ~1500 | ~35 | 9 dealership templates, column mapping |
-| campaign_generator | ~1500 | ~26 | Tabs, sub-types, JSON preview, stats |
+| Tool Page              | Lines | Functions | Unique Features                                  |
+| ---------------------- | ----- | --------- | ------------------------------------------------ |
+| disposition_sync_v2    | ~5154 | ~88       | AI validation, dual file merge, quality scoring  |
+| post_sales_disposition | ~5000 | ~85       | Auto file role detection, keyword classification |
+| dashboardv2            | ~3000 | ~65       | KPI cards, bar charts, AI analysis, PDF export   |
+| recording_renamer      | ~2000 | ~46       | Recording download, ZIP creation, retry logic    |
+| call_analysis_summary  | ~2000 | ~58       | KPI tables, date format detection                |
+| reattempt_filter       | ~2000 | ~57       | Phone grouping, batch export with resume         |
+| autongage_formatter    | ~1500 | ~35       | 9 dealership templates, column mapping           |
+| campaign_generator     | ~1500 | ~26       | Tabs, sub-types, JSON preview, stats             |
 
 ---
 
@@ -934,7 +942,8 @@ this pattern:
 
 ```css
 /* Each tool CSS file starts with: */
-:root, [data-theme="dark"] {
+:root,
+[data-theme="dark"] {
   --bg: #0a0a0a;
   --surface: #111111;
   --accent: <per-tool-color>;
@@ -960,43 +969,43 @@ this pattern:
 
 All tool CSS files share these common variables (exact values vary slightly):
 
-| Variable | Dark | Light | Purpose |
-|----------|------|-------|---------|
-| `--bg` | #0a0a0a | #f3f5f8 | Page background |
-| `--surface` | #111111 | #ffffff | Card/header background |
-| `--surface2` | #1a1a1a | #f7f8fa | Secondary surface |
-| `--surface3` | #222222 | #eef0f4 | Tertiary surface |
-| `--border` | rgba(255,255,255,0.08) | rgba(0,20,50,0.08) | Borders |
-| `--accent` | Per-tool | Per-tool lighter | Primary accent |
-| `--accent-dim` | Darker accent | Darker accent | Hover/pressed accent |
-| `--accent-soft` | rgba(...,0.13) | rgba(...,0.1) | Subtle accent bg |
-| `--success` | #63d6a3 / #5ad7a1 | #1a9960 | Success state |
-| `--warn` | #ffc857 / #f2c464 | #c89520 | Warning state |
-| `--danger` | #ff6b6b / #f16f6f | #d63636 | Danger state |
-| `--text` | #f5f5f5 | #1a1e26 | Primary text |
-| `--text-dim` | #adaaaa | #4a5568 | Secondary text |
-| `--text-muted` | #6b6b6b | #8896a6 | Muted text |
-| `--mono` | 'IBM Plex Mono' | same | Monospace font |
-| `--sans` | 'Manrope', 'Inter' | same | Sans-serif font |
-| `--body` | 'Inter' | same | Body font |
-| `--radius` | 12px | 12px | Default border radius |
-| `--radius-sm` | 8px | 8px | Small border radius |
-| `--radius-lg` | 16px | 16px | Large border radius |
+| Variable        | Dark                   | Light              | Purpose                |
+| --------------- | ---------------------- | ------------------ | ---------------------- |
+| `--bg`          | #0a0a0a                | #f3f5f8            | Page background        |
+| `--surface`     | #111111                | #ffffff            | Card/header background |
+| `--surface2`    | #1a1a1a                | #f7f8fa            | Secondary surface      |
+| `--surface3`    | #222222                | #eef0f4            | Tertiary surface       |
+| `--border`      | rgba(255,255,255,0.08) | rgba(0,20,50,0.08) | Borders                |
+| `--accent`      | Per-tool               | Per-tool lighter   | Primary accent         |
+| `--accent-dim`  | Darker accent          | Darker accent      | Hover/pressed accent   |
+| `--accent-soft` | rgba(...,0.13)         | rgba(...,0.1)      | Subtle accent bg       |
+| `--success`     | #63d6a3 / #5ad7a1      | #1a9960            | Success state          |
+| `--warn`        | #ffc857 / #f2c464      | #c89520            | Warning state          |
+| `--danger`      | #ff6b6b / #f16f6f      | #d63636            | Danger state           |
+| `--text`        | #f5f5f5                | #1a1e26            | Primary text           |
+| `--text-dim`    | #adaaaa                | #4a5568            | Secondary text         |
+| `--text-muted`  | #6b6b6b                | #8896a6            | Muted text             |
+| `--mono`        | 'IBM Plex Mono'        | same               | Monospace font         |
+| `--sans`        | 'Manrope', 'Inter'     | same               | Sans-serif font        |
+| `--body`        | 'Inter'                | same               | Body font              |
+| `--radius`      | 12px                   | 12px               | Default border radius  |
+| `--radius-sm`   | 8px                    | 8px                | Small border radius    |
+| `--radius-lg`   | 16px                   | 16px               | Large border radius    |
 
 ### Per-Tool Accent Colors
 
-| CSS File | Tool | Accent Color (dark) | Light Variation |
-|----------|------|--------------------|-----------------|
-| index.css | Landing page | `#ef4444` (red) | `#dc2626` |
-| login.css | Login | `#eab308` (yellow) | `#ca8a04` |
-| disposition-sync-v2.css | Pre-Sales Sync | `#ef4444` (red) | `#dc2626` |
-| post-sales-disposition.css | Post-Sales Sync | `#f97316` (orange) | `#ea580c` |
-| dashboard.css | Dashboard | `#eab308` (yellow) | `#ca8a04` |
-| call-analysis-summary.css | Call Summary | `#a855f7` (purple) | `#7c3aed` |
-| reattempt-filter.css | Re-Attempt Filter | `#f472b6` (pink) | `#db2777` |
-| recording-renamer.css | Recording Renamer | `#22c55e` (green) | `#16a34a` |
-| autongage-formatter.css | Formatter | `#3b82f6` (blue) | `#2563eb` |
-| campaign-generator.css | Campaign Gen | `#06b6d4` (cyan) | `#0891b2` |
+| CSS File                   | Tool              | Accent Color (dark) | Light Variation |
+| -------------------------- | ----------------- | ------------------- | --------------- |
+| index.css                  | Landing page      | `#ef4444` (red)     | `#dc2626`       |
+| login.css                  | Login             | `#eab308` (yellow)  | `#ca8a04`       |
+| disposition-sync-v2.css    | Pre-Sales Sync    | `#ef4444` (red)     | `#dc2626`       |
+| post-sales-disposition.css | Post-Sales Sync   | `#f97316` (orange)  | `#ea580c`       |
+| dashboard.css              | Dashboard         | `#eab308` (yellow)  | `#ca8a04`       |
+| call-analysis-summary.css  | Call Summary      | `#a855f7` (purple)  | `#7c3aed`       |
+| reattempt-filter.css       | Re-Attempt Filter | `#f472b6` (pink)    | `#db2777`       |
+| recording-renamer.css      | Recording Renamer | `#22c55e` (green)   | `#16a34a`       |
+| autongage-formatter.css    | Formatter         | `#3b82f6` (blue)    | `#2563eb`       |
+| campaign-generator.css     | Campaign Gen      | `#06b6d4` (cyan)    | `#0891b2`       |
 
 ### Standalone CSS Files (NOT following the pattern)
 
@@ -1030,10 +1039,10 @@ These component styles appear in every tool CSS file:
 
 Self-hosted via `assets/fonts/fonts.css` with `@font-face` declarations:
 
-| Font | Weights | Used For |
-|------|---------|----------|
-| Inter | 400, 500, 600, 700 | Body text (`--body`) |
-| Manrope | 600, 700, 800 | Headings (`--sans`) |
+| Font          | Weights            | Used For                  |
+| ------------- | ------------------ | ------------------------- |
+| Inter         | 400, 500, 600, 700 | Body text (`--body`)      |
+| Manrope       | 600, 700, 800      | Headings (`--sans`)       |
 | IBM Plex Mono | 400, 500, 600, 700 | Code/monospace (`--mono`) |
 
 Each font has latin and latin-ext variants for each weight.
@@ -1044,38 +1053,38 @@ Each font has latin and latin-ext variants for each weight.
 
 ### localStorage Keys
 
-| Key | Set By | Format | Example | Purpose |
-|-----|--------|--------|---------|---------|
-| `jejo-theme` | theme.js | `"dark"` or `"light"` | `"dark"` | Theme persistence |
-| `gryd_token` | login.html | JWT string | `"eyJhbGci..."` | Auth token (synced from session) |
-| `gryd_session_id` | login.html | string | `"sess_abc123"` | Gryd session ID (synced) |
-| `gryd_enterprise_id` | login.html | string | `"autocrm"` | Enterprise ID (synced) |
-| `gryd_user_id` | login.html | string | `"user@example.com"` | User ID (synced) |
-| `gryd_expiry` | login.html | Unix epoch seconds | `"1734567890"` | Token expiry (synced) |
-| `jejo-ae-batch-export-{prefix}` | BatchExporter | JSON object | `{...}` | Batch export progress |
-| `jejo-ae-batch-export-v1` | BatchExporter (legacy) | JSON object | `{...}` | Old shared key (migrated) |
+| Key                             | Set By                 | Format                | Example              | Purpose                          |
+| ------------------------------- | ---------------------- | --------------------- | -------------------- | -------------------------------- |
+| `jejo-theme`                    | theme.js               | `"dark"` or `"light"` | `"dark"`             | Theme persistence                |
+| `gryd_token`                    | login.html             | JWT string            | `"eyJhbGci..."`      | Auth token (synced from session) |
+| `gryd_session_id`               | login.html             | string                | `"sess_abc123"`      | Gryd session ID (synced)         |
+| `gryd_enterprise_id`            | login.html             | string                | `"autocrm"`          | Enterprise ID (synced)           |
+| `gryd_user_id`                  | login.html             | string                | `"user@example.com"` | User ID (synced)                 |
+| `gryd_expiry`                   | login.html             | Unix epoch seconds    | `"1734567890"`       | Token expiry (synced)            |
+| `jejo-ae-batch-export-{prefix}` | BatchExporter          | JSON object           | `{...}`              | Batch export progress            |
+| `jejo-ae-batch-export-v1`       | BatchExporter (legacy) | JSON object           | `{...}`              | Old shared key (migrated)        |
 
 ### sessionStorage Keys
 
-| Key | Set By | Format | Example | Purpose |
-|-----|--------|--------|---------|---------|
-| `gryd_token` | login.html | JWT string | `"eyJhbGci..."` | Auth token (primary) |
-| `gryd_session_id` | login.html | string | `"sess_abc123"` | Gryd session ID |
-| `gryd_enterprise_id` | login.html | string | `"autocrm"` | Enterprise ID |
-| `gryd_user_id` | login.html | string | `"user@example.com"` | User ID |
-| `gryd_expiry` | login.html | Unix epoch seconds | `"1734567890"` | Token expiry |
-| `last_login_redirect_time` | login.html | Unix epoch ms | `"1734567890123"` | Redirect loop detection |
+| Key                        | Set By     | Format             | Example              | Purpose                 |
+| -------------------------- | ---------- | ------------------ | -------------------- | ----------------------- |
+| `gryd_token`               | login.html | JWT string         | `"eyJhbGci..."`      | Auth token (primary)    |
+| `gryd_session_id`          | login.html | string             | `"sess_abc123"`      | Gryd session ID         |
+| `gryd_enterprise_id`       | login.html | string             | `"autocrm"`          | Enterprise ID           |
+| `gryd_user_id`             | login.html | string             | `"user@example.com"` | User ID                 |
+| `gryd_expiry`              | login.html | Unix epoch seconds | `"1734567890"`       | Token expiry            |
+| `last_login_redirect_time` | login.html | Unix epoch ms      | `"1734567890123"`    | Redirect loop detection |
 
 ### auth Debug Log (localStorage)
 
-| Key | Format | Example |
-|-----|--------|---------|
+| Key             | Format                     | Example                                                      |
+| --------------- | -------------------------- | ------------------------------------------------------------ |
 | `jejo_auth_log` | Multi-line timestamped log | `[2026-06-24T10:00:00.000Z] index:requireAuth: token=exists` |
 
 ### Cache (In-Memory Only)
 
-| Cache | Type | Key | Value |
-|-------|------|-----|-------|
+| Cache            | Type                  | Key               | Value             |
+| ---------------- | --------------------- | ----------------- | ----------------- |
 | `RESPONSE_CACHE` | `Map<string, string>` | `hashStr(prompt)` | LLM response text |
 
 ---
@@ -1089,6 +1098,7 @@ POST {grydEndpoint}/gryd/login
 ```
 
 **Request Headers**:
+
 ```http
 Content-Type: application/json
 X-GRYD-ENTERPRISE-ID: autocrm
@@ -1096,6 +1106,7 @@ X-GRYD-SIGNUP-TOKEN: <from config.js>
 ```
 
 **Request Body**:
+
 ```json
 {
   "user_id": "user@example.com",
@@ -1107,6 +1118,7 @@ X-GRYD-SIGNUP-TOKEN: <from config.js>
 ```
 
 **Response (200)**:
+
 ```json
 {
   "token": "eyJhbGciOiJIUzI1NiIs...",
@@ -1118,6 +1130,7 @@ X-GRYD-SIGNUP-TOKEN: <from config.js>
 ```
 
 **Response (4xx)**:
+
 ```json
 {
   "error": "Invalid credentials",
@@ -1143,6 +1156,7 @@ POST {proxyEndpoint}/gryd/v1/chat/completions
 NVIDIA-format requests to Gryd format, forwards, and translates back.
 
 **Request** (NVIDIA format — what the frontend sends):
+
 ```json
 {
   "messages": [
@@ -1153,6 +1167,7 @@ NVIDIA-format requests to Gryd format, forwards, and translates back.
 ```
 
 **Translation** (what proxy sends to gryd):
+
 ```json
 POST {grydEndpoint}/gryd/execute/get_llm_response/ai_service
 Headers:
@@ -1166,12 +1181,13 @@ Body:
   "kwargs": {
     "user_query": "...user message content...",
     "system_prompt": "...system message content...",
-    "model_identifier": "gcp-gemini-3.1-flash-lite-preview"
+    "model_identifier": "databricks-gemini-3.5-flash"
   }
 }
 ```
 
 **Response** (Gryd → translated to NVIDIA format):
+
 ```json
 {
   "choices": [
@@ -1210,6 +1226,7 @@ GET {proxyEndpoint}/session
 **Purpose**: Creates a one-time-use session token for NVIDIA proxy access.
 
 **Response (200)**:
+
 ```json
 {
   "token": "a3f8b2c1d4e5...",
@@ -1219,6 +1236,7 @@ GET {proxyEndpoint}/session
 ```
 
 **Response (429)**:
+
 ```json
 {
   "error": "Too Many Requests",
@@ -1233,6 +1251,7 @@ GET {proxyEndpoint}/health
 ```
 
 **Response**:
+
 ```json
 {
   "status": "ok",
@@ -1253,6 +1272,7 @@ Page JS → runLlmBatches()
 ```
 
 Each AI page defines its own:
+
 - `getApiEndpoint()` — reads from `JEJO_CONFIG.apiEndpoint`
 - `getApiKey()` — reads `JEJO_CONFIG.proxyHandshakeToken`
 - `getLlmModel()` — reads `JEJO_CONFIG.grydModel`
@@ -1266,6 +1286,7 @@ fetch(fetchUrl, { mode: 'cors' })
 ```
 
 **Behavior**:
+
 1. If `corsProxyUrl` is set in config, prepend it to the recording URL
 2. Otherwise, fetch directly (may fail due to CORS)
 3. Retry up to 3 times on failure with 1s delay
@@ -1279,8 +1300,11 @@ fetch(fetchUrl, { mode: 'cors' })
 ### 12.1 Content Security Policy (CSP)
 
 Each HTML page has a meta CSP tag:
+
 ```html
-<meta http-equiv="Content-Security-Policy" content="
+<meta
+  http-equiv="Content-Security-Policy"
+  content="
   default-src 'self';
   script-src 'self' 'unsafe-inline';
   style-src 'self' 'unsafe-inline';
@@ -1293,7 +1317,8 @@ Each HTML page has a meta CSP tag:
   form-action 'self';
   base-uri 'self';
   object-src 'none';
-">
+"
+/>
 ```
 
 **Note**: Uses `unsafe-inline` for both scripts and styles because the codebase
@@ -1302,6 +1327,7 @@ is vanilla HTML+JS with no build step. This is a known limitation.
 ### 12.2 Formula Injection Protection
 
 All cell values exported from any tool are sanitized via `excelSafe()`:
+
 - Cells starting with `=`, `+`, `-`, `@` get prefixed with `'`
 - CSV cells with commas/quotes/newlines are wrapped in double quotes
 - TSV cells have tabs/newlines stripped
@@ -1340,6 +1366,7 @@ All cell values exported from any tool are sanitized via `excelSafe()`:
 ### 12.8 PII Masking
 
 Logger provides `$mask(val, type)` for safe logging:
+
 - Phone: Shows last 4 digits only (`"******3210"`)
 - Email: Shows first char + `***` + domain (`"j***@example.com"`)
 
@@ -1351,6 +1378,7 @@ Logger provides `$mask(val, type)` for safe logging:
 
 **Login page**: `showError(msg)` → auto-dismiss after 5s
 **Tool pages**: Status messages with classes:
+
 - `.status-msg.info` — blue/neutral
 - `.status-msg.warn` — yellow/orange
 - `.status-msg.success` — green
@@ -1359,6 +1387,7 @@ Logger provides `$mask(val, type)` for safe logging:
 ### 13.2 LLM Batch Error Handling
 
 Errors during AI validation follow this hierarchy:
+
 1. **Client errors** (4xx non-retryable): thrown immediately with `nonRetryable` flag
 2. **Transient errors** (408, 429, 5xx): retry with exponential backoff + jitter
 3. **429 specifically**: double gap, respect Retry-After header, cooldown period
@@ -1389,23 +1418,23 @@ Errors during AI validation follow this hierarchy:
 
 ### Critical Known Bugs
 
-| Bug | File | Description | Status |
-|-----|------|-------------|--------|
-| `btnValidateAI` rebound | disposition_sync_v2.html | Click handler bound in 2 places (force=true/false) | Known |
-| `btnValidateAI` rebound ×3 | post_sales_disposition.html | Click handler bound in 3 places | Known |
-| Config loaded LAST | post_sales_disposition.html | `config.js` loads AFTER all other scripts | Known inconsistency |
-| `} else { {` brace pattern | disposition_sync_v2.html | Double brace after else (recently fixed) | Fixed |
-| Cache write scoping | disposition_sync_v2.html | Cache write in wrong scope (recently fixed) | Fixed |
-| `'nvidia'` label strings | dashboard.html | 3 cosmetic references to 'nvidia' engine label (non-functional) | Known |
+| Bug                        | File                        | Description                                                     | Status              |
+| -------------------------- | --------------------------- | --------------------------------------------------------------- | ------------------- |
+| `btnValidateAI` rebound    | disposition_sync_v2.html    | Click handler bound in 2 places (force=true/false)              | Known               |
+| `btnValidateAI` rebound ×3 | post_sales_disposition.html | Click handler bound in 3 places                                 | Known               |
+| Config loaded LAST         | post_sales_disposition.html | `config.js` loads AFTER all other scripts                       | Known inconsistency |
+| `} else { {` brace pattern | disposition_sync_v2.html    | Double brace after else (recently fixed)                        | Fixed               |
+| Cache write scoping        | disposition_sync_v2.html    | Cache write in wrong scope (recently fixed)                     | Fixed               |
+| `'nvidia'` label strings   | dashboard.html              | 3 cosmetic references to 'nvidia' engine label (non-functional) | Known               |
 
 ### Environment Gotchas
 
-| Issue | Cause | Workaround |
-|-------|-------|------------|
-| sessionStorage isolation | `file://` protocol | Use local web server |
-| Login redirect loop | Cross-origin sessionStorage isolation | Clear browser data, use proper URL |
-| CORS errors on AI calls | Wrong proxy URL | Check config.js apiEndpoint |
-| Fonts not loading | Wrong MIME types on some servers | Configure .woff2 MIME types |
+| Issue                    | Cause                                 | Workaround                         |
+| ------------------------ | ------------------------------------- | ---------------------------------- |
+| sessionStorage isolation | `file://` protocol                    | Use local web server               |
+| Login redirect loop      | Cross-origin sessionStorage isolation | Clear browser data, use proper URL |
+| CORS errors on AI calls  | Wrong proxy URL                       | Check config.js apiEndpoint        |
+| Fonts not loading        | Wrong MIME types on some servers      | Configure .woff2 MIME types        |
 
 ### Code Smells
 
@@ -1423,6 +1452,7 @@ Errors during AI validation follow this hierarchy:
 ## 15. Danger Zones — Change Ripple Effects
 
 ### If I change `config.js` → affects:
+
 - `dashboard.html` / `dashboardv2.html` (AI config: batchSize, concurrent, timeout, model)
 - `disposition_sync_v2.html` (AI config: llmDispositionBatchSize etc.)
 - `post_sales_disposition.html` (AI config)
@@ -1432,39 +1462,48 @@ Errors during AI validation follow this hierarchy:
 - `worker/worker.js`, `server/proxy.js` (grydEndpoint must match)
 
 ### If I change `llm-batch-runner.js` → affects:
+
 - `dashboard.html` / `dashboardv2.html` → `classifyWithLlm()` uses `runLlmBatches()`
 - `disposition_sync_v2.html` → `validateDispositionsWithLLM()` uses `runLlmBatches()`
 - `post_sales_disposition.html` → `validateDispositionsWithLLM()` uses `runLlmBatches()`
 
 ### If I change `history-helpers.js` → affects:
+
 - `disposition_sync_v2.html` → `detectHistory()`, `formatHistoryForPrompt()`
 - `post_sales_disposition.html` → `detectHistory()`, `formatHistoryForPrompt()`
 
 ### If I change theme functions → affects:
+
 - `assets/js/lib/theme.js` — all 8 main pages
 - `login.html`, `pages/login.html`, `pages/campaign_generator.html` — inline duplicates
 
 ### If I change `BatchExporter` → affects:
+
 - `reattempt_filter.html` (prefix: `'reattempt'`)
 - `autongage_formatter.html` (prefix: `'formatter'`)
 
 ### If I change shared CSS → affects:
+
 - **per-tool CSS** changes only that tool
 - Changing a variable name in `:root` must be done in ALL 10 CSS files
 - The 3 standalone CSS files (index.css, login.css, campaign-generator.css) have independent variables
 
 ### If I change `docs/disposition.md` → affects:
+
 - `post_sales_disposition.html` — OUTPUT_SCHEMAS mirror this doc
 - `call_analysis_summary.html` — disposition lists
 - `dashboard.html` — DISPO_TO_THEME mapping
 
 ### If I change `docs/AN_format.md` → affects:
+
 - `autongage_formatter.html` — template definitions mirror this doc
 
 ### If I change `nav.html` → affects:
+
 - All 8 tool pages (nav is injected via fetch) — 1 source of truth
 
 ### If I change `worker/worker.js` or `server/proxy.js` gryd proxy routes → affects:
+
 - `login.html` / `pages/login.html` — login flow depends on `/gryd/login` endpoint
 - `config.js` — `grydEndpoint` must match
 
@@ -1476,49 +1515,49 @@ Errors during AI validation follow this hierarchy:
 
 Copy `config.example.js` to `config.js` and fill in secrets.
 
-| Setting | Default | Required | Notes |
-|---------|---------|----------|-------|
-| `grydEndpoint` | `"http://localhost:3456"` | Yes | Local proxy or CF Worker URL |
-| `grydModel` | `"gcp-gemini-3.1-flash-lite-preview"` | Yes | Gryd model identifier |
-| `grydSignupToken` | `""` | Yes | From team/gryd admin |
-| `useGrydLlm` | `true` | No | Always true (NVIDIA removed) |
-| `apiEndpoint` | (not in example) | Yes | Same as grydEndpoint usually |
-| `proxyHandshakeToken` | (not in example) | Yes | Matches server/.env HANDSHAKE_TOKEN |
-| `llmBatchSize` | `30` | No | Dashboard batch size |
-| `llmMaxConcurrent` | `5` | No | Dashboard concurrency |
-| `llmMaxRetries` | `1` | No | Retry count |
-| `llmRequestTimeoutMs` | `45000` | No | Dashboard timeout |
-| `llmPromptCharLimit` | `1200` | No | Dashboard prompt limit |
-| `llmMaxOutputTokens` | `1600` | No | Dashboard output limit |
-| `llmDispositionBatchSize` | `25` | No | Disposition batch size |
-| `llmDispositionMaxConcurrent` | `5` | No | Disposition concurrency |
-| `llmDispositionTimeoutMs` | `60000` | No | Disposition timeout |
-| `llmDispositionPromptCharLimit` | `2500` | No | Disposition prompt limit |
-| `llmDispositionMaxOutputTokens` | `1800` | No | Disposition output limit |
-| `corsProxyUrl` | `""` | No | Recording download proxy |
+| Setting                         | Default                         | Required | Notes                               |
+| ------------------------------- | ------------------------------- | -------- | ----------------------------------- |
+| `grydEndpoint`                  | `"http://localhost:3456"`       | Yes      | Local proxy or CF Worker URL        |
+| `grydModel`                     | `"databricks-gemini-3.5-flash"` | Yes      | Gryd model identifier               |
+| `grydSignupToken`               | `""`                            | Yes      | From team/gryd admin                |
+| `useGrydLlm`                    | `true`                          | No       | Always true (NVIDIA removed)        |
+| `apiEndpoint`                   | (not in example)                | Yes      | Same as grydEndpoint usually        |
+| `proxyHandshakeToken`           | (not in example)                | Yes      | Matches server/.env HANDSHAKE_TOKEN |
+| `llmBatchSize`                  | `30`                            | No       | Dashboard batch size                |
+| `llmMaxConcurrent`              | `5`                             | No       | Dashboard concurrency               |
+| `llmMaxRetries`                 | `1`                             | No       | Retry count                         |
+| `llmRequestTimeoutMs`           | `45000`                         | No       | Dashboard timeout                   |
+| `llmPromptCharLimit`            | `1200`                          | No       | Dashboard prompt limit              |
+| `llmMaxOutputTokens`            | `1600`                          | No       | Dashboard output limit              |
+| `llmDispositionBatchSize`       | `25`                            | No       | Disposition batch size              |
+| `llmDispositionMaxConcurrent`   | `5`                             | No       | Disposition concurrency             |
+| `llmDispositionTimeoutMs`       | `60000`                         | No       | Disposition timeout                 |
+| `llmDispositionPromptCharLimit` | `2500`                          | No       | Disposition prompt limit            |
+| `llmDispositionMaxOutputTokens` | `1800`                          | No       | Disposition output limit            |
+| `corsProxyUrl`                  | `""`                            | No       | Recording download proxy            |
 
 ### server/.env (GITIGNORED)
 
 Copy `server/.env.example` to `server/.env`.
 
-| Setting | Default | Required | Notes |
-|---------|---------|----------|-------|
-| `NVIDIA_API_KEY` | — | Yes | NVIDIA API key |
-| `PORT` | `3456` | No | Server port |
-| `HANDSHAKE_TOKEN` | — | Yes | Matches config.js proxyHandshakeToken |
-| `GRYD_MODEL` | `"gcp-gemini-3.1-flash-lite-preview"` | No | Gryd model |
-| `ALLOWED_ORIGINS` | `"http://localhost:5500,..."` | No | CORS origins |
-| `UPSTREAM_TIMEOUT_MS` | `90000` | No | Upstream timeout |
+| Setting               | Default                         | Required | Notes                                 |
+| --------------------- | ------------------------------- | -------- | ------------------------------------- |
+| `NVIDIA_API_KEY`      | —                               | Yes      | NVIDIA API key                        |
+| `PORT`                | `3456`                          | No       | Server port                           |
+| `HANDSHAKE_TOKEN`     | —                               | Yes      | Matches config.js proxyHandshakeToken |
+| `GRYD_MODEL`          | `"databricks-gemini-3.5-flash"` | No       | Gryd model                            |
+| `ALLOWED_ORIGINS`     | `"http://localhost:5500,..."`   | No       | CORS origins                          |
+| `UPSTREAM_TIMEOUT_MS` | `90000`                         | No       | Upstream timeout                      |
 
 ### Cloudflare Worker Env
 
 Set in Cloudflare dashboard:
 
-| Setting | Required | Notes |
-|---------|----------|-------|
-| `NVIDIA_API_KEY` | Yes | NVIDIA API key |
-| `HANDSHAKE_TOKEN` | Yes | Matches config.js |
-| `UPSTREAM_TIMEOUT_MS` | No | Default: 30000 |
+| Setting               | Required | Notes             |
+| --------------------- | -------- | ----------------- |
+| `NVIDIA_API_KEY`      | Yes      | NVIDIA API key    |
+| `HANDSHAKE_TOKEN`     | Yes      | Matches config.js |
+| `UPSTREAM_TIMEOUT_MS` | No       | Default: 30000    |
 
 ### Deployed Files (No Build Step)
 
@@ -1579,17 +1618,17 @@ python -m http.server 5500
 
 ### Migration Strategy
 
-| Aspect | Decision |
-|--------|----------|
-| **Router** | App Router (`app/`) |
-| **Rendering** | Client Components for tools, Server Components for landing page |
-| **API Routes** | Route Handlers (`app/api/`) replacing `server/proxy.js` |
-| **Auth** | Next.js Middleware + cookies (replacing sessionStorage/localStorage) |
-| **CSS** | CSS Modules per-page + `app/globals.css` (design system, finally centralized) |
-| **Shared JS libs** | ES modules in `lib/` — imported, not `window.*` globals |
-| **Static assets** | `public/` directory |
-| **Config** | `lib/config.ts` (typed) + `.env.local` for secrets |
-| **Vendor libs** | npm `xlsx`, `jszip`, `html2canvas`, `jspdf` |
+| Aspect             | Decision                                                                      |
+| ------------------ | ----------------------------------------------------------------------------- |
+| **Router**         | App Router (`app/`)                                                           |
+| **Rendering**      | Client Components for tools, Server Components for landing page               |
+| **API Routes**     | Route Handlers (`app/api/`) replacing `server/proxy.js`                       |
+| **Auth**           | Next.js Middleware + cookies (replacing sessionStorage/localStorage)          |
+| **CSS**            | CSS Modules per-page + `app/globals.css` (design system, finally centralized) |
+| **Shared JS libs** | ES modules in `lib/` — imported, not `window.*` globals                       |
+| **Static assets**  | `public/` directory                                                           |
+| **Config**         | `lib/config.ts` (typed) + `.env.local` for secrets                            |
+| **Vendor libs**    | npm `xlsx`, `jszip`, `html2canvas`, `jspdf`                                   |
 
 ### File Mapping: Current → Next.js
 
@@ -1626,7 +1665,7 @@ python -m http.server 5500
 | Current | Next.js Equivalent |
 |---------|-------------------|
 | `server/proxy.js` (POST /v1/chat/completions) | `app/api/chat/route.ts` |
-| `server/proxy.js` (POST /gryd/*) | `app/api/gryd/[...path]/route.ts` |
+| `server/proxy.js` (POST /gryd/\*) | `app/api/gryd/[...path]/route.ts` |
 | `server/proxy.js` (GET /session) | `app/api/session/route.ts` |
 | `server/proxy.js` (POST /gryd/login) | `app/api/gryd/login/route.ts` |
 | `server/proxy.js` (GET /health) | `app/api/health/route.ts` |
@@ -1635,6 +1674,7 @@ python -m http.server 5500
 ### CSS Migration: The Biggest Win
 
 The biggest improvement of migration is **centralizing the design system**:
+
 - 10 duplicated CSS files → 1 `globals.css` + 10 CSS Modules
 - Theme tokens defined ONCE in `globals.css` instead of 10 times
 - Per-page accent colors via CSS Module variables
@@ -1642,40 +1682,40 @@ The biggest improvement of migration is **centralizing the design system**:
 
 ### Auth Migration
 
-| Current | Next.js |
-|---------|---------|
+| Current                           | Next.js                      |
+| --------------------------------- | ---------------------------- |
 | `sessionStorage` + `localStorage` | Cookies (httpOnly for token) |
-| Inline `<script>` auth redirect | `middleware.ts` |
-| Two login page copies | Single `app/login/page.tsx` |
-| Redirect loop detection | Handled by middleware flow |
+| Inline `<script>` auth redirect   | `middleware.ts`              |
+| Two login page copies             | Single `app/login/page.tsx`  |
+| Redirect loop detection           | Handled by middleware flow   |
 
 ### Pattern Migration Reference
 
-| Old Pattern | New Pattern |
-|------------|-------------|
-| `window.runLlmBatches(...)` | `import { runLlmBatches } from '@/lib/ai/llm-batch-runner'` |
-| `window.JEJO_CONFIG.llmBatchSize` | `import { config } from '@/lib/config'` |
-| `document.getElementById('foo')` | `useRef<HTMLElement>(null)` |
-| `element.innerHTML = html` | JSX |
-| `onclick="handleClick()"` | `onClick={handleClick}` |
-| `fetch("../nav.html")` | `<Nav />` import |
-| `sessionStorage.getItem('gryd_token')` | `useAuth()` hook / `cookies()` |
-| `<link rel="stylesheet" href="...">` | `import styles from './page.module.css'` |
+| Old Pattern                            | New Pattern                                                 |
+| -------------------------------------- | ----------------------------------------------------------- |
+| `window.runLlmBatches(...)`            | `import { runLlmBatches } from '@/lib/ai/llm-batch-runner'` |
+| `window.JEJO_CONFIG.llmBatchSize`      | `import { config } from '@/lib/config'`                     |
+| `document.getElementById('foo')`       | `useRef<HTMLElement>(null)`                                 |
+| `element.innerHTML = html`             | JSX                                                         |
+| `onclick="handleClick()"`              | `onClick={handleClick}`                                     |
+| `fetch("../nav.html")`                 | `<Nav />` import                                            |
+| `sessionStorage.getItem('gryd_token')` | `useAuth()` hook / `cookies()`                              |
+| `<link rel="stylesheet" href="...">`   | `import styles from './page.module.css'`                    |
 
 ### Migration Phases
 
-| Phase | Scope | Hours |
-|-------|-------|-------|
-| 0 — Scaffold | Next.js setup, folders, deps, globals.css, layout, middleware | 1-2 |
-| 1 — Config/Auth/API | lib/config, useAuth hook, all API routes, login page | 3-4 |
-| 2 — Shared Components | Nav, ThemeToggle, ThemeProvider, StatusBar, etc. | 4-6 |
-| 3 — Landing + Campaign Gen | Easiest pages first | 4-6 |
-| 4 — Filter/Formatter/Call Sum | Medium complexity | 8-12 |
-| 5 — Recording Renamer | Medium with ZIP | 3-5 |
-| 6 — Dashboard | KPIs, charts, PDF, AI | 6-10 |
-| 7 — Pre/Post Sales Sync | Heaviest tools (~173 functions combined) | 16-24 |
-| 8 — Cleanup & Verify | Remove old files, build check | 3-5 |
-| **Total** | | **~48-74h** |
+| Phase                         | Scope                                                         | Hours       |
+| ----------------------------- | ------------------------------------------------------------- | ----------- |
+| 0 — Scaffold                  | Next.js setup, folders, deps, globals.css, layout, middleware | 1-2         |
+| 1 — Config/Auth/API           | lib/config, useAuth hook, all API routes, login page          | 3-4         |
+| 2 — Shared Components         | Nav, ThemeToggle, ThemeProvider, StatusBar, etc.              | 4-6         |
+| 3 — Landing + Campaign Gen    | Easiest pages first                                           | 4-6         |
+| 4 — Filter/Formatter/Call Sum | Medium complexity                                             | 8-12        |
+| 5 — Recording Renamer         | Medium with ZIP                                               | 3-5         |
+| 6 — Dashboard                 | KPIs, charts, PDF, AI                                         | 6-10        |
+| 7 — Pre/Post Sales Sync       | Heaviest tools (~173 functions combined)                      | 16-24       |
+| 8 — Cleanup & Verify          | Remove old files, build check                                 | 3-5         |
+| **Total**                     |                                                               | **~48-74h** |
 
 > **Incremental migration**: Old HTML files can coexist with Next.js routes using `next.config.ts` rewrites.
 > Migrate one tool at a time while others remain functional.
@@ -1685,6 +1725,7 @@ The biggest improvement of migration is **centralizing the design system**:
 ## Appendix: Key Data Types & Interfaces
 
 ### Row Object (from parseSheet)
+
 ```json
 {
   "__rowIndex": 5,
@@ -1697,6 +1738,7 @@ The biggest improvement of migration is **centralizing the design system**:
 ```
 
 ### Campaign Objective (campaign_generator)
+
 ```json
 {
   "id": "generateLead_9876543210",
@@ -1714,6 +1756,7 @@ The biggest improvement of migration is **centralizing the design system**:
 ```
 
 ### BatchExporter Store
+
 ```json
 {
   "jejo-ae-batch-export-reattempt": {
@@ -1734,6 +1777,7 @@ The biggest improvement of migration is **centralizing the design system**:
 ```
 
 ### LLM Batch Runner Options
+
 ```typescript
 {
   items: Array<any>,           // Data items to process

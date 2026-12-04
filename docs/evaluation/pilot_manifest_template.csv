@@ -1,0 +1,1 @@
+case_id,task_id,repo,split,annotation_status,gold_label,source_label,predicted_label,decision_state,model_says_source_wrong,raw_is_correct,row_index_valid,schema_valid,error_bucket,origin,dealership_group,language,campaign_type,campaign_sub_type,transcript_quality,call_status,rubric_version
