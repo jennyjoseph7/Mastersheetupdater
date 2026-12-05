@@ -16,7 +16,6 @@ import { classifyDisposition, isServiceBooked, isServiceCompleted, isNotInterest
 import { getOutputColumnsForDealer, buildSessionMap, buildQualityReport, scoreFileRole, evaluateFileRoles, get, formatDate, convertEpochToIST, parseAutoEngageDate, extractSessionData } from './quality-utils';
 import { buildDispoValidationPrompt, parseLlmResponse, hashStr } from './prompt-builder';
 import { runLlmBatches } from '@/lib/ai/llm-batch-runner';
-import { transcribeRecordingUrl, combineHistoryAndTranscript, isAllowedRecordingUrl } from '@/lib/audio/transcribe';
 import styles from './post-sales-sync.module.css';
 
 const DEALERSHIPS: Record<string, { name: string; workflow: string; mode: string; leadColumns: string[]; sessionColumns: string[] }> = {
@@ -72,11 +71,6 @@ export default function PostSalesSyncPage() {
 
   // AI validation state
   const aiProgress = useBatchProgress();
-
-  // Recording transcription state
-  const txProgress = useBatchProgress();
-  const txRunningRef = useRef(false);
-  const txAbortRef = useRef<AbortController | null>(null);
 
   // Sort state
   const [sortKey, setSortKey] = useState<string | null>(null);
@@ -719,76 +713,6 @@ export default function PostSalesSyncPage() {
     abortRef.current = null;
   }
 
-  function cancelTranscription() {
-    if (txAbortRef.current) txAbortRef.current.abort();
-    txProgress.abort('Transcription cancelled.');
-    txRunningRef.current = false;
-    txAbortRef.current = null;
-  }
-
-  async function transcribeRecordings(force = false) {
-    const baseRows = processedDataRef.current.length ? processedDataRef.current : processedData;
-    if (!baseRows.length || txRunningRef.current) return;
-
-    const targets: { index: number; url: string }[] = [];
-    for (let i = 0; i < baseRows.length; i++) {
-      const r = baseRows[i];
-      const url = (r.call_recording || '').trim();
-      if (!url || !isAllowedRecordingUrl(url)) continue;
-      if (!force && (r.recording_transcript || '').trim()) continue;
-      targets.push({ index: i, url });
-    }
-    if (!targets.length) {
-      setStatusMsg('No untranscribed HTTPS recordings found.');
-      setStatusType('warn');
-      return;
-    }
-
-    txRunningRef.current = true;
-    txProgress.begin(targets.length);
-    txProgress.setDone(0, 'Transcribing recordings…');
-    txAbortRef.current = new AbortController();
-    const signal = txAbortRef.current.signal;
-
-    let done = 0;
-    let okCount = 0;
-    let failCount = 0;
-    const nextRows = [...baseRows];
-
-    for (const t of targets) {
-      if (signal.aborted) break;
-      try {
-        const text = await transcribeRecordingUrl(t.url, {
-          signal,
-          force,
-          onModelStatus: (msg) => txProgress.setDone(done, msg),
-        });
-        if (text) {
-          nextRows[t.index] = { ...nextRows[t.index], recording_transcript: text };
-          okCount++;
-        }
-      } catch (err) {
-        if ((err as Error)?.name === 'AbortError' && signal.aborted) break;
-        failCount++;
-        log('Transcription failed for row', t.index, err);
-      }
-      done++;
-      processedDataRef.current = nextRows;
-      setProcessedData([...nextRows]);
-      txProgress.setDone(done, `Transcribed ${done}/${targets.length}…`);
-    }
-
-    txRunningRef.current = false;
-    txAbortRef.current = null;
-    if (!signal.aborted) {
-      txProgress.complete(
-        failCount > 0
-          ? `Transcription complete — ${okCount} transcribed, ${failCount} failed.`
-          : `Transcription complete — ${okCount} recording(s) transcribed.`
-      );
-    }
-  }
-
   function validateDispositionsWithLLM(force = false) {
     if (!processedData.length) return;
     if (aiValidationRef.current) return;
@@ -849,7 +773,7 @@ export default function PostSalesSyncPage() {
     for (let i = 0; i < processedData.length; i++) {
       const r = processedData[i];
       const summ = (r.session_summary || '').trim();
-      const hist = combineHistoryAndTranscript(r.session_history || '', r.recording_transcript || '');
+      const hist = (r.session_history || '').trim();
       const disp = (r.disposition_detail || r.disposition || '').trim();
       if ((r.session_status || '').trim().toLowerCase() === 'completed') {
         candidates.push({
@@ -1247,7 +1171,6 @@ export default function PostSalesSyncPage() {
               <>
                 <button className={`${styles.btn} ${styles['btn-success']}`} onClick={copyData} disabled={!canExport}>Copy Master Rows</button>
                 <button className={`${styles.btn} ${styles['btn-success']}`} onClick={exportToExcel} disabled={!canExport}>Export Excel</button>
-                <button className={`${styles.btn} ${styles['btn-secondary']}`} onClick={() => transcribeRecordings()} disabled={!processedData.some(r => (r.call_recording || '').trim())}>Transcribe Recordings</button>
                 <button className={`${styles.btn} ${styles['btn-secondary']}`} onClick={() => validateDispositionsWithLLM(aiValidated)} style={{ display: showResults ? '' : 'none' }}>{aiValidated ? 'Re-run AI' : 'Validate with AI'}</button>
                 <button className={`${styles.btn} ${styles['btn-secondary']}`} onClick={resetAll}>Reset</button>
               </>
@@ -1263,13 +1186,6 @@ export default function PostSalesSyncPage() {
           onRetry={() => validateDispositionsWithLLM(true)}
           onCancel={cancelAiValidation}
           retryLabel="↻ Re-run AI"
-        />
-        <BatchProgressBar
-          state={txProgress.state}
-          onDismiss={() => txProgress.reset()}
-          onRetry={() => transcribeRecordings(true)}
-          onCancel={cancelTranscription}
-          retryLabel="↻ Re-transcribe"
         />
 
         <section className={styles.resultsPanel || styles['results-panel']}>
@@ -1368,13 +1284,7 @@ export default function PostSalesSyncPage() {
                             if (col.key === 'phone_number') return <td key={col.key} className={styles['cell-phone']}>{esc(val)}</td>;
                             if (col.key === 'call_recording' && val) {
                               const href = safeRecordingHref(val);
-                              const tx = (r.recording_transcript || '').trim();
-                              return href ? (
-                                <td key={col.key}>
-                                  <a className={styles['cell-url']} href={href} target="_blank" rel="noopener noreferrer">Recording</a>
-                                  {tx && <span title={tx} style={{ marginLeft: '0.35rem', fontSize: '0.7rem', color: 'var(--success)', fontWeight: 600 }}>✓ Tx</span>}
-                                </td>
-                              ) : <td key={col.key}>{esc(val)}</td>;
+                              return href ? <td key={col.key}><a className={styles['cell-url']} href={href} target="_blank" rel="noopener noreferrer">Recording</a></td> : <td key={col.key}>{esc(val)}</td>;
                             }
                             if (col.key === 'updated_disposition' || ((dealerKey === 'fortune_toyota_wa' || dealerKey === 'perfect_rider_wa') && col.key === 'disposition' && r._ai_status)) {
                               const st = r._ai_status || '';

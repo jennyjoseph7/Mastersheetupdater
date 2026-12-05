@@ -11,7 +11,6 @@ import { useBatchProgress } from '@/hooks/useBatchProgress';
 import { readFileAsArrayBuffer, clean, esc, canonicalHeader, excelSafe, validateFileSync, colLetter } from '@/lib/data-pipeline';
 import { detectHistory, formatHistoryForPrompt } from '@/lib/ai/history-helpers';
 import { runLlmBatches } from '@/lib/ai/llm-batch-runner';
-import { transcribeRecordingUrl, combineHistoryAndTranscript, isAllowedRecordingUrl } from '@/lib/audio/transcribe';
 import * as XLSX from 'xlsx';
 import {
   DEALER_CONFIGS, COMMON_COLUMNS, BUSINESS_CONFIG,
@@ -68,11 +67,6 @@ export default function DispositionSyncV2Page() {
   const aiProgress = useBatchProgress();
   const aiValidationRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
-
-  // Recording transcription state
-  const txProgress = useBatchProgress();
-  const txRunningRef = useRef(false);
-  const txAbortRef = useRef<AbortController | null>(null);
 
   const dealerCfg = DEALER_CONFIGS[dealerKey] || DEALER_CONFIGS.default;
   const previewLimit = 200;
@@ -554,79 +548,11 @@ export default function DispositionSyncV2Page() {
     abortRef.current = null;
   }
 
-  function cancelTranscription() {
-    if (txAbortRef.current) txAbortRef.current.abort();
-    txProgress.abort('Transcription cancelled.');
-    txRunningRef.current = false;
-    txAbortRef.current = null;
-  }
-
-  async function transcribeRecordings(force = false) {
-    if (!processedData.length || txRunningRef.current) return;
-    const targets: { index: number; url: string }[] = [];
-    for (let i = 0; i < processedData.length; i++) {
-      const r = processedData[i];
-      const url = (r.recordings || '').trim();
-      if (!url || !isAllowedRecordingUrl(url)) continue;
-      if (!force && (r.recording_transcript || '').trim()) continue;
-      targets.push({ index: i, url });
-    }
-    if (!targets.length) {
-      setStatusMsg('No untranscribed HTTPS recordings found.');
-      setStatusType('warn');
-      return;
-    }
-
-    txRunningRef.current = true;
-    txProgress.begin(targets.length);
-    txProgress.setDone(0, 'Transcribing recordings…');
-    txAbortRef.current = new AbortController();
-    const signal = txAbortRef.current.signal;
-
-    let done = 0;
-    let okCount = 0;
-    let failCount = 0;
-    const nextRows = [...processedData];
-
-    for (const t of targets) {
-      if (signal.aborted) break;
-      try {
-        const text = await transcribeRecordingUrl(t.url, {
-          signal,
-          force,
-          onModelStatus: (msg) => txProgress.setDone(done, msg),
-        });
-        if (text) {
-          nextRows[t.index] = { ...nextRows[t.index], recording_transcript: text };
-          okCount++;
-        }
-      } catch (err) {
-        if ((err as Error)?.name === 'AbortError' && signal.aborted) break;
-        failCount++;
-        log('Transcription failed for row', t.index, err);
-      }
-      done++;
-      setProcessedData([...nextRows]);
-      txProgress.setDone(done, `Transcribed ${done}/${targets.length}…`);
-    }
-
-    txRunningRef.current = false;
-    txAbortRef.current = null;
-    if (!signal.aborted) {
-      txProgress.complete(
-        failCount > 0
-          ? `Transcription complete — ${okCount} transcribed, ${failCount} failed.`
-          : `Transcription complete — ${okCount} recording(s) transcribed.`
-      );
-    }
-  }
-
   function isAiCandidate(r: Record<string, string>): boolean {
-    // check both primary and session fallback columns so valid rows aren't dropped
+    // ponytail: check both primary and session fallback columns so valid rows aren't dropped
     const summ = (r.session_summary || r.summary || '').trim();
-    const tx = (r.recording_transcript || '').trim();
     const d = (r.disposition || r.disposition_detail || '').trim().toLowerCase();
-    return (!!(summ && summ !== 'No Response') || !!tx) && !!d && d !== 'no response';
+    return !!summ && summ !== 'No Response' && !!d && d !== 'no response';
   }
 
   function validateDispositionsWithLLM(force = false) {
@@ -647,7 +573,7 @@ export default function DispositionSyncV2Page() {
     for (let i = 0; i < processedData.length; i++) {
       const r = processedData[i];
       const summ = (r.session_summary || r.summary || '').trim();
-      const hist = combineHistoryAndTranscript(r.session_history || '', r.recording_transcript || '');
+      const hist = (r.session_history || '').trim();
       const disp = (r.disposition_detail || r.disposition || '').trim();
       if (isAiCandidate(r)) {
         candidates.push({
@@ -996,9 +922,6 @@ export default function DispositionSyncV2Page() {
               <>
                 <button className={`${styles.btn} ${styles['btn-success']}`} onClick={copyData}>Copy All Data</button>
                 <button className={`${styles.btn} ${styles['btn-success']}`} onClick={exportToExcel}>Export Excel</button>
-                <button className={`${styles.btn} ${styles['btn-secondary']}`} onClick={() => transcribeRecordings()} disabled={withRecording === 0}>
-                  Transcribe Recordings
-                </button>
                 <button className={`${styles.btn} ${styles['btn-secondary']}`} onClick={() => validateDispositionsWithLLM()}>
                   <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg> Validate with AI
                 </button>
@@ -1016,13 +939,6 @@ export default function DispositionSyncV2Page() {
           onRetry={() => validateDispositionsWithLLM(true)}
           onCancel={cancelAiValidation}
           retryLabel="↻ Re-run AI"
-        />
-        <BatchProgressBar
-          state={txProgress.state}
-          onDismiss={() => txProgress.reset()}
-          onRetry={() => transcribeRecordings(true)}
-          onCancel={cancelTranscription}
-          retryLabel="↻ Re-transcribe"
         />
 
         <section className={`${styles['results-panel'] || styles.resultsPanel || ''}`}>
@@ -1162,15 +1078,7 @@ export default function DispositionSyncV2Page() {
                             if (col.key === 'phone' || col.key === 'num_attempts') return <td key={col.key} className={styles['cell-phone']}>{esc(val)}</td>;
                             if (col.key === 'recordings' && val) {
                               const lower = val.toLowerCase();
-                              if (lower.startsWith('http://') || lower.startsWith('https://')) {
-                                const tx = (r.recording_transcript || '').trim();
-                                return (
-                                  <td key={col.key}>
-                                    <a className={styles['cell-url']} href={val} target="_blank" rel="noopener noreferrer">Recording</a>
-                                    {tx && <span title={tx} style={{ marginLeft: '0.35rem', fontSize: '0.7rem', color: 'var(--success)', fontWeight: 600 }}>✓ Tx</span>}
-                                  </td>
-                                );
-                              }
+                              if (lower.startsWith('http://') || lower.startsWith('https://')) return <td key={col.key}><a className={styles['cell-url']} href={val} target="_blank" rel="noopener noreferrer">Recording</a></td>;
                             }
                             if (col.key === 'updated_disposition' || col.key === 'manual_disposition_detail') {
                               const st = r._ai_status || '';

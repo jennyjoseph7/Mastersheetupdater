@@ -17,6 +17,8 @@ import {
   processKeerthiReport,
   exportKeerthiExcelWorkbook,
   formatCampaignSummaryMessage,
+  extractAvailableDates,
+  ddmmyyyyToIso,
   cleanString,
 } from './keerthi-report-utils';
 import styles from './keerthi-report.module.css';
@@ -37,6 +39,8 @@ export default function KeerthiReportPage() {
   const [dataset, setDataset] = useState<KeerthiReportDataset | null>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -90,6 +94,8 @@ export default function KeerthiReportPage() {
       setRawRows(parsedRows);
       setDetectedMeta(meta);
       setOverrideType(meta.type);
+      setFromDate('');
+      setToDate('');
 
       const generatedDataset = processKeerthiReport(parsedRows, meta, uploadedFile.name);
       setDataset(generatedDataset);
@@ -116,7 +122,7 @@ export default function KeerthiReportPage() {
       servicePlanName = 'Due / overdue service';
     } else if (newType === 'expiry') {
       displayName = 'Service Reminder - Expiry (Voice)';
-      servicePlanName = 'Service coupon expiry';
+      servicePlanName = 'Service Expiry';
     } else if (newType === 'checkup') {
       displayName = 'Check-up (WhatsApp)';
       servicePlanName = 'Check up';
@@ -133,7 +139,22 @@ export default function KeerthiReportPage() {
     };
 
     setDetectedMeta(updatedMeta);
-    const generated = processKeerthiReport(rawRows, updatedMeta, file.name);
+    const generated = processKeerthiReport(rawRows, updatedMeta, file.name, {
+      from: fromDate ? ddmmyyyyToIso(fromDate) : undefined,
+      to: toDate ? ddmmyyyyToIso(toDate) : undefined,
+    });
+    setDataset(generated);
+  }
+
+  function handleDateFilterChange(nextFrom: string, nextTo: string) {
+    setFromDate(nextFrom);
+    setToDate(nextTo);
+    if (!detectedMeta || rawRows.length === 0 || !file) return;
+
+    const generated = processKeerthiReport(rawRows, detectedMeta, file.name, {
+      from: nextFrom ? ddmmyyyyToIso(nextFrom) : undefined,
+      to: nextTo ? ddmmyyyyToIso(nextTo) : undefined,
+    });
     setDataset(generated);
   }
 
@@ -200,10 +221,17 @@ export default function KeerthiReportPage() {
     setRawRows([]);
     setDetectedMeta(null);
     setDataset(null);
+    setFromDate('');
+    setToDate('');
     setStatusMsg('');
     setStatusType('');
     if (fileInputRef.current) fileInputRef.current.value = '';
   }
+
+  const availableDates = useMemo(() => {
+    if (!detectedMeta || rawRows.length === 0) return [];
+    return extractAvailableDates(rawRows, detectedMeta);
+  }, [rawRows, detectedMeta]);
 
   const filteredLeads = useMemo(() => {
     if (!dataset) return [];
@@ -327,10 +355,68 @@ export default function KeerthiReportPage() {
                     }}
                   >
                     <option value="due_overdue">Due / Overdue (Voice)</option>
-                    <option value="expiry">Coupon Expiry (Voice)</option>
+                    <option value="expiry">Expiry (Voice)</option>
                     <option value="checkup">Check-up (WhatsApp)</option>
                     <option value="paid">Annual / Paid Service (WhatsApp)</option>
                   </select>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <label htmlFor="keerthi-from-date" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                    Call date from
+                  </label>
+                  <select
+                    id="keerthi-from-date"
+                    value={fromDate}
+                    onChange={e => handleDateFilterChange(e.target.value, toDate)}
+                    style={{
+                      background: 'var(--surface)',
+                      color: 'var(--text)',
+                      border: '1px solid var(--border)',
+                      borderRadius: '6px',
+                      padding: '0.25rem 0.5rem',
+                      fontSize: '0.8rem',
+                    }}
+                  >
+                    <option value="">All dates</option>
+                    {availableDates
+                      .filter(d => !toDate || ddmmyyyyToIso(d) <= ddmmyyyyToIso(toDate))
+                      .map(d => (
+                        <option key={d} value={d}>{d}</option>
+                      ))}
+                  </select>
+                  <label htmlFor="keerthi-to-date" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                    to
+                  </label>
+                  <select
+                    id="keerthi-to-date"
+                    value={toDate}
+                    onChange={e => handleDateFilterChange(fromDate, e.target.value)}
+                    style={{
+                      background: 'var(--surface)',
+                      color: 'var(--text)',
+                      border: '1px solid var(--border)',
+                      borderRadius: '6px',
+                      padding: '0.25rem 0.5rem',
+                      fontSize: '0.8rem',
+                    }}
+                  >
+                    <option value="">All dates</option>
+                    {availableDates
+                      .filter(d => !fromDate || ddmmyyyyToIso(d) >= ddmmyyyyToIso(fromDate))
+                      .map(d => (
+                        <option key={d} value={d}>{d}</option>
+                      ))}
+                  </select>
+                  {(fromDate || toDate) && (
+                    <button
+                      type="button"
+                      className={`${styles.btn} ${styles.btnOutline}`}
+                      style={{ padding: '0.25rem 0.6rem', fontSize: '0.78rem' }}
+                      onClick={() => handleDateFilterChange('', '')}
+                    >
+                      Clear dates
+                    </button>
+                  )}
                 </div>
               </div>
               <div className={styles.campaignInfo}>
@@ -345,7 +431,7 @@ export default function KeerthiReportPage() {
               <div className={styles.metricCard}>
                 <div className={styles.metricLabel}>Total Triggers</div>
                 <div className={styles.metricValue}>{dataset.totalTriggers}</div>
-                <div className={styles.metricSub}>{dataset.deliveredCount} Delivered ({Math.round((dataset.deliveredCount / dataset.totalTriggers) * 100)}%)</div>
+                <div className={styles.metricSub}>{dataset.deliveredCount} Delivered ({dataset.totalTriggers > 0 ? Math.round((dataset.deliveredCount / dataset.totalTriggers) * 100) : 0}%)</div>
               </div>
               <div className={styles.metricCard}>
                 <div className={styles.metricLabel}>Hot Leads (Converted)</div>

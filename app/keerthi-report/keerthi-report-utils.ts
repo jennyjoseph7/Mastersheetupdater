@@ -61,6 +61,11 @@ export interface CorrectionLogRow {
   correctionSource: string;
 }
 
+export interface DateFilterRange {
+  from?: string; // YYYY-MM-DD
+  to?: string;   // YYYY-MM-DD
+}
+
 export interface KeerthiReportDataset {
   meta: CampaignMeta;
   sourceFileName: string;
@@ -172,7 +177,7 @@ export function detectCampaignMeta(headers: string[], fileName: string): Campaig
     if (fnLower.includes('expiry') || fnLower.includes('coupon')) {
       type = 'expiry';
       displayName = 'Service Reminder - Expiry (Voice)';
-      servicePlanName = 'Service coupon expiry';
+      servicePlanName = 'Service Expiry';
     } else {
       type = 'due_overdue';
       displayName = 'Service Reminder - Due / Overdue (Voice)';
@@ -248,6 +253,34 @@ export function formatDateToDDMMYYYY(val: unknown): string {
   }
 
   return s;
+}
+
+/** Convert DD/MM/YYYY to YYYY-MM-DD for lexicographical range comparisons. */
+export function ddmmyyyyToIso(ddmmyyyy: string): string {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(ddmmyyyy.trim());
+  if (!m) return '';
+  return `${m[3]}-${m[2]}-${m[1]}`;
+}
+
+function getRowCallDate(row: Record<string, string>, isVoice: boolean): string {
+  const callDateRaw = isVoice
+    ? getField(row, ['CALL_DATE', 'call_date', 'call_data', 'date_call', 'date'])
+    : getField(row, ['Call_Date', 'call_date', 'call_data', 'date_call', 'date']);
+  return formatDateToDDMMYYYY(callDateRaw);
+}
+
+/** Return unique valid DD/MM/YYYY call dates from raw rows, sorted chronologically. */
+export function extractAvailableDates(
+  rawRows: Record<string, string>[],
+  meta: CampaignMeta
+): string[] {
+  const isVoice = meta.channel === 'voice';
+  const dates = new Set<string>();
+  for (const row of rawRows) {
+    const d = getRowCallDate(row, isVoice);
+    if (ddmmyyyyToIso(d)) dates.add(d);
+  }
+  return Array.from(dates).sort((a, b) => ddmmyyyyToIso(a).localeCompare(ddmmyyyyToIso(b)));
 }
 
 export function extractAppointmentDetailsFromSummary(summary: string): {
@@ -395,9 +428,11 @@ export function generateRecommendedAction(
 export function processKeerthiReport(
   rawRows: Record<string, string>[],
   meta: CampaignMeta,
-  fileName: string
+  fileName: string,
+  dateFilter?: DateFilterRange
 ): KeerthiReportDataset {
   const isVoice = meta.channel === 'voice';
+  const hasDateFilter = Boolean(dateFilter?.from || dateFilter?.to);
 
   // Corrections log
   const correctionsLog: CorrectionLogRow[] = [];
@@ -407,6 +442,17 @@ export function processKeerthiReport(
   const distinctDates = new Set<string>();
 
   for (const row of rawRows) {
+    const messageDate = getRowCallDate(row, isVoice);
+
+    if (hasDateFilter) {
+      const isoDate = ddmmyyyyToIso(messageDate);
+      if (!isoDate) continue;
+      if (dateFilter?.from && isoDate < dateFilter.from) continue;
+      if (dateFilter?.to && isoDate > dateFilter.to) continue;
+    }
+
+    if (messageDate) distinctDates.add(messageDate);
+
     const name = isVoice
       ? getField(row, ['PERSON_NAME', 'person_name', 'Full_Name', 'customer_name', 'name'])
       : getField(row, ['Full_Name', 'full_name', 'Name', 'person_name', 'customer_name']);
@@ -450,11 +496,6 @@ export function processKeerthiReport(
     const category = classifyLeadCategory(dispSlug);
 
     const summary = getField(row, ['SUMMARY', 'summary', 'Message / Reply Summary']);
-    const callDateRaw = isVoice
-      ? getField(row, ['CALL_DATE', 'call_date', 'date'])
-      : getField(row, ['Call_Date', 'call_date', 'date']);
-    const messageDate = formatDateToDDMMYYYY(callDateRaw);
-    if (messageDate) distinctDates.add(messageDate);
 
     const recordings = isVoice ? getField(row, ['RECORDINGS', 'recordings', 'recording']) : '';
     const outcome = isVoice ? getField(row, ['STATUS', 'status']) : getField(row, ['Outcome', 'outcome']);
