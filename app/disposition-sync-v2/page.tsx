@@ -118,14 +118,33 @@ export default function DispositionSyncV2Page() {
     });
   }
 
+  function isBetterFollowUpRow(candidate: Record<string, string>, current: Record<string, string>): boolean {
+    const candManual = Boolean(candidate.manual_disposition_detail?.trim() || candidate.updated_disposition?.trim());
+    const currManual = Boolean(current.manual_disposition_detail?.trim() || current.updated_disposition?.trim());
+    if (candManual !== currManual) return candManual;
+
+    const candTime = parseAutoEngageDate(candidate.call_date || '')?.getTime() || 0;
+    const currTime = parseAutoEngageDate(current.call_date || '')?.getTime() || 0;
+    if (candTime !== currTime) return candTime > currTime;
+
+    const candPri = getDispositionPriority(getEffectiveDisp(candidate));
+    const currPri = getDispositionPriority(getEffectiveDisp(current));
+    if (candPri !== currPri) return candPri > currPri;
+
+    return Boolean(candidate.summary?.trim()) && !current.summary?.trim();
+  }
+
   function dedupeByPhone(rows: Record<string, string>[]): Record<string, string>[] {
-    const seen = new Set<string>();
-    return rows.filter(r => {
-      const phone = r.phone || '';
-      if (!phone || seen.has(phone)) return false;
-      seen.add(phone);
-      return true;
-    });
+    const byPhone = new Map<string, Record<string, string>>();
+    for (const r of rows) {
+      const key = normalizePhone(r.phone || '') || (r.phone || '').trim();
+      if (!key) continue;
+      const existing = byPhone.get(key);
+      if (!existing || isBetterFollowUpRow(r, existing)) {
+        byPhone.set(key, r);
+      }
+    }
+    return Array.from(byPhone.values());
   }
 
   // ponytail: format date to DD/MM/YYYY for follow-up table
@@ -155,11 +174,8 @@ export default function DispositionSyncV2Page() {
 
   function isFollowUpOrConverted(r: Record<string, string>): boolean {
     const eff = getEffectiveDisp(r).toLowerCase();
-    const disp = (r.disposition || '').toLowerCase();
-    const conv = (r.conversion || '').toLowerCase();
-    return (
-      conv === 'yes' ||
-      disp === 'converted' ||
+    const hasOverride = Boolean(r.manual_disposition_detail?.trim() || r.updated_disposition?.trim());
+    const effMatch =
       eff.includes('converted') ||
       eff.includes('follow up') ||
       eff.includes('follow-up') ||
@@ -170,7 +186,15 @@ export default function DispositionSyncV2Page() {
       eff.includes('will decide later') ||
       eff.includes('pricing') ||
       eff.includes('price') ||
-      eff.includes('offer') ||
+      eff.includes('offer');
+    if (hasOverride) return effMatch;
+
+    const disp = (r.disposition || '').toLowerCase();
+    const conv = (r.conversion || '').toLowerCase();
+    return (
+      conv === 'yes' ||
+      disp === 'converted' ||
+      effMatch ||
       disp.includes('pricing') ||
       disp.includes('price') ||
       disp.includes('offer')
@@ -180,7 +204,7 @@ export default function DispositionSyncV2Page() {
   function extractFollowUpRows(data: Record<string, string>[]): Record<string, string>[] {
     return dedupeByPhone(data.filter(isFollowUpOrConverted)).map(r => ({
       phone: r.phone || '',
-      icre: '',
+      person_name: r.full_name || '',
       model: r.model || r.vehicle_model || '',
       disposition_detail: getEffectiveDisp(r),
       summary: r.summary || '',
@@ -474,7 +498,7 @@ export default function DispositionSyncV2Page() {
 
   async function copyFollowUpData() {
     if (!followUpRows.length) { setStatusMsg('No converted/follow-up rows to copy.'); setStatusType('warn'); return; }
-    const keys = ['phone', 'icre', 'model', 'disposition_detail', 'summary', 'call_date', 'location'];
+    const keys = ['phone', 'person_name', 'model', 'disposition_detail', 'summary', 'call_date', 'location'];
     const sorted = getSortedData(followUpRows);
     // ponytail: copy row content only (no headers) for direct spreadsheet paste
     const text = rowsToTsv(sorted, keys);
@@ -507,8 +531,8 @@ export default function DispositionSyncV2Page() {
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(dataRows), 'Output');
 
     if (followUpRows.length) {
-      const headers = ['Phone Number', 'ICRE', 'VEHICLE_MODEL', 'DISPOSITION_DETAILS', 'SUMMARY', 'CALL_DATE(DD/MM/YYYY)', 'LOCATION'];
-      const keys = ['phone', 'icre', 'model', 'disposition_detail', 'summary', 'call_date', 'location'];
+      const headers = ['Phone Number', 'PERSON_NAME', 'VEHICLE_MODEL', 'DISPOSITION_DETAILS', 'SUMMARY', 'CALL_DATE(DD/MM/YYYY)', 'LOCATION'];
+      const keys = ['phone', 'person_name', 'model', 'disposition_detail', 'summary', 'call_date', 'location'];
       const sorted = getSortedData(followUpRows);
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
         headers,
@@ -553,6 +577,18 @@ export default function DispositionSyncV2Page() {
     const summ = (r.session_summary || r.summary || '').trim();
     const d = (r.disposition || r.disposition_detail || '').trim().toLowerCase();
     return !!summ && summ !== 'No Response' && !!d && d !== 'no response';
+  }
+
+  function buildGrydHeaders() {
+    const getAuth = (k: string) => (typeof window !== 'undefined' ? (sessionStorage.getItem(k) || localStorage.getItem(k)) : '') || '';
+    const cfg = (typeof window !== 'undefined' ? (window as any).JEJO_CONFIG : null) || {};
+    return {
+      'X-GRYD-TOKEN': getAuth('gryd_token'),
+      'X-GRYD-SESSION-ID': getAuth('gryd_session_id'),
+      'X-GRYD-ENTERPRISE-ID': getAuth('gryd_enterprise_id') || 'autocrm',
+      'X-GRYD-SIGNUP-TOKEN': cfg.grydSignupToken || '',
+      'X-GRYD-APPLICATION-ID': 'autocrm',
+    };
   }
 
   function validateDispositionsWithLLM(force = false) {
@@ -646,16 +682,7 @@ export default function DispositionSyncV2Page() {
       buildPrompt: (batch, batchIndex) => {
         return buildPreSalesValidationPrompt(batch as any[], batchIndex, BATCH_SIZE);
       },
-      buildHeaders: () => {
-        const cfg = (typeof window !== 'undefined' ? (window as any).JEJO_CONFIG : null) || {};
-        return {
-          'X-GRYD-TOKEN': getAuth('gryd_token'),
-          'X-GRYD-SESSION-ID': getAuth('gryd_session_id'),
-          'X-GRYD-ENTERPRISE-ID': getAuth('gryd_enterprise_id') || 'autocrm',
-          'X-GRYD-SIGNUP-TOKEN': cfg.grydSignupToken || '',
-          'X-GRYD-APPLICATION-ID': 'autocrm',
-        };
-      },
+      buildHeaders: buildGrydHeaders,
       parseResponse: (text, batch, batchIndex) => {
         return parseLlmResponse(text, batchIndex, BATCH_SIZE);
       },
@@ -707,6 +734,131 @@ export default function DispositionSyncV2Page() {
       aiValidationRef.current = false;
       abortRef.current = null;
     }).catch((err) => {
+      aiProgress.abort('AI validation failed.');
+      aiValidationRef.current = false;
+      abortRef.current = null;
+    });
+  }
+
+  function validateFollowUpWithLLM() {
+    if (!followUpRows.length || aiValidationRef.current) return;
+    const getAuth = (k: string) => (typeof window !== 'undefined' ? (sessionStorage.getItem(k) || localStorage.getItem(k)) : '') || '';
+    if (!getAuth('gryd_token') || !getAuth('gryd_session_id')) {
+      setStatusMsg('Not signed in or session expired. Please log in again.');
+      setStatusType('warn');
+      return;
+    }
+
+    const byLeadId = new Map<string, Record<string, string>>();
+    const byPhone = new Map<string, Record<string, string>>();
+    for (const r of processedData) {
+      if (r.lead_id) byLeadId.set(r.lead_id, r);
+      const p = normalizePhone(r.phone || '') || (r.phone || '').trim();
+      if (p && !byPhone.has(p)) byPhone.set(p, r);
+    }
+
+    const candidates: { fuIndex: number; leadId: string; phoneKey: string; summary: string; history: string; currentDisp: string; model: string; outcome: string; callDuration: string; leadSource: string }[] = [];
+    followUpRows.forEach((fu, fuIndex) => {
+      const pKey = normalizePhone(fu.phone || '') || (fu.phone || '').trim();
+      const src = (fu.lead_id && byLeadId.get(fu.lead_id)) || (pKey && byPhone.get(pKey)) || undefined;
+      const summ = (src?.session_summary || fu.summary || '').trim();
+      const disp = (fu.disposition_detail || '').trim();
+      if (!summ || summ === 'No Response' || !disp || disp.toLowerCase() === 'no response') return;
+      candidates.push({
+        fuIndex,
+        leadId: fu.lead_id || '',
+        phoneKey: pKey,
+        summary: summ,
+        history: (src?.session_history || '').trim(),
+        currentDisp: disp,
+        model: fu.model || src?.model || '',
+        outcome: src?.outcome || '',
+        callDuration: src?.call_duration || '',
+        leadSource: src?.lead_source || '',
+      });
+    });
+
+    if (!candidates.length) {
+      setStatusMsg('No converted/follow-up rows with summaries to validate.');
+      setStatusType('warn');
+      return;
+    }
+
+    aiValidationRef.current = true;
+    aiProgress.begin(candidates.length);
+    aiProgress.setDone(0, 'AI validating converted & follow-up leads…');
+
+    abortRef.current = new AbortController();
+    const abortController = abortRef.current;
+    const BATCH_SIZE = 8;
+
+    runLlmBatches({
+      items: candidates,
+      batchSize: BATCH_SIZE,
+      maxConcurrent: 4,
+      minGapMs: 100,
+      maxRetries: 2,
+      requestTimeoutMs: 90000,
+      buildPrompt: (batch, batchIndex) => buildPreSalesValidationPrompt(batch as any[], batchIndex, BATCH_SIZE),
+      buildHeaders: buildGrydHeaders,
+      parseResponse: (text, _batch, batchIndex) => parseLlmResponse(text, batchIndex, BATCH_SIZE),
+      onProgress: (done, _total, message) => aiProgress.setDone(done, message),
+      signal: abortController.signal,
+    }).then((result) => {
+      if (result.aborted || !aiValidationRef.current) {
+        aiProgress.abort('AI validation cancelled.');
+        aiValidationRef.current = false;
+        abortRef.current = null;
+        return;
+      }
+
+      const dispCorrections = new Map<number, string>();
+      const showroomUpdates = new Map<number, string>();
+      const leadDispById = new Map<string, string>();
+      const leadDispByPhone = new Map<string, string>();
+
+      candidates.forEach((c, ri) => {
+        const dec = result.results.get(ri) as any;
+        if (dec && dec.isCorrect === false && dec.correctedDisposition) {
+          dispCorrections.set(c.fuIndex, dec.correctedDisposition);
+          if (c.leadId) leadDispById.set(c.leadId, dec.correctedDisposition);
+          if (c.phoneKey) leadDispByPhone.set(c.phoneKey, dec.correctedDisposition);
+        }
+        if (dec && dec.preferredShowroom) {
+          showroomUpdates.set(c.fuIndex, dec.preferredShowroom);
+        }
+      });
+
+      if (dispCorrections.size > 0 || showroomUpdates.size > 0) {
+        setFollowUpRows(prev => prev.map((row, idx) => {
+          const nextDisp = dispCorrections.get(idx);
+          const nextLoc = showroomUpdates.get(idx);
+          if (!nextDisp && !nextLoc) return row;
+          return {
+            ...row,
+            ...(nextDisp ? { disposition_detail: nextDisp } : {}),
+            ...(nextLoc && !row.location ? { location: nextLoc } : {}),
+          };
+        }));
+      }
+
+      if (leadDispById.size > 0 || leadDispByPhone.size > 0) {
+        setProcessedData(prev => prev.map(r => {
+          const pKey = normalizePhone(r.phone || '') || (r.phone || '').trim();
+          const corr = (r.lead_id && leadDispById.get(r.lead_id)) || (pKey && leadDispByPhone.get(pKey));
+          if (!corr) return r;
+          return { ...r, updated_disposition: corr, manual_disposition_detail: corr, _ai_status: 'corrected' };
+        }));
+      }
+
+      const correctedCount = dispCorrections.size;
+      if (correctedCount > 0) aiProgress.markCorrected(correctedCount);
+      aiProgress.complete(correctedCount > 0
+        ? `Follow-up AI validation complete — ${correctedCount} disposition(s) updated.`
+        : 'Follow-up AI validation complete — all dispositions appear correct.');
+      aiValidationRef.current = false;
+      abortRef.current = null;
+    }).catch(() => {
       aiProgress.abort('AI validation failed.');
       aiValidationRef.current = false;
       abortRef.current = null;
@@ -1120,19 +1272,27 @@ export default function DispositionSyncV2Page() {
                           {showAllRows ? `Show first ${previewLimit}` : `Show all ${followUpRows.length}`}
                         </button>
                       )}
+                      <button
+                        className={`${styles.btn} ${styles['btn-secondary']}`}
+                        onClick={validateFollowUpWithLLM}
+                        disabled={aiProgress.state.show && !aiProgress.state.completed && !aiProgress.state.aborted}
+                        style={{ padding: '0.25rem 0.6rem', fontSize: '0.75rem', height: 'auto' }}
+                      >
+                        {aiProgress.state.show && !aiProgress.state.completed && !aiProgress.state.aborted ? 'Validating…' : 'Validate with AI'}
+                      </button>
                       <button className={`${styles.btn} ${styles['btn-primary']}`} onClick={copyFollowUpData} style={{ padding: '0.25rem 0.6rem', fontSize: '0.75rem', height: 'auto' }}>Copy Converted & Follow-up</button>
                     </div>
                   </div>
                   <div className={styles['table-scroll']}>
                     <table>
                       <thead><tr>
-                        <th>Phone Number</th><th>ICRE</th><th>VEHICLE_MODEL</th><th>DISPOSITION_DETAILS</th><th>SUMMARY</th><th>CALL_DATE(DD/MM/YYYY)</th><th>LOCATION</th>
+                        <th>Phone Number</th><th>PERSON_NAME</th><th>VEHICLE_MODEL</th><th>DISPOSITION_DETAILS</th><th>SUMMARY</th><th>CALL_DATE(DD/MM/YYYY)</th><th>LOCATION</th>
                       </tr></thead>
                       <tbody>
                         {(showAllRows ? followUpRows : followUpRows.slice(0, previewLimit)).map((r, i) => (
                           <tr key={i}>
                             <td className={styles['cell-phone']}>{esc(r.phone)}</td>
-                            <td>{esc(r.icre)}</td>
+                            <td>{esc(r.person_name)}</td>
                             <td>{esc(r.model)}</td>
                             <td>{esc(r.disposition_detail)}</td>
                             <td title={r.summary} style={{maxWidth:'220px',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',cursor:'help'}}>{esc(r.summary)}</td>
