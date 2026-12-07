@@ -60,6 +60,8 @@ export async function runLlmBatches(opts: LlmBatchOptions): Promise<LlmBatchResu
   
   let nextBatchIndex = 0;
   let activeWorkers = 0;
+  let completedItems = 0;
+  let completedBatches = 0;
   
   async function worker() {
     activeWorkers++;
@@ -77,7 +79,9 @@ export async function runLlmBatches(opts: LlmBatchOptions): Promise<LlmBatchResu
       const cacheKey = getCacheKey ? getCacheKey(batch) : null;
       if (cacheKey && cache.has(cacheKey)) {
         results.set(start, cache.get(cacheKey)!);
-        onProgress?.(end, items.length, 'Cache hit', Math.round((end / items.length) * 100));
+        completedItems += batch.length;
+        completedBatches++;
+        onProgress?.(completedItems, items.length, 'Cache hit', Math.round((completedItems / items.length) * 100));
         continue;
       }
       
@@ -176,8 +180,16 @@ export async function runLlmBatches(opts: LlmBatchOptions): Promise<LlmBatchResu
         }
       }
       
-      if (!success && !aborted) { failedBatches.push(batchIndex); onProgress?.(end, items.length, `Batch ${batchIndex + 1} failed`, Math.round((end / items.length) * 100)); }
-      else if (success) { onProgress?.(end, items.length, `Batch ${batchIndex + 1}/${totalBatches}`, Math.round((end / items.length) * 100)); }
+      if (!success && !aborted) {
+        failedBatches.push(batchIndex);
+        completedItems += batch.length;
+        completedBatches++;
+        onProgress?.(completedItems, items.length, `Batch ${completedBatches}/${totalBatches} failed`, Math.round((completedItems / items.length) * 100));
+      } else if (success) {
+        completedItems += batch.length;
+        completedBatches++;
+        onProgress?.(completedItems, items.length, `Batch ${completedBatches}/${totalBatches}`, Math.round((completedItems / items.length) * 100));
+      }
     }
     activeWorkers--;
   }

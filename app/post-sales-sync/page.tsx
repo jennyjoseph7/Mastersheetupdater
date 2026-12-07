@@ -847,9 +847,9 @@ export default function PostSalesSyncPage() {
     runLlmBatches({
       items: candidates,
       batchSize: BATCH_SIZE,
-      maxConcurrent: 1,
-      minGapMs: 500,
-      maxRetries: 1,
+      maxConcurrent: 4,
+      minGapMs: 100,
+      maxRetries: 2,
       requestTimeoutMs: 120000,
       buildPrompt: (batch, batchIndex) => {
         const prompt = buildDispoValidationPrompt(

@@ -601,7 +601,7 @@ export default function DispositionSyncV2Page() {
 
     abortRef.current = new AbortController();
     const abortController = abortRef.current;
-    const BATCH_SIZE = 6;
+    const BATCH_SIZE = 8;
 
     // Cache check
     const cacheInput = candidates.map(c => `${c.summary}||${c.history}||${c.currentDisp}||${c.model}||${c.outcome}||${c.callDuration}||${c.leadSource}`).join('|');
@@ -639,9 +639,9 @@ export default function DispositionSyncV2Page() {
     runLlmBatches({
       items: candidates,
       batchSize: BATCH_SIZE,
-      maxConcurrent: 1,
-      minGapMs: 500,
-      maxRetries: 1,
+      maxConcurrent: 4,
+      minGapMs: 100,
+      maxRetries: 2,
       requestTimeoutMs: 90000,
       buildPrompt: (batch, batchIndex) => {
         return buildPreSalesValidationPrompt(batch as any[], batchIndex, BATCH_SIZE);
