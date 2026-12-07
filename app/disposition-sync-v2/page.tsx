@@ -44,6 +44,7 @@ export default function DispositionSyncV2Page() {
   const [processedData, setProcessedData] = useState<Record<string, string>[]>([]);
   const [qualityReport, setQualityReport] = useState<any>(null);
   const [followUpRows, setFollowUpRows] = useState<Record<string, string>[]>([]);
+  const [followUpAiMsg, setFollowUpAiMsg] = useState('');
   const [statusMsg, setStatusMsg] = useState('');
   const [statusType, setStatusType] = useState('');
   const [showResults, setShowResults] = useState(false);
@@ -474,6 +475,7 @@ export default function DispositionSyncV2Page() {
       // Converted and Follow-up leads (deduplicated by phone)
       const fuRows = extractFollowUpRows(output);
       setFollowUpRows(fuRows);
+      setFollowUpAiMsg('');
 
       setShowResults(true);
       setPillStep(4);
@@ -550,6 +552,7 @@ export default function DispositionSyncV2Page() {
     setToDate('');
     setProcessedData([]); setQualityReport(null);
     setFollowUpRows([]);
+    setFollowUpAiMsg('');
     setShowResults(false); aiProgress.reset();
     setSortKey(null); setSortDir(null);
     setFile1Status('Drag & drop or click to browse');
@@ -829,16 +832,26 @@ export default function DispositionSyncV2Page() {
         }
       });
 
+      let removedCount = 0;
+      let updatedCount = 0;
+      dispCorrections.forEach(nextDisp => {
+        if (isFollowUpOrConverted({ manual_disposition_detail: nextDisp })) updatedCount++;
+        else removedCount++;
+      });
+
       if (dispCorrections.size > 0 || showroomUpdates.size > 0) {
-        setFollowUpRows(prev => prev.map((row, idx) => {
+        setFollowUpRows(prev => prev.flatMap((row, idx) => {
           const nextDisp = dispCorrections.get(idx);
           const nextLoc = showroomUpdates.get(idx);
-          if (!nextDisp && !nextLoc) return row;
-          return {
+          if (nextDisp && !isFollowUpOrConverted({ manual_disposition_detail: nextDisp })) {
+            return [];
+          }
+          if (!nextDisp && !nextLoc) return [row];
+          return [{
             ...row,
             ...(nextDisp ? { disposition_detail: nextDisp } : {}),
             ...(nextLoc && !row.location ? { location: nextLoc } : {}),
-          };
+          }];
         }));
       }
 
@@ -852,10 +865,12 @@ export default function DispositionSyncV2Page() {
       }
 
       const correctedCount = dispCorrections.size;
+      const summaryText = correctedCount > 0
+        ? `AI checked ${candidates.length}: ${correctedCount} corrected (${removedCount} removed, ${updatedCount} updated)`
+        : `AI checked ${candidates.length}: all dispositions correct`;
+      setFollowUpAiMsg(summaryText);
       if (correctedCount > 0) aiProgress.markCorrected(correctedCount);
-      aiProgress.complete(correctedCount > 0
-        ? `Follow-up AI validation complete — ${correctedCount} disposition(s) updated.`
-        : 'Follow-up AI validation complete — all dispositions appear correct.');
+      aiProgress.complete(summaryText);
       aiValidationRef.current = false;
       abortRef.current = null;
     }).catch(() => {
@@ -1260,6 +1275,7 @@ export default function DispositionSyncV2Page() {
                           : (followUpRows.length > previewLimit
                               ? `Showing first ${previewLimit} of ${followUpRows.length} rows`
                               : `${followUpRows.length} rows`)}
+                        {followUpAiMsg && <span style={{ marginLeft: '0.6rem', color: 'var(--accent)' }}>• {followUpAiMsg}</span>}
                       </div>
                     </div>
                     <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
