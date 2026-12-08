@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-07T13:58:59.347Z",
+  "generatedAt": "2026-12-08T14:46:21.032Z",
   "totalRawBrands": 33,
   "totalUniqueBrands": 30,
-  "totalVehicles": 101,
-  "totalReports": 179,
+  "totalVehicles": 100,
+  "totalReports": 178,
   "brands": [
     {
       "brand": "Volkswagen",
@@ -34,7 +34,7 @@
       "market": "US-4W",
       "nonAutomotive": false,
       "count": 0,
-      "reportCount": 3,
+      "reportCount": 4,
       "status": "news_only"
     },
     {
@@ -74,7 +74,7 @@
       "market": "IN-4W",
       "nonAutomotive": false,
       "count": 6,
-      "reportCount": 8,
+      "reportCount": 7,
       "status": "launches_found"
     },
     {
@@ -90,15 +90,15 @@
       "market": "IN-4W",
       "nonAutomotive": false,
       "count": 8,
-      "reportCount": 7,
+      "reportCount": 6,
       "status": "launches_found"
     },
     {
       "brand": "Mahindra",
       "market": "IN-4W",
       "nonAutomotive": false,
-      "count": 11,
-      "reportCount": 8,
+      "count": 10,
+      "reportCount": 6,
       "status": "launches_found"
     },
     {
@@ -106,7 +106,7 @@
       "market": "IN-4W",
       "nonAutomotive": false,
       "count": 2,
-      "reportCount": 6,
+      "reportCount": 7,
       "status": "launches_found"
     },
     {
@@ -122,7 +122,7 @@
       "market": "IN-4W",
       "nonAutomotive": false,
       "count": 2,
-      "reportCount": 5,
+      "reportCount": 4,
       "status": "launches_found"
     },
     {
@@ -241,7 +241,7 @@
       "market": "IN-CE",
       "nonAutomotive": false,
       "count": 0,
-      "reportCount": 4,
+      "reportCount": 6,
       "status": "news_only"
     }
   ],
@@ -256,18 +256,6 @@
       "dateType": "expected",
       "source": "BikeDekho",
       "sourceUrl": "https://www.bikedekho.com/triumph/trident-800",
-      "confidence": "exact_date"
-    },
-    {
-      "brand": "Mahindra",
-      "market": "IN-4W",
-      "vehicleModel": "XEV 9e STILUXE",
-      "modelYear": 2026,
-      "launchDate": "2026-12-08",
-      "launchMonth": "2026-12",
-      "dateType": "expected",
-      "source": "CarDekho",
-      "sourceUrl": "https://www.cardekho.com/mahindra/xev-9e-stiluxe",
       "confidence": "exact_date"
     },
     {
@@ -963,17 +951,6 @@
       "sourceUrl": "https://www.carwale.com/citroen-cars/new-c5-aircross/"
     },
     {
-      "brand": "Hyundai Motor India",
-      "market": "IN-4W",
-      "vehicleModel": "New Santa Fe",
-      "modelYear": 2027,
-      "launchDate": "2027-06-30",
-      "launchMonth": "2027-06",
-      "dateType": "expected",
-      "source": "CarWale",
-      "sourceUrl": "https://www.carwale.com/hyundai-cars/new-santa-fe/"
-    },
-    {
       "brand": "KIA",
       "market": "IN-4W",
       "vehicleModel": "Carnival",
@@ -1238,6 +1215,17 @@
       "sourceUrl": "https://www.carwale.com/citroen-cars/basalt-ev/"
     },
     {
+      "brand": "Hyundai Motor India",
+      "market": "IN-4W",
+      "vehicleModel": "Ioniq 9",
+      "modelYear": 2027,
+      "launchDate": "2027-12-31",
+      "launchMonth": "2027-12",
+      "dateType": "expected",
+      "source": "CarWale",
+      "sourceUrl": "https://www.carwale.com/hyundai-cars/ioniq-9/"
+    },
+    {
       "brand": "Maruti Suzuki Arena",
       "market": "IN-4W",
       "vehicleModel": "Grand Vitara",
@@ -1383,31 +1371,31 @@
   ],
   "reports": [
     {
-      "brand": "Toyota Kirloskar Motor",
+      "brand": "KIA",
       "market": "IN-4W",
-      "headline": "New-Generation Toyota Fortuner Launch Date, Expected Price, Specs",
-      "publishedAt": "2026-12-07T12:47:47.000Z",
-      "publisher": "MotorOctane",
+      "headline": "Kia Launching 2 New Hybrid Cars In 2027 – What to Expect?",
+      "publishedAt": "2026-12-08T02:44:55.000Z",
+      "publisher": "CarLelo",
       "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE02LWtQNmN4ZmRCTWkybjhBZG13c010cjBGV2xjVkNNV1Vjc1lVWTV3MndTX0lPeElmRzRjQU9nUU5Rb3A4dVRIMllRZkdYSE9C?oc=5"
+      "sourceUrl": "https://news.google.com/rss/articles/CBMid0FVX3lxTE91OGVZQ05FSTVvNC1QbnZTaHBVcW5GWjNHblM2RzVHeFlTVUpFcmV1WWEyMnBXVE56bDhDcUxXaWlZeXhrRmRnNmpFMjhsa21wYml3VVU0ck9pZ1pJNy0tYjBkMDRKTHNtWDlUMndHOExZYkFtQlQw?oc=5"
     },
     {
-      "brand": "Tata Motors",
+      "brand": "Nissan",
       "market": "IN-4W",
-      "headline": "Tata EV Discounts Dec 2026 Up To Rs 3.35 Lakh &#8211; Harrier, Punch, Nexon, Sierra, Curvv",
-      "publishedAt": "2026-12-07T10:15:19.000Z",
-      "publisher": "RushLane",
-      "source": "RushLane",
-      "sourceUrl": "https://www.rushlane.com/tata-ev-discounts-dec-2026-up-to-rs-3-35-lakh-harrier-punch-nexon-sierra-curvv-12562973.html"
+      "headline": "Camo’d Next-Gen Nissan Skyline Prototype Teased at NISMO Fest",
+      "publishedAt": "2026-12-07T16:34:01.000Z",
+      "publisher": "Car and Driver",
+      "source": "Car and Driver",
+      "sourceUrl": "https://www.caranddriver.com/news/a74629663/nissan-skyline-sedan-prototype-teased/"
     },
     {
-      "brand": "Mahindra",
+      "brand": "Honda Cars India",
       "market": "IN-4W",
-      "headline": "Mahindra XEV 9e Stiluxe Launch Tomorrow &#8211; Style Meets Luxury, New Interiors",
-      "publishedAt": "2026-12-07T10:10:22.000Z",
-      "publisher": "RushLane",
-      "source": "RushLane",
-      "sourceUrl": "https://www.rushlane.com/mahindra-xev-9e-stiluxe-launch-tomorrow-style-meets-luxury-12562972.html"
+      "headline": "2027 Honda CR-V Hybrid",
+      "publishedAt": "2026-12-07T14:03:39.000Z",
+      "publisher": "Car and Driver",
+      "source": "Car and Driver",
+      "sourceUrl": "https://www.caranddriver.com/honda/cr-v-hybrid"
     },
     {
       "brand": "Tata Motors",
@@ -1417,24 +1405,6 @@
       "publisher": "CarLelo",
       "source": "Google News",
       "sourceUrl": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQY1gxdGEzck1VaXM1eWp1Q1Q2LWJVV1g4WlQ3bGlHWVVULVJINDQxOEJaeUM0MVhUS3NaRlVaUWl2WVh1OFotcC1zNWtHMDZkTGNpQTQxcU1uMlBKYjYyb2VFUlVjckF3TlJrNnR1My1VbVRHcEplbDdpdnU2bXBZWGZZQXJnbzFEcnc?oc=5"
-    },
-    {
-      "brand": "KIA",
-      "market": "IN-4W",
-      "headline": "2027 Kia EV5 Facelift Spied &#8211; Inspired By Seltos China Spec Interiors",
-      "publishedAt": "2026-12-07T07:10:58.000Z",
-      "publisher": "RushLane",
-      "source": "RushLane",
-      "sourceUrl": "https://www.rushlane.com/2027-kia-ev5-facelift-spied-inspired-by-seltos-china-spec-interiors-12562945.html"
-    },
-    {
-      "brand": "Mahindra",
-      "market": "IN-4W",
-      "headline": "New Mahindra Compact SUV Based On Vision.S To Arrive In 2027",
-      "publishedAt": "2026-12-07T07:00:01.000Z",
-      "publisher": "GaadiWaadi",
-      "source": "GaadiWaadi",
-      "sourceUrl": "https://gaadiwaadi.com/new-mahindra-compact-suv-based-on-vision-s-to-arrive-in-2027/"
     },
     {
       "brand": "MG",
@@ -1467,19 +1437,19 @@
       "brand": "JCB India Limited",
       "market": "IN-CE",
       "headline": "JCB India Launches New 230XT LC Excavator",
+      "publishedAt": "2026-12-04T06:50:28.000Z",
+      "publisher": "Motorindia",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMif0FVX3lxTE02QVV3ZldqWkE5a0VXM3JjQ0FvSEpLN1piY19VWVIzYWtWak5QV2w5VjJQZEplcXRkOF96b0w1UEVteWdvWnU2b2ItVG8yWUZUQTRlVFhFbmYwQkYza1RnZVI0a0d5Y2Nva0l5bnNKT1M2eTBFdHM5MHJiWGJBY1U?oc=5"
+    },
+    {
+      "brand": "JCB India Limited",
+      "market": "IN-CE",
+      "headline": "JCB India Launches New 230XT LC Excavator",
       "publishedAt": "2026-12-04T06:46:13.000Z",
       "publisher": "Motorindia",
       "source": "Motorindia",
       "sourceUrl": "https://www.motorindiaonline.in/jcb-india-launches-new-230xt-lc-excavator/"
-    },
-    {
-      "brand": "Toyota USA",
-      "market": "US-4W",
-      "headline": "Why The Toyota Fortuner's Global Unveil Got Delayed: New Timeline Revealed",
-      "publishedAt": "2026-12-04T01:56:31.000Z",
-      "publisher": "Cartoq",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNQ3QxU3VtZE5JMWtrbEM0TmJqb3luWlk5Ni1ubjdWc0FGU2NDc3RBQTdHTXVzd2hvRWhxRWlVQ3ZTOGlCSzRZc0k1RlBPOHBPOHhEbXNHTXlVRW1CbXA5YlRoVFpWaldYSlltOTNZMm4yTFpUMFNrRk9YRkhuVVA2SVBOS3dOVTYtVkJEVlBn?oc=5"
     },
     {
       "brand": "Hyundai Motor America",
@@ -1518,22 +1488,13 @@
       "sourceUrl": "https://www.caranddriver.com/kia/seltos-hybrid"
     },
     {
-      "brand": "Honda Cars India",
-      "market": "IN-4W",
-      "headline": "2027 Honda Accord Adds LX Hybrid, Lowering Hybrid Entry Price to $32K",
-      "publishedAt": "2026-12-03T15:52:26.000Z",
-      "publisher": "Car and Driver",
-      "source": "Car and Driver",
-      "sourceUrl": "https://www.caranddriver.com/news/a74601091/2027-honda-accord-hybrid-pricing-details/"
-    },
-    {
-      "brand": "Volkswagen",
-      "market": "IN-4W",
-      "headline": "2027 Volkswagen Virtus Facelift Launch Within 5 Days - Production Begins",
-      "publishedAt": "2026-12-03T08:09:29.000Z",
-      "publisher": "CarLelo",
+      "brand": "JCB India Limited",
+      "market": "IN-CE",
+      "headline": "JCB India Launches 23-Tonne 230XT LC Excavator",
+      "publishedAt": "2026-12-03T15:20:55.000Z",
+      "publisher": "Global Agriculture",
       "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPajJFTy1NYi01Zm92MWVveEJDQnVCT1hubkVBbEpQc1F5clBQaUw3M1FEaGxXWGlMcktoamx1Qlp5YlNPNFNNNkFQVHJjeE1rVUdpNG9kenlMcE5TeHRoeURhc3kwT3NUZEZDVDVTUzhGSWxOdnNUTkRRTGtleHBXcTVVUEFJUkphZmtDdVNkc0pOTGhRVGJvQVpMM2ZxTnNC?oc=5"
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPWW5lbzdGenhURGZ6SDJtaFVld2JxX3RyM1daaHJuQVZzUDI5cEE5SmlkR29faUxpVGVwVFNrQm81OE5ZTzlFZ0FvUDZfaUgxOWxqdkc1eGlnTDNpcG9SbXRKSVhRb0tNdVhMVzgxNUtpb09hcnBnWTBiMnVKM0hURUR5SXk3clJadWs4N25HUEh3LTE0X01ZbVltdlJyR010X2tLUHZJdWtVV3M?oc=5"
     },
     {
       "brand": "Volkswagen",
@@ -1554,24 +1515,6 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPTDF4UFdYV1FPdkF2WnBTbzlTd0N2Qk56Mmtqc00yb01PZWVTUjNQVVZQTHdUblAxbHkwWWFnaW92YlNlMHNLa2JiMVZmdklYT2s4QUZUb1pmUjZMNmhOU0o3RHNlallPYzRXd191OGJYSnlaT0ZidksyQWg5a051alRSdmRadTFUc2RPMXA3WTJLSDZG?oc=5"
     },
     {
-      "brand": "Toyota Kirloskar Motor",
-      "market": "IN-4W",
-      "headline": "Three New Toyota SUVs Launching In 2027: New Fortuner To Hyryder Facelift",
-      "publishedAt": "2026-12-03T03:28:29.000Z",
-      "publisher": "Cartoq",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMickFVX3lxTE85aTBwbkRPaERLZkxPUkR2eWVXaEpiX255bTUwejFuNWFGbER4dGdBQUpzSnJOQ09YamdDSVFvd29RS3dXMDRKM0NMeE5RQ1FIcVcwcmF5NUhva0hqMVFNVWZoVGpxSkRQTnhoYUJTMGJpUQ?oc=5"
-    },
-    {
-      "brand": "Honda Cars India",
-      "market": "IN-4W",
-      "headline": "Honda Alpha EV: India Launch & Global Export Plans by 2027",
-      "publishedAt": "2026-12-02T09:36:25.000Z",
-      "publisher": "Rediff MoneyWiz",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPdmU3N1VvZGNqaWhjcUh6R25jNEJvaU9ldzFoaW8ySkx6a3VnaEFjbEYzeDhRN2s3UnN3WlhLVE80ZVk0UEtUNHIyRndnZzVnMnFYaWNUR2JkeWxiZFp5aXBVQ0ttWjd0VDduWDFuZnVIRU9zQVhwZVA3MHRsMWZMay1vVUpNYTlqWlF2YkpqODJVNXdhcV9HVFRFMlpyZkwxbk1QdXNiRG81VGvSAbABQVVfeXFMTzJwS3NMTS1lbE14UnF6N1d1WHlLWVl4ZXdDbHM5SElBQ1dVdFpfM1Z5QW03SURMb3B6WDd5YnhVSmRzMVAyRlVIQWFSbVRncWEwSTVHNC1vYTIxMkFZVE5Ha21WY3c0V1NYal8wWGZYVVoyY05ySUhlUW5FMVE5aWJCYmlCek9heE9IUHFKY0JKVlgwVkV2Q2l1aVM2MzF5dUhxa0lrMTY0aEZ6MVN5dlQ?oc=5"
-    },
-    {
       "brand": "Honda Cars India",
       "market": "IN-4W",
       "headline": "Honda Alpha Electric SUV Launched In India, Priced From Rs. 18.99 Lakhs",
@@ -1579,15 +1522,6 @@
       "publisher": "MotorBeam",
       "source": "MotorBeam",
       "sourceUrl": "https://www.motorbeam.com/honda-alpha-electric-suv-launched-price-range-features/"
-    },
-    {
-      "brand": "Honda Cars India",
-      "market": "IN-4W",
-      "headline": "Honda Alpha Electric SUV Launching on December 2, 2026",
-      "publishedAt": "2026-12-02T08:00:00.000Z",
-      "publisher": "CarLelo",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNZ09qckVyeXdISlFqWlB1WVdfZDhTamlVQlJVelBneHNJZHl6bnhWbnpScWtRc3JMMWtRa2hqOXpKOVJ1VjRQRVFhS3Y0Q3YxRUdoU2JMZUd6VHdNaUZFVkwzOEJueG5xWHBhUHVURmJod01QTnY4d3BkNFVkTzFobVN1QlBiWWRYdGc?oc=5"
     },
     {
       "brand": "Tata Motors",
@@ -1599,13 +1533,22 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9XaUlVdFRxMGREVVFWbWZvekFGTVBBbmNsNHFla0hyRkh6dG1SY3hDSUM0YjhGeFZscncxcWJUTDlPZW4zMzdjMjdkS3VNYTBRbmNMV0liTjZPeHdWYVVrejFaUXF5aG44cnc?oc=5"
     },
     {
+      "brand": "Volkswagen",
+      "market": "IN-4W",
+      "headline": "New Volkswagen Sedan Launching In 10 Days – What to Expect?",
+      "publishedAt": "2026-11-30T09:37:29.000Z",
+      "publisher": "CarLelo",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5WQk9PajFQeERkQjZUWXJ3d19GZlloMThjbVBJT2VKNWlDZ1dNNjJWMm5PLTZMRnhmaC1VNlpLcUVXc0hnMnNldFRuSHNyNmVsV09kYjRaTUNnZmlkdFJEd0VELXBvZ2NiR09FNnpKaHNkd3dGMG5KVzJn?oc=5"
+    },
+    {
       "brand": "Toyota USA",
       "market": "US-4W",
-      "headline": "New Toyota Fortuner Launch: Global debut on December 1, India launch in 2027; check expected design, featu",
-      "publishedAt": "2026-12-01T08:00:00.000Z",
-      "publisher": "The Economic Times",
+      "headline": "Next-gen Toyota Fortuner to Reveal Tomorrow: Expected Changes and India Launch Timeline",
+      "publishedAt": "2026-11-30T05:56:54.000Z",
+      "publisher": "CarLelo",
       "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMilAJBVV95cUxObm1obERyMG1FT3cwdy1TUkJjRnN3Y2JibWJVLVRJVldLSVdvWjEtMnRNbThKZVg0a25NMGlxSjVxRHBjRFUxSUtCUk83ekQtTm8zUHlCd3V2c1UtTzFMSHFHTXRZcDVfUGwxaGVBZ3BOa2hENG1DblhoN0ExYXN1Q1doOUpVeWxhX1ExZG1CTzFucE1Td3h5U3dWVC1IS2Z5X1dsSmR6Mk11Ny1NUWRnUEFFNzJsMUVrblZzMzhFRm9HSlFGanFzX3VPckJDOElRUnB4Z3VEb3ctSW9SSW84cm9YUGd1ZDNGcEotWENUTXZpbjZGV0xXbXlET19zMWpwLXYwRDZVMGRrdnQ1cGJ0WWhfbW3SAZoCQVVfeXFMTjBFelRuSGJmeHRTcm5LYkVrZkxMd1ZrcGVQbmVGc29xUjVOVnpPX1kxWXVzSTBtMVhfVWtvbzZReVJjX0ZDNl85ZlpSNmk0QWY1TF9MVmpMMnpYMER3NHBrQWlGS205cnRLcDFOUVptWW42Ym1mLVhwOXZnRmtuclRMazRZREZlanFEMkJKa0M5cjFwUG5xVHpyLW0xaWg0bkU4Ti1lUHdicFNiNlZGN0RSbzhwYm5nOFZmX1VIelh1Zl9RSWVQdHlrZXVsVDc3RVktYVlNQXlXSVlJdkpMcnZkYjYwemdnRVFZQ2hfNkd0RTBmQnZEeURhcFJxTllLV0FyVmRqc2pPOGkzQ2xsWTM5SzBaclA2dnFR?oc=5"
+      "sourceUrl": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9hTEthSnJJSEJQUlhILVpTcHgxU19XamN1R2ctemh2S3hRUkRDQXZ5NDVINjM5MHNZeGNUbmNnVnAtUGpfV3oyQ3RXR0FmVnhCdVhkdi0xRXJ2bTVkLU4zWEZiTFYxSU11OTAzUFFfWUZaUGViSE1tYklJSG8?oc=5"
     },
     {
       "brand": "Honda Cars India",
@@ -1615,15 +1558,6 @@
       "publisher": "ET Auto",
       "source": "Google News",
       "sourceUrl": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxQLUlVdjRaMjVoYWJwbXBkYm5ISkxTSnZkYi1takNmUF91bTVGZTJVNFhMNXhWeWxjbTVPYjFKNWtrLXhsUmJZcG82YWtZUXVSVmpFMDc0UHkwcTNrQm9kZU95NXNobDF0Q0piNk45N3E0MU5VRlFla1djaTRzdU05ZDEzdVFLOUlIRVI4YnQ5UEhrd2x4eEJwUUNxd0M4ZC1yXzVqSnJzb1ZjWW5zaWFpR2FfSGU4TDRFS1NWaEVZWFB2bVFobk9TMFpGVVlmaHZDRnF6aFA4V3AwRXRYVEFINkZ30gHnAUFVX3lxTE92M0tWaldhS0JkNzhpd0xVa1Z1MFhIaG5sdFVGSnlIeGZxTFlhbnhNZDlpMVNWWTZ2RTRyTi1ZSk1RSUptYWNxUXBSUHBuZ0lvTTNmc2cxbVBWZTVTNDQwQW5kbFFYeVlSSHdLellIOE44T2pzeEdIN3BOcE1RcTFtVFpaM1l2T0VZQmhuOHFuN0dDVHVmb044TEM5cmtQaDIyQml5eGJDaUlWSnI0M2RCVnFjdld2QzdRbTM4enJkbzlUQ1JTQ2xPb3pCVVpCa2lhUXI2cTVQR3hUNFp5UWd2MkRxTjE2MA?oc=5"
-    },
-    {
-      "brand": "Toyota USA",
-      "market": "US-4W",
-      "headline": "New Toyota Fortuner Spotted Ahead Of Launch",
-      "publishedAt": "2026-11-27T22:39:51.000Z",
-      "publisher": "MotorOctane",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQdDh3QzZrcTNFNXVvNldUa2F1REFrN1M4NmJpVS1zQzlYWng5ZTNtUlU1b0hjdFVQTHUxVFdibFdMcFNaMVppbUlsNXM3U3l5V1c2N29KLV94UURMdllxUDlNQWZ0VklabF9ha25QT3h1ZlV2NmJNLVUySlUySjZ3Y3Y4UEl0Y3ZvWXdv0gGLAUFVX3lxTFB0OHdDNmtxM0U1dW82V1RrYXVEQWs3Uzg2YmlVLXNDOVhaeDllM21SVTVvSGN0VVBMdTFUV2JsV0xwU1oxWmltSWw1czdTeXlXVzY3b0otX3hRREx2WXFQOU1BZnRWSVpsX2FrblBPeHVmVXY2Yk0tVTJKVTJKNndjdjhQSXRjdm9Zd28?oc=5"
     },
     {
       "brand": "Byd",
@@ -1707,6 +1641,24 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQaXJaNW1zTUVGeko2M21xel92cWdaclRfVjJOeEJ4Y3kyLXZfSU03OFNLNWRhMzRUMF80ZGxGcDRhZkxEelAxa05UeFpFVlA3RkxIVV9rd2gxdWk3SHFtNVJIaVNWcUUwU2RkNnl3eW4wa2hRc1pndFJuMVZxbXo1aHVTZXRoeEwtRlVsLXdOU0h5ZlJ0ZlNMaTJJbWdvNEnSAacBQVVfeXFMT09JLUVSTkFXYloxdVNFWFF3Y3FneTRvMnNyTGtUQjFVLWRUdEpmLU1DQzlhd2Uta3QwUE5PVWRJV1pUMUhJN2xwcUFqaGJFMHlpaF9FWTJLSU05Zm5BMnVGV2Z0TnNhSkpUZ2dia3Y2YklPOTdLNUN6aE8tYmpPbVdFdGZ3dzdfZWRIZ01ERExIWDRCUFFRcFdncUxyYmxmVVV2RnB1Ujg?oc=5"
     },
     {
+      "brand": "Toyota Kirloskar Motor",
+      "market": "IN-4W",
+      "headline": "Toyota Innova Hycross Facelift Launched: Prices in India Start at Rs. 19.59 Lakh",
+      "publishedAt": "2026-11-25T08:00:00.000Z",
+      "publisher": "CarWale",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQamJRd3RGcWVrQ1R2YXNISU5oYlZHakYxQnluZzBrSUJlSGhjNnRIY0M5TS1iY3F0UURYVGxZOE5fNTZMLWVZd2IyS2pTVE4xRUU3bUk5Qy1qY2hWbUVIb09tVFYyMEh0Wjh3Nlh5eUVkb1JrNlJyUlBYSmtiLVVVUXIwbHk1aVNqeGVWbzBsa3pZX1lzd0pDSGZIRzZ6a1dQd0tqOG9yZDRJTW8?oc=5"
+    },
+    {
+      "brand": "Toyota Kirloskar Motor",
+      "market": "IN-4W",
+      "headline": "2026 Toyota Innova Hycross Facelift Launched At Rs 19.59 Lakh! Introduces New Flex-fuel Powertrain",
+      "publishedAt": "2026-11-25T08:00:00.000Z",
+      "publisher": "CarDekho",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNc2pyUHFtTkM1UlRNSkpZUnlwUjJfX3BINVJBMzIzd0lfQXBZX0hFeFMzYXR0MVFQRmdCeHczUEZZRE9fdW9FdFJaY2NaZ1VmQ240MW9TalpxeWsxQkNFQ0xOdy01VkplZExNX3V0WktOM2huR2o3U2tHQS1nWkQzTER6NDU4ZjNSNFhkQXllSENyWUoyZS1SeWNzdUN1U0gxUi1VVXUwT3Z3dkpGSmJDajREVFNNYVpjRkxsYkpURzVuVHJEbE9BblByVzNVOW1sT1NicFdSM0xRRHgyWE9lUHZB0gHqAUFVX3lxTE5MOGx4d01aQXpaRFdDRzc4MXBnc0RHalZwTml3bDJOS2UzRGFzMXVuejlFOXZQVV9KV25HNTBLRjNVVmMtVmsxeHNyckJOWFQtOUQxOTg3MXdYWmRJVUpkY1lKZ0Y4UGRoQUVaMDZJOHlpQ2JBa1pzWjlvUmRSVkxHY0otYW1pYlFNZkN4dkNmYlpEZ3YyNlRFNGxnNzFhWmdURUpDajlmbmtSTE5wSTRGenNoZzJHRXQ1QWZFb2VzcWpONFJHMWVxX2lzZloxWTYybmFZeHBKZHExbkk4ZXBEZzh4bjJOSVZMdw?oc=5"
+    },
+    {
       "brand": "Byd",
       "market": "IN-4W",
       "headline": "BYD launches the new Tang EV, a luxury 5-seat SUV with two +30&#8243; screens for under $30,000",
@@ -1716,22 +1668,40 @@
       "sourceUrl": "https://electrek.co/2026/11/24/byd-launches-new-luxury-5-seat-ev-suv-two-30-screens-under-30000/"
     },
     {
+      "brand": "Honda Cars India",
+      "market": "IN-4W",
+      "headline": "All-New Toyota Fortuner and Honda Alpha to Debut Next Week",
+      "publishedAt": "2026-11-24T08:00:00.000Z",
+      "publisher": "CarLelo",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNYkVWQVZ0SDFRZlM1bm1tcUYydXU3N0s5X2pZN2ZISVJTNTdrdk5tTnBITWN2YXE4Q3hsYTFvcFhZRnRJM1hZTm9VUkIyaG9OQ1RtSEdDbV9jN2RWOEdZN3JCUDZnemFoM0o4eTlDMXJKVEF0M1NDOWZqNUxHOEJuSzFSbzFEZVJSTW4zVmtFLTc?oc=5"
+    },
+    {
+      "brand": "Toyota USA",
+      "market": "US-4W",
+      "headline": "All-New Toyota Fortuner and Honda Alpha to Debut Next Week",
+      "publishedAt": "2026-11-24T08:00:00.000Z",
+      "publisher": "CarLelo",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNYkVWQVZ0SDFRZlM1bm1tcUYydXU3N0s5X2pZN2ZISVJTNTdrdk5tTnBITWN2YXE4Q3hsYTFvcFhZRnRJM1hZTm9VUkIyaG9OQ1RtSEdDbV9jN2RWOEdZN3JCUDZnemFoM0o4eTlDMXJKVEF0M1NDOWZqNUxHOEJuSzFSbzFEZVJSTW4zVmtFLTc?oc=5"
+    },
+    {
       "brand": "Toyota Kirloskar Motor",
       "market": "IN-4W",
-      "headline": "3 New Toyota SUVs Launching Next Year: New-Generation Fortuner To Urban Cruiser Hyryder Facelift",
-      "publishedAt": "2026-11-22T08:00:00.000Z",
-      "publisher": "Cartoq",
+      "headline": "All-New Toyota Fortuner and Honda Alpha to Debut Next Week",
+      "publishedAt": "2026-11-24T08:00:00.000Z",
+      "publisher": "CarLelo",
       "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMid0FVX3lxTE8zOWZZVGttQ0Nac1c3SlE0d3o1SDlUMGNlWUI4QU04VmFHb1BUOWp1T2FaTl82ZFhlaktrVmlnVmV4SnU5YkZVSEFMTGFZSktkT29KZURvWmlvaXphb3Nwamt3dWFyX2M0anNXZ1ZpRDVRbFNiTWpz?oc=5"
+      "sourceUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNYkVWQVZ0SDFRZlM1bm1tcUYydXU3N0s5X2pZN2ZISVJTNTdrdk5tTnBITWN2YXE4Q3hsYTFvcFhZRnRJM1hZTm9VUkIyaG9OQ1RtSEdDbV9jN2RWOEdZN3JCUDZnemFoM0o4eTlDMXJKVEF0M1NDOWZqNUxHOEJuSzFSbzFEZVJSTW4zVmtFLTc?oc=5"
     },
     {
       "brand": "Volkswagen",
       "market": "IN-4W",
-      "headline": "Volkswagen Virtus Facelift Launch Date Confirmed!",
+      "headline": "Volkswagen Tengo Unveiled: Sub-4m SUV",
       "publishedAt": "2026-11-20T08:00:00.000Z",
       "publisher": "CarWale",
       "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOQjVGZFdId25sS25HNzRoUmFkcUNWaWFBcWNkNTRiMHUta2dDemlSc3I2ZndGUTVQdkl4WjNXc25FajJHai1fRW8tVEJ3N3hZVlFMcHpCZUpJSURITW5Jc09vOEx0QUZBbHR4VE9COWlEbWFpQUwzczhzdGY4SExBbFE4TV8?oc=5"
+      "sourceUrl": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1DSlIyXzVfeXJHY2k0dW5vNWJrX1ZQUWdiNW9Rc2VsRllGaGpiNG1HQ0ZiSmd2aVVPRjdUNkRWOHhhYzhKNlhqbTBJZHp6MjBaeXhQc3JKNFB6R2RXdnUyNkpBRG5fMURjWWMtVkVZLTR1bjFs?oc=5"
     },
     {
       "brand": "Tata Motors",
@@ -1797,6 +1767,15 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1UYkl3NnJ2by1LVC11bVNnWnJvUnVWZ0doc00yR1hGWmNJcktKUk9GUG5pQWhPUEtUMkEySUZNN2VXMG53ZFJYSEFvV3JVMjVMLU1tSjJTY2kzZzd5UUI2RkhKWlRHNWd3RjA3YXdxcHhrZnNOc1NF?oc=5"
     },
     {
+      "brand": "Hyundai Motor America",
+      "market": "US-4W",
+      "headline": "Hyundai Confirms Next-Generation Elantra Is Coming To The US",
+      "publishedAt": "2026-11-17T08:00:00.000Z",
+      "publisher": "Motor1.com",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMic0FVX3lxTE5ZMm5pV1ZoNThLUnV3UDhiYXI3Mjl4TktrZF91M2g1cngzOFdKb196RE5WRkJJVFRxUmZSZ0xNVnhfbTJRTmUwVUg3SVFWOVQ5ZUpWVjJ1Ty1FaWJWcFI4SFdSZzBDMzBxQTU0cTQwbmZqbzA?oc=5"
+    },
+    {
       "brand": "Maruti Suzuki Arena",
       "market": "IN-4W",
       "headline": "5 New Maruti Suzuki Cars Launching Soon: Fronx Facelift, 7-Seater SUV, Y43 SUV and More",
@@ -1822,6 +1801,15 @@
       "publisher": "Detroit Free Press",
       "source": "Google News",
       "sourceUrl": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQSUNoUVR4d0hINEFTUVVvRVN6N0VoMzZ6UjBvT3RjeE1wM0V6aTROWUFVb1pzVlY1Y0lEaTl4ZURGSlFEZnBKRkkxZGJDNEEtNlQzbk9nRGpMS0dRTnpMRDROQWo0UG9xQmI4Vlp2c2U0aEhYLXFuaUozdmM1Ml90dWRNSGF5U0NZb0FaWTd1MWRFb2FiN2Z3ZmV1YkFBdmN6VEl4cnBfN3RPQnVfZHRQVFlDOFhUYVJrNE4xMnh0S0NEQ1RVdkx3R0lNbTIxM1k?oc=5"
+    },
+    {
+      "brand": "Honda Cars India",
+      "market": "IN-4W",
+      "headline": "Upcoming Honda Compact SUV Launch Timeline, Engine Options and More",
+      "publishedAt": "2026-11-16T08:00:00.000Z",
+      "publisher": "CarLelo",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOWGxlZ1FMaTBCajRydlU2LW5Ia2JVamlkdFVabUgyNGQ0Ml9KNEk2Wm5iRUNCRFpZQWJWOGtsYUp0UUVtV3lhMkVkSDdqQ2FtRUh0ZF9odVo0OFV5M1dkYnF6bWNIVXJuWEtuYjJDZE5nTE95OG1yTmlxaXNNOEhyOW5tdndoejljM3NCS09qbGtDYzdlYU16b0JGSQ?oc=5"
     },
     {
       "brand": "KIA",
@@ -1914,6 +1902,15 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQSmJjek5ZVkxpNzNqTlhjbGZaSkktRFFObU9ZOHl6Q0EzX0UyRE1pa1E5RGpNVEoxMloyanowUXBIblVwNEN0MG8tUUlWSi10c0VtYi1UaVRWVkR4R1R3SlNnd1Z4LVZ5Mm5DWWxMcHpHTmlaZzlaSWN0a3RZUjVtaUlXZTFIODJuNUNka1hMRHlsdDZxclpCVmVIcDMyeU1wU3dXUVVHWmpicEE4VmdzYjRMUUg2Z9IBvgFBVV95cUxOMGVjX0h5MjFpM2JlZ1RwU002OHUzVEk2TjRqZFI2Y1NKd2ZCM0tTbWhVa1JzQk10UTY3R0lSZ2lpWjcwR0hTQUdBQzduRFlEWEpfNDdISC1PVmlHeXU4RDR6bEpOaWlqUlVoMkxwTVlMQWdxNWNRRW45WnZTQ0JQbkJWQkRlOUMwSVc2Q21Yd0UtLXVjVVF4eWFEUzRHcVlMVkJNRS1NV29PUTB5S2NEV3RORkR4NmdvalVwWGV3?oc=5"
     },
     {
+      "brand": "Mercedes-Benz",
+      "market": "IN-4W",
+      "headline": "Mercedes-Benz GLC Electric Launched in India at Rs. 78.50 lakh",
+      "publishedAt": "2026-11-04T08:00:00.000Z",
+      "publisher": "CarWale",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQLVBxSG5HYUd4UnBGUUdiWG43SXVaNU5PY256dllmUmF6MVM1eUpuLW5UeS1oTGh0U0NkQm1vQ0UwZVkzTS1CRlc1MExwZWdDcjBBN05mTkV6RVBkeEtFQTlJV292NmlkcGNjWlRjc2RremdDZVRDNlR1RVlBc1Q5d2tEdUZTUVJibGVWNUVuS3d2Q2xr?oc=5"
+    },
+    {
       "brand": "Yamaha Motor Corporation",
       "market": "IN-2W",
       "headline": "EICMA 2026: Yamaha XENTER E Unveiled",
@@ -1986,15 +1983,6 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOT2tqWWFPcTFOdzhlOHA0eWNhM2w2RkpVQjgwWWdhdHo0alExMnR4TXZncHJsd04xLW1PeURzc0VNcFAtM0s0dzE1YTM3OHI2ZHkxR3JGWFUzQldNajJ2cVM3Ti1FSmRqb1VMcWpiNXo0VjNidlBqUmVrVGJwU29KYVFqaVNyUEI0MVNsSExjcVJQU3FvWnZuOUp2OFhSZ0Z4LS0xLdIBrAFBVV95cUxQMDhFbzhCVkdwTkdmYlgwb1pXUkFjMEVYblBudnBJTWZmTURhcTRlRmNSY3liVFZRa0pzekE5VEt2bnhZOHFZZUFUOHJuRGlKTHczVGcwVzZMWWFicFNFel9SUnh6YnVfZkd0THpPc3Z4UVdGUkZ3cU9mS3FpZGRUMHRNYzhzd19GNGFnLWlEUnkyUm9SOFpVOXN3eXN0WHpCRndQRTRzWWptYUJB?oc=5"
     },
     {
-      "brand": "Honda Motor Corporation",
-      "market": "IN-2W",
-      "headline": "Honda ADV 125 Unveiled at EICMA 2026: India Launch Details",
-      "publishedAt": "2026-11-03T08:00:00.000Z",
-      "publisher": "BikeJunction",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNTktvWUFUTWVhbDkzNWNia05uOGhmV0FUT09xYkt2U3pEa1F3M0VhcU94d2tyY2lkbFFOSGJ4akZ1M2FXWXFjMFhMTTV3STZINFdRakxZejJtemR2UjMzSGtWZ0t6X01ZUTBhQmhIcWRxNTZ3TGpUaGFaQzRmWGlndFBNOEpoTVMxZktSY3h5UlA?oc=5"
-    },
-    {
       "brand": "Jeep",
       "market": "IN-4W",
       "headline": "Jeep to Launch All-New SUV to Take on Hyundai Creta and Kia Seltos",
@@ -2031,6 +2019,15 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPT0l4cV9kUzNsc1pMWS02UnE3Q2JpdWJGcjhRZ3ZNQkJ3NUgtZWtULXNaRGJsbE82Um9jUXdQdEJVOGxIR2loQlc3ekUwSllQV3Y1SVVmN29mMTFZWVNjZVpzbFc0a0p5Z3FPR3hDOTdLM0ZUZGZZZ05rTUwtZmROUmlNRWRKMElwRG5uLWln?oc=5"
     },
     {
+      "brand": "Triumph",
+      "market": "IN-2W",
+      "headline": "2027 Triumph Tiger 1200 Revealed: Engine, Features and Launch Timeline",
+      "publishedAt": "2026-10-27T07:00:00.000Z",
+      "publisher": "BikeJunction",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNT3N0NlpSN2xjbVpXYTVEVVlzTDI1dGF5MlhJZlRBT3ZUNEZqblJnNGdZaV9xMmc4TFcyckxGZjZsMUZFemN0UXBSWXpRYW1xMld0dWxqRi1EZHVMTXhzeFdCTXVQVFdBS2d1UGxBT1AwVTBLUE1KMm4xMzdVRGlkbUhKYmIwUdIBiwFBVV95cUxPXzhnUWFpX2RUTVhhcGJyT0ZUTElZeGQ4ZTJseExsSEhNM0pTT25yYmoyZGRvUEduWlBjbE9zcXhKSlVCR25kcHZ5QVVCN3hiM050TjVORThLQ2h3VUtVVHFJQXVMNnl0T21nQkhaQ09aazlxYXoyNExWX1pDREx1ZzhkM3lDdkxWUjNR?oc=5"
+    },
+    {
       "brand": "Mahindra",
       "market": "IN-4W",
       "headline": "BREAKING: Mahindra Vision S SUV Interior Spied: Launch Soon?",
@@ -2051,6 +2048,15 @@
     {
       "brand": "Toyota USA",
       "market": "US-4W",
+      "headline": "New Toyota Fortuner India Launch Soon: Check Our Rendered Pics",
+      "publishedAt": "2026-10-22T07:00:00.000Z",
+      "publisher": "CarDekho",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQY3hqZjZYS1B4N0lqRGduSlpoYnhFY2NsOU5nTmdRUlNDUHU5bEFGOWd1Szdpd2RQRzNOV1pNNDIxZ3c2ZVZpMHRWZnNyVkFNV191Q016SzE3YkkxVTV6dmR3M0JqMWNwSFlXQW5qTjRxOHhQWXA5RHBwelFVOFdRaHozNDFmeW1mZlRnQjRlR0xVbENtbE52VGZUNENUQ01PUlhkTjBwVXFqVVl3VmfSAbYBQVVfeXFMTzBqVnZlcThDT2NVMzJWTmJuRmt4MWhtb2dtbGlONVBhWUJxdkh4bHVsR2Vpdjg3cXpnemFMa1dZMGJMaHNlLTRyQkNoZ1N6WGI2WmJhckZXdk5mTE5xWnlKeTFYTjZPS3ZvSThuUlR1QjlFUXVLcHRRdWdUTXFGQlpERVZWN0RXU3hfek9yYkV3VnBkMWlUNmhxQ0pUY1ZBdlZyWlpJRlJBemlUTW1DbU5sb3dYMlE?oc=5"
+    },
+    {
+      "brand": "Toyota USA",
+      "market": "US-4W",
       "headline": "New Toyota Fortuner to Reveal on December 1 - Check India Launch Timeline, ADAS & Interior Details",
       "publishedAt": "2026-10-21T07:00:00.000Z",
       "publisher": "CarLelo",
@@ -2067,6 +2073,15 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQNUtUWkdZWUVDTmFXcjFlWW85OWpkWGpvRjdYWXV4Q2RTVUd6UVNxYTZWNDdZTXg1ZC1EbVhSNGRDaTJ0RnhOT3NXZEZJdmJ1Nmc5TlQwSk1ueHV6emhCTWhKZGpnaTRhNHJ4d0tRS3JwQW9qWjdhWE9DSnVjTkYtc0lR?oc=5"
     },
     {
+      "brand": "Honda Motor Corporation",
+      "market": "IN-2W",
+      "headline": "Exclusive: Honda Confirms CB500 Engine Production Plans, New 2027 Launches",
+      "publishedAt": "2026-10-19T07:00:00.000Z",
+      "publisher": "Autocar Professional",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNWXpNdVo0bnh6cXZSYi05VE5IN29IQTlWQXJVYWIyVUFKbWZ2OHY3cVRURTdIcEd3MUdjUVZSR3JQVXhzN09pYW5OYkhHWWdKcHZPNEY3NXlsUlpkdWRoNkNoeVdlYW1PckJLVzFLbHpnQzJwTUtxMkh6QlZMQ1NaU0dPQXQ1TFNCOFVFQ1A1UXpLcTJ0Si1QRExxQUt0TmxOTDJxTnVsZ282NUJaOVNJ0gG3AUFVX3lxTFBVbFd0a2E1TGFrTWowSkFhOVhoTHlnUUVJTFV2Y2s5Mm5SRnl5Vk1aaUIzQUxlTVVwaWlQa2ZhWjlGWjVGaEJvbmtyWHFnUFlFVU80dXVqbEg5WFJZY0dBV2RwQ0wxbDlfY3c2cFJMZjZpN0lyLWE1aUpBTHJiUU5TZmI0SThwLTRLT3JFWmI5MkFGRHoyZVdPUTlpQWZwamRNd0FFX1BwWE0yWG1tRWM3TUxaeUd3SQ?oc=5"
+    },
+    {
       "brand": "Jeep",
       "market": "IN-4W",
       "headline": "Jeep to Launch 4 new SUVs and 1 Pickup in India",
@@ -2076,13 +2091,13 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOSl9ud1M5V1JZX3JzZ1BsdFpBd09xbjFPTGl5NTByVVg1amU1ZGd5STk1cV85dWlicHJrdFExRjFVRjMxMVpuX2tId3d2VVhlT2xUblFUVHIyOGM4STRMeUtnMmFPLTNmVWRkNThmLTZYaHlIb1B6SzM3NEFkeGZreE13?oc=5"
     },
     {
-      "brand": "Citroen",
+      "brand": "Jeep",
       "market": "IN-4W",
-      "headline": "Citroen To Launch New Small Car, SUV And MPV In India",
+      "headline": "Jeep B-SUV Confirmed for India - Tata Sierra Challenger",
       "publishedAt": "2026-10-16T07:00:00.000Z",
-      "publisher": "V3Cars",
+      "publisher": "CarLelo",
       "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOTFE3dmtGcDRzMFJDelRiZUJ5QWJ1LUROaXl3bWxsc0tBNVcwSXpDVl9GbFJZWmFNeUgtN09VakdhQjRQV1dIeFk1Umh0U010b05Va2pvY1dIU0N4NU9leVJPaERlUjFaenZKMEw2eURhV21fanBDMDI5WHpjMmlSb21iUFBldHZ1blJEaQ?oc=5"
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOQUdvV3k0bUkzVmVpYkRhV2ltVmlGb0Y1UmdRU0VpQ2xLZUF5TzZ2T01zS3pJeDVYUlFPZUR4d0VhQzdKT1JxRFl1MEpNV0F1TmQ0VUlmY2RyZEo3RHlEZlI3SUJjVG5EUm5kSWJaT21nNmVqNmJOQkR3Z2JzcDZaWEZnbFFnRFlHTEE?oc=5"
     },
     {
       "brand": "Jeep",
@@ -2092,15 +2107,6 @@
       "publisher": "V3Cars",
       "source": "Google News",
       "sourceUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNWjVqZW1XSkFWcUJKaGtLWEhiaHlPdXFhQ2Y2Uk9td0luVnJOMklKR2xjS0Q5dS1CeWdXZVBwaVRaNldOZXh4OTl0VGtzdTZCXzVFcVpTdVdkZkY0Wnp6emdFMmVhalpYZUs0bmg0LV9iWVo3dlQyWmZ2eFVzRDJXaG43cXJ3NDBTUTJLM19wWFI?oc=5"
-    },
-    {
-      "brand": "Jeep",
-      "market": "IN-4W",
-      "headline": "Jeep B-SUV Confirmed for India - Tata Sierra Challenger",
-      "publishedAt": "2026-10-16T07:00:00.000Z",
-      "publisher": "CarLelo",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOQUdvV3k0bUkzVmVpYkRhV2ltVmlGb0Y1UmdRU0VpQ2xLZUF5TzZ2T01zS3pJeDVYUlFPZUR4d0VhQzdKT1JxRFl1MEpNV0F1TmQ0VUlmY2RyZEo3RHlEZlI3SUJjVG5EUm5kSWJaT21nNmVqNmJOQkR3Z2JzcDZaWEZnbFFnRFlHTEE?oc=5"
     },
     {
       "brand": "Jeep",
@@ -2139,15 +2145,6 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMiekFVX3lxTE1EOHdzR3JyeEplS05oblVVSUlhTXFvUV9qNTdqTWktb3A0ODljUXF1V201S2o0UVFrdEhkMS1VVTZWZU54NnMzaS1xUjhsZ0ZvX1hGNnRoN0U3alU1bEVVeFBnZ1pVQVo3allMdjhnd2RhT2FRRTlieU1R?oc=5"
     },
     {
-      "brand": "Triumph",
-      "market": "IN-2W",
-      "headline": "New Triumph Tiger 1200 and Tiger 900 Revealed",
-      "publishedAt": "2026-10-07T11:06:11.000Z",
-      "publisher": "autoX",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNd0ZoM2hGc3A2YnYwLUhETmdEUlBoS2pUaDhnWnptelUwUXpmS1JKMnM4X0pyZDdUenBwRlF1aDhJOGRaWWRmck0xRkYwMWtNWXRLdHdFeWlJYmN0TFczU2dvdHRkTXJsenVTSVJ4WlZVNlVNMmc4cWZXc1AwQmJVZk9kVnRISTNya1NFWVA1c2V1REZ5?oc=5"
-    },
-    {
       "brand": "Honda Cars India",
       "market": "IN-4W",
       "headline": "Honda targets bigger SUV play with new Elevate and upcoming launches",
@@ -2184,6 +2181,15 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNNlZ6Y3czZVc1bC0wSWgzNDlhSUpodGlGaWk5LXEzeUNuY0ZsYzZpSTVpcFNPamZVVVk3Qk85TG10bTJqV0lCSVlpWHpfWFR3NjNhUWN5eFJ3bnVyYTFCR1haSFlNQkJ2NUpjQmpLN2g2NmJpOEFiOXBJVGlTRVhEUkk5bllwaU1Ea0ktUTRtLXBuem5fVXZjOFhmQTc5S3R1c19SZkpwZFdwTFo3YWFYRWRBeUpFZVU3eVE?oc=5"
     },
     {
+      "brand": "Citroen",
+      "market": "IN-4W",
+      "headline": "Citroen 2CV EV Teased Ahead of Paris Motor Show Debut",
+      "publishedAt": "2026-10-06T03:05:24.000Z",
+      "publisher": "autoX",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMingFBVV95cUxQc3lqWHlUc1lZRTZncWxjWnoxUWREcEFZZDB6RVBhaHNNc2hqSUZTWWZQamo1cllZb1BTMFVRRjB3V0l4MmplRVZRa1c0aS04TmZPOUtKdkNaUTRqZ3loWGJ0X1E3MFdFcXJaWFhFZDB6NEptTUIxX2RpR3hpZkZsc0NDZWUzTE9tbFpBX0pRbFB0M1FXV0JEVFQyRTBjUQ?oc=5"
+    },
+    {
       "brand": "KIA",
       "market": "IN-4W",
       "headline": "Kia to Launch 4 Hybrid Cars in India: New Sonet to Carnival",
@@ -2211,15 +2217,6 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1Mc1JWRThRRl9sQi1DNVh5XzdBaVRXOVpyT1VLVEhhRTltMDB3aEp2SzFKOFRrc0NIWkpULS1RcFNXTWtCdnkzTEktVWFCWGdiT3pHZFkyeE10ZEVwM2owVGFQRURXb29xeEZNTQ?oc=5"
     },
     {
-      "brand": "Hyundai Motor America",
-      "market": "US-4W",
-      "headline": "Watch Hyundai Debut The New Tucson In The US: Livestream",
-      "publishedAt": "2026-10-01T07:00:00.000Z",
-      "publisher": "Motor1.com",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMifEFVX3lxTE1RVXhGU0k5bG03elJ5a3hsLVZDeFRqUmNWUlNPR2MxeTBpM1V0WkcyNy1ZUzljUHp0ck92NWZJNHVLeGRzenZOVWFLYzRldG9fZXkyemZxTUZGMTI1ZUJrWE5fT2xaOXV3cVdZeE5PZHBHQjhUeTk4aWRWTTc?oc=5"
-    },
-    {
       "brand": "Tata Motors",
       "market": "IN-4W",
       "headline": "2027 Tata Nexon Spied On Test Again Revealing New Design Details",
@@ -2238,6 +2235,15 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNdTFSa1pydTl5OTMwdUxITWdQdk9DY0hJc21VUkpsNmhHRGdqMVdsdl9RLVk4Q3RoYk1mZUhxTlYxaG5FVlRKd01XUFc2MGpIa1RPTWtJWGZVREVNS3UxSU5HemM2eExJUnNRWTF2VExIUW9vZXhtMFdKbzlEbDBfMmtVRjFlNDZVN3Q1Tg?oc=5"
     },
     {
+      "brand": "Nissan",
+      "market": "IN-4W",
+      "headline": "Upcoming Nissan 7-seater SUV spied testing",
+      "publishedAt": "2026-09-30T12:36:53.000Z",
+      "publisher": "Autocar India",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNY2p5cEU1MnBhSUVITGZsR3hnX3BSVzJGa2VCWGs4ZEpkdk1ZZ1lZcXlSc0NoOWgxS2NrcmdLUWRUZW1wSUFMdl9uNjNoTG1fQnVPc1dEMlFjbjY0a2hMbmJVVXUtMkRDZ0l1SEZIUFZoWXJjMm92UXhLc045Z3hRZmlVbHB0WGk5aTl5MmhwOVfSAZYBQVVfeXFMTUdGd2RKWnJYQTBWbFdwTllLS183b0U2ZFA3ay1qUmdKVnA1SC1INWI4RjNlZXJtSzhadEZBdjBLUU5tMHhJSHZVYUxWWlRwcVRoQlE1N0k2MXM4SUdZcTMya3p4LWRLelNqNlptNWlpT2MtSkVuTmNabWJaQ3RCclJrdHZ1SmgtZS0tWHhKS0FWT2VVVXFR?oc=5"
+    },
+    {
       "brand": "Mercedes-Benz",
       "market": "IN-4W",
       "headline": "Mercedes-Benz to launch all-new electric GLC in India on November 4",
@@ -2254,6 +2260,15 @@
       "publisher": "CarAndBike",
       "source": "Google News",
       "sourceUrl": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOXy1XWHliai1CODRSZk54dzZGSDBCLXFueTFnTVdEckdzTWhtY3ZaOVQyNmdhWFVYRWtTT2JlZzRQZU40cVhua3ZSMXhBM08tTHR4SmJYYWw2VEZReUYta2VYbEdOVzVJOHZMUE9DRUEyTi04NDNnbnplOUZjTVl6Z2ZFR0RVbHlrdklFbNIBlAFBVV95cUxNRGw5emozWEl2eDcxNTUyUjNuZWNTRUhMTl9pMnFTQW9Jbkc0X19UZFZ3Tl9RRGt6bGVoMkhVV1NnWHhjWnA5eUFMQm94UHZoV2ZJT3VfSkFrYk5FbEx1Tkx6VkZoZ1ozU1FGQm1MSlAtaV9zTWdCOHduRXduOEEwNG9JdWd1TldWZTdWTzd1eUlEUlFF?oc=5"
+    },
+    {
+      "brand": "Chevrolet",
+      "market": "US-4W",
+      "headline": "2027 Chevy Silverado HD and GMC Sierra HD Revealed With GM's Insane New 8.3L Duramax Diesel V8",
+      "publishedAt": "2026-09-24T07:00:00.000Z",
+      "publisher": "Edmunds",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQTTI3R0o5OTNTekNMUUg3c0F2Uk8yeHo2QURIUnRibVctNVNKU1hsZktVUFduWElSSDcyNE83RmpzVDhKY0Zjb0RxMVJMYnJZUHp0S2h0aGlaT1VOSThnVHhrQ0FFZHhrd0M0cFRRWVgxb010ZklWNnA0NWhfZGZ1LVVqZTU2djFTZW5zWTRQVkRJR1hHR2xLOU1jdw?oc=5"
     },
     {
       "brand": "General Motors Truck Company",
@@ -2308,15 +2323,6 @@
       "publisher": "Equipment World",
       "source": "Google News",
       "sourceUrl": "https://news.google.com/rss/articles/CBMiggJBVV95cUxOSUdfUGhXTzVCT1NHU2RjRWhwUkEwcEs4amhlTUpaU29uUzh3bDF5bHZYYjFUdjRINmMwZTFleGEyVUdwUFdrN3FUVnRmYnJoYjNQOVA2dy1UOVRvM01FNTlhTldmWE5HTXF1bm94R3ZTYVJpc05iY3FEZmxxZHVpWUMtdDgxMTFvdVFqYmxkZ1c4NkVIZktqbmYwUTJYbG9mRFR5Und5WDdnc3BxeVlQTWhyR1JSelJ1N0VvVmQ1Sl9WczZoSzZ1QTZiQ2s3WTV4Z0wzS2NLdlJuSWlLeFVSeGtVNEZucE9CSnFTamRjX1l4SHZTb1J5UEdIdXdvWFNjZkE?oc=5"
-    },
-    {
-      "brand": "Royal Enfield",
-      "market": "IN-2W",
-      "headline": "5 New Royal Enfield Motorcycles Launching Soon: Himalayan 750 To Flying Flea Scrambler S6",
-      "publishedAt": "2026-09-10T07:00:00.000Z",
-      "publisher": "Cartoq",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxOSjdDdE52VmxST3h0Uy1KMHR1OU5zZFlVMy1McFBTMkQzQVFkMURyXzQ4UENfeDRZYk1OMEJxVVpWOGNJNVNsbVVXSEhoTDNRUUszbVpldzE4WFA2NlI0ZTJuQmZ2SXFCWkx4SlZBSEFFSy1ZY0VaS0dDWGt3cVBkZnVCZ2FlWnBwQzRad21xbksxS1hYVmRsclUxc2VWYTJ6aWlia3ZGT2Q2ZlMyaG1SWkJZU3FPbGUxSktxUTVhQ1d0YlZETk1xUkctTVJsSl9uUFZwcE5B?oc=5"
     },
     {
       "brand": "Tata Motors",
@@ -2403,7 +2409,7 @@
       "brand": "Honda Motor Corporation",
       "market": "IN-2W",
       "headline": "Honda launches ADV160 scooter at ₹1.70 lakh, Rebel 300 price starts at ₹2.22 lakh",
-      "publishedAt": "2026-08-25T12:22:43.000Z",
+      "publishedAt": "2026-08-25T07:00:00.000Z",
       "publisher": "ET Auto",
       "source": "Google News",
       "sourceUrl": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxPZUhKZDJMbGppS0JJNWNOb1k0djVqVE0yR3NZOWh0d2YwU1NMNG5CMVlwZl95M3p4QktHNUl0UU16akJIOXNRRHRpd0Y0ekRFMllEOUFxLVExS2hyZ2FHRXQ0OXh5VTFxeVFaSnNSZ3VRb2ltZjN0QmtiOGJCQVFLMlFZdWNIY3FVT2NxdGNSNGtHSENBMjJvTHU0dWU0bzZGczhlWWEzUnV3enQ4cmt0YVVXOENCTFB0cy1jWHBRcUVHNkNnYzQ0YjJFbDFMZ2tqOEZoSU50dW5XV1RXMi1iN0tR0gHnAUFVX3lxTE9tZ3kyN1ducFhkOUVpWGdrUkE1R0ZXaTk0dEp3Vl9GOWVpNE15U1J0R2Zzdlgtc3ZSUXdVbTdyVkxBc2RHOWxIQ3J1bW5yTzNRYi1iRUlGcnkzRkY1bzByYXJiR043V0wtOXNaUUJhNUpyMVREcGpjSUlWeDNoOVBiWVhCRlpEOUZvUGNRX3pTYWZXYUFoSjhiSWR5NHA2Zl9EVkVkTVNxaFlxNXdOazg3bU5kbkZMUWZlSXdmU3RackR3eTNPcnNyUU42MlN3d2dPcXVlMWJWeEZVaTdhTGtxZ2JibG1jUQ?oc=5"
@@ -2436,24 +2442,6 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPbmFucHJuVzVJUlBIaWxYelE3SkhLUzFjQmNmLVBPTGk4TUtwY3BLZW5tVTJiRFdTWUg4QXhXcEVRekloMUhEWkU3Wk1sbEluUzRPRE5adUpBeUc5aC1MeWVQOXhNd0syd1VWTmItVlU1X1B6MnBkcDc5YTMtUDJGMFRCMERLSjM1MjB2Y3poSXZZajNwOWNTaENJcTFnbEMtWWtScnktdS1XVWwtdlpTdkcxbno?oc=5"
     },
     {
-      "brand": "Bajaj",
-      "market": "IN-2W",
-      "headline": "Upcoming Bajaj Adventure Bike Global Debut Confirmed in Nov/Dec 2026",
-      "publishedAt": "2026-08-22T07:00:00.000Z",
-      "publisher": "BikeAdvice",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQSXY3RG5fbmViZjlZaEdBZmJXcXRUNm8ya1RWOFZKa19PTk5SWkI2ZGJfTmVuYkJwQnZwZWVsM043NFE0UVNtRXRDUkpaWXBKUFVPVmNaVm9zTFpZSXlVN0lZc0JsemZrcGppeUczT0ZSSmFSZlFSeFVrQUstaGhmWU4xMWk3MF8wdjVKOUFTcHhVeWpLV2c?oc=5"
-    },
-    {
-      "brand": "Volkswagen",
-      "market": "IN-4W",
-      "headline": "Volkswagen compact SUV for India officially confirmed for 2027",
-      "publishedAt": "2026-08-21T07:00:00.000Z",
-      "publisher": "Autocar India",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNUVhqeWI4Z2ZfeWUwSlhyVHNGRE1oeGpXVHNwdWswY1JqVU1ZS1JnVE9HeDBHampDWUU2RVFTSWk4MUthUXNiSTBGQUZ6ajZNZjZrdmNBY2VVMWhBa2Q3OG85SmtEYU9IYzB2NWpLZTZJcUxleHU0RGJlXy1haDdfamgtamtfaFZjMU5LNHowNmZTMm9LRFk5bURNdGNNSlHSAaQBQVVfeXFMTnpZU0dhdE9zMi1OSW5BeVo2N0JUWW1iWDQzNmhMMFNjLV9VdFJxN1Z2Q3RyTFpkN1pydXBFOGgyM3RiZmFQdVlKZTlnS2YxVnR3NzFwYmt0NVVuam9oaHlHamRuN2I0Y3dhOWlob2NUQlI5NDNmaFpETVJiZHEyZWFzVmN3UW50c3lEeVlSbXBRN1BqWDZEejU3bVN4T2pWbFlDYW0?oc=5"
-    },
-    {
       "brand": "Volkswagen",
       "market": "IN-4W",
       "headline": "Volkswagen Confirms New Tata Nexon/Maruti Brezza Rival For 2027; To Be Based On Skoda Kylaq",
@@ -2472,6 +2460,15 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNLVlxbjg5TjIyU09TakNYN0kxU1k2WUlkRVlWVU5hMm0tUlE1R0I0T1dFOXpveW5VTld6ZnZtMy1BQlpIeTRQbWhBTlZFN25LdUhieWU3dThBc1AtRHJTVUtMRTh0VTZHbkxPbXRwel9EUzJmOTdHSUI4NlNVY2pYUEw5YTVjdTVMV1ZweW1ra1h3bFp0ZUVhYjBoNmV4N3U5b1RVddIBrAFBVV95cUxPamhzck1vYU9vcHZ5NkFuRktETFFHS25JVWZkNEdSWTd6UHl1YzY0VERGRDZXdFpGNXpXa1djNDBqdnRzQ2pYdzkwbUpXRC03bUV1WlJnMVZxTDliWnpkNXhUamJZR2ZGYnVVRHd1UEc3cnk0bUo2Y1pWNXFvWmtoODVBMTNVNXQ0YTMteHlsWXJVSTZyYjVaSHJoVFBpNFpRNVpydkdhVFl6UWVF?oc=5"
     },
     {
+      "brand": "Volkswagen",
+      "market": "IN-4W",
+      "headline": "Volkswagen compact SUV for India officially confirmed for 2027",
+      "publishedAt": "2026-08-21T07:00:00.000Z",
+      "publisher": "Autocar India",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNUVhqeWI4Z2ZfeWUwSlhyVHNGRE1oeGpXVHNwdWswY1JqVU1ZS1JnVE9HeDBHampDWUU2RVFTSWk4MUthUXNiSTBGQUZ6ajZNZjZrdmNBY2VVMWhBa2Q3OG85SmtEYU9IYzB2NWpLZTZJcUxleHU0RGJlXy1haDdfamgtamtfaFZjMU5LNHowNmZTMm9LRFk5bURNdGNNSlHSAaQBQVVfeXFMTnpZU0dhdE9zMi1OSW5BeVo2N0JUWW1iWDQzNmhMMFNjLV9VdFJxN1Z2Q3RyTFpkN1pydXBFOGgyM3RiZmFQdVlKZTlnS2YxVnR3NzFwYmt0NVVuam9oaHlHamRuN2I0Y3dhOWlob2NUQlI5NDNmaFpETVJiZHEyZWFzVmN3UW50c3lEeVlSbXBRN1BqWDZEejU3bVN4T2pWbFlDYW0?oc=5"
+    },
+    {
       "brand": "Skoda",
       "market": "IN-4W",
       "headline": "New Skoda Superb Diesel Showcased in India, to be Launched in 2027",
@@ -2479,15 +2476,6 @@
       "publisher": "CarWale",
       "source": "Google News",
       "sourceUrl": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNc1VxSzktclV4ZGRBTDVwa29zaTRpNnBVaEhxM0NzTW5nTmpKU3FWczdGTlMzVThXM2d6VE4yTlB1SmliYklJUV9GcFJOeHVHa0gtUEtlU19DR2Y1MExzYno2NkxZY1djRzBUcGpmTEJGOUtZYlBSU05VSGxjNWRHVUdrQ2JTZFMxazVXOWloNDBYOXhoaTgxNS0yTQ?oc=5"
-    },
-    {
-      "brand": "Skoda",
-      "market": "IN-4W",
-      "headline": "New Skoda Superb – 2.0 Diesel, Luxury Features and India Launch Details",
-      "publishedAt": "2026-08-19T07:00:00.000Z",
-      "publisher": "CarLelo",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBDaGpYQTFpS29EanZ0RFkwMUxlVEhnaTlBQkstd05nT0xsY2VXWm4tQldGbHBUNE0yeVgzR0N5U1VJbkExeExyc05uR0w2MGE3ck9xTV80RWo2b1pRWnZHUFhjZjNJS2NiSDNmTklNYkRQODg?oc=5"
     },
     {
       "brand": "Honda Motor Corporation",
@@ -2562,24 +2550,6 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMioAFBVV95cUxObjlnZUdDQzBBd3lCTzhsZzRQZVEyVlFPamIxV2ZDQlNMOVVuYXZ6TGF4dTZHdzcxRWJ1bEU5Q1F3X3ZFVFY2NllCeE5JN2g5OTFfOFJpNlc0NUREdHA2cksweW52dTQ2WVFoUkVfVFdZTHp6YVdDN29KMUhMRVF5V1o5TERzSF9jU2FSMzVNbExlZ0tGdHdnV0JCM2lDbUE2?oc=5"
     },
     {
-      "brand": "KIA",
-      "market": "IN-4W",
-      "headline": "Kia to Launch a New Midsize SUV to Rival Victoris and Bayon",
-      "publishedAt": "2026-08-16T07:00:00.000Z",
-      "publisher": "CarLelo",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPd2lpcHkwU3EtWU5yTnNZazNIenFJY2dVNUJ5djhlbHRRZWluZXhRcTM0bGJkY1ZIVmM4WXdDNEIxN0NnT0RQZXZGVUZBMDNILXVZalZFS1Axa016eE82dVI4b2JHZHRUWnVvdndBYTIyQlgweE1xSVVzanFMRndLbXZIVnhFX3NGUDR3LWdQVngyUQ?oc=5"
-    },
-    {
-      "brand": "Byd",
-      "market": "IN-4W",
-      "headline": "BYD Atto 2 Continues Testing: New Spy Shots Reveal Fresh Details",
-      "publishedAt": "2026-08-13T05:32:32.000Z",
-      "publisher": "CarWale",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNZ1ZPdEFKcWpPNEduWW5hRV9zUURWSFRBZ3NpMkQ3RHBFaFJvWV90S2Jndzh3UTB2eDljZDNBLWZaZGQzMXRJREtGVUtNdWp6ekQwTEtvYm13ZGw4dDVBQ2ptT3dJUFhpMmg0bHY5RDBPOVdWN01YZUdmUmhNNm53Wlc1R3B4ODNveFpSRTU1dC05VmdYSkdoNQ?oc=5"
-    },
-    {
       "brand": "Maruti Suzuki Nexa",
       "market": "IN-4W",
       "headline": "Maruti Suzuki Plans to Launch 7 New SUVs Including a Tata Punch Rival",
@@ -2643,15 +2613,6 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPSUU1SkRSb054X284V3lMRjREenNtYVZkYXBxOF9oSGRfMTR6UkRMOFZYYkd0VzhVcDVzbWZ2akZXYzVJMlZTYTNiTmRXdXBWRkVSQXdPVldQbUtkVkVOSW1LREdZVW11NWFuSUVJcmlPazREWHFHSmozS2pHOURqa2J6RnA1NGxMbzI3RU9sR1M3aE9MYkp6TzRWQWhNNHFpNDItcjZyUW9Yd9IBrwFBVV95cUxOTktsazdGLXJkZDIteGVUTHpKLTlvbTdqRE5JZmNTaUdhTGNaYjFpUlZBUnhsZTRMZkRPcHhNLVJaY3dvNHJJSmlRU3N0VnJCM0lqMkJDTXdBX2VWQU1UVFFpdjE5QWZ3QUJMUklVSkxXRTg1bTdiOTRid2M5SHFIYzVGOTJJT256bTJDTGtvZUNPR2xkS3VYaXBkcXNsdXFteE9haU9TUnJ4Rzc5M2RF?oc=5"
     },
     {
-      "brand": "KIA",
-      "market": "IN-4W",
-      "headline": "New Kia Sorento Confirmed For India: First Teaser Out",
-      "publishedAt": "2026-07-29T07:00:00.000Z",
-      "publisher": "CarWale",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQZ3RLS2NxV3VKR2N5STQ0ZlFFcmdYWHd0YjNYYTdOMjVkX2V6cHZLbURtN1VLcFkwekxUM2wxQ3dmTnJLc2kyOWpXZlpPMDRDdjc4UWladkNkWmtTRkRHd0JaRzdEbkFYVDhZT3VHMVphejAyVE5NbG0wMWhtMm5ueEwycnpLNFpxZWc?oc=5"
-    },
-    {
       "brand": "Tata Motors",
       "market": "IN-4W",
       "headline": "Top 4 Tata SUV Launches in 2026-27",
@@ -2670,13 +2631,13 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9xSUp0eVdHNEtUUjRjaEZaREdNLW1ZYkVXVXZ4RUFIeThvaEE1Q0VaVGdheHFYY0VwcjVDcHotclRkNWI2OGRJMVVSWU80M2FKZm4wRDNxVTZPVWFRZ1hWTHhmQXM0emNERXhhOER3N0l2X21WajlxTXZYNA?oc=5"
     },
     {
-      "brand": "Honda Motor Corporation",
+      "brand": "Bajaj",
       "market": "IN-2W",
-      "headline": "Honda XR 300L, XR 300 Rally Unveiled with 293.5cc Air-Cooled Engine",
+      "headline": "Bajaj Electric Motorcycle Launch Plans Revealed",
       "publishedAt": "2026-07-24T07:00:00.000Z",
-      "publisher": "autoX",
+      "publisher": "BikeJunction",
       "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPNEZwWUlyRmhYTTZKRHFfM2o4UUUxTFFKSk5JYVh2U0JUd1JnZkVWRG1pbEZvMXoxc0c0ZXk5TDdlZFd1dzNrVzdzLS1SMjllZHNBOWxnYWl3RGNzZVJENHhYRC1oeDhrNTZiejFqZHRoRTdVdzNLUjFKVjVwYjFWMV9NZDRMcFR2RHc1THI1R2VfdHlIWjFVcXAwcTJLRmFDWlpiNDlyRnhXN2s?oc=5"
+      "sourceUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQcmtfSXZHN3FDT0JSRnZnNzBRLUU2Ty1ZMU5ELVRQeTVLb1M1RzN0ZVRYRmtmT08yQlFDcEVEWWgxUUhRQzBZbGtVN1NBT29GTWhwVXcyZG5EM3FocURVZ0hFZjNWQ2tTQ01rZTY2bE93MU1NQm9yOGJPXzZvc2taVUgzRnp3UHlXN0RmdHNn0gGTAUFVX3lxTE93NUY1d2diRUM2MF9QcGhqUGxRR3BYVUxkR1Z3SVNJZ0lvQ0RSUDA2LW5UQjdwN2pobk0wMnFhTHlQUW5iWnB1bFl6SDZ6a2dyNXZvUUFTYXRSbGI5eHVLVVdxNnMzc1QxY3BkMkdOdmY2ZTV3Q3kzemVmUkZMQ1o5UUk4OEhGOHNwLUQ5M1hna05MQQ?oc=5"
     },
     {
       "brand": "Honda Motor Corporation",
@@ -2686,6 +2647,24 @@
       "publisher": "ZigWheels.com",
       "source": "Google News",
       "sourceUrl": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPS0tSR2N1eFBWMWJWUUlvd1RYX3dLX1lTbV9XaVh3eVVsbHNEUmE5cmdBV1BBWlYwbFk3R3F6S01pc19fSHpLMnZHZHlHYklDRWlBUmk5UWN6b0NyU2hUOXUxcHd4ZGktWEdWS0VZSFlUWXpZMncxaE1JZmdKT2k5YUFqR0g0QWRhZ0lTaUhiUkdmeTJCbXFyQjdyMi1td2Y2T2xSQlM4ZXo4bkR3Y19iZ0hTUXQ5U0QyMjlXVmQwdXhTeTg1cEE?oc=5"
+    },
+    {
+      "brand": "Honda Motor Corporation",
+      "market": "IN-2W",
+      "headline": "Honda XR 300L, XR 300 Rally Unveiled with 293.5cc Air-Cooled Engine",
+      "publishedAt": "2026-07-24T07:00:00.000Z",
+      "publisher": "autoX",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPNEZwWUlyRmhYTTZKRHFfM2o4UUUxTFFKSk5JYVh2U0JUd1JnZkVWRG1pbEZvMXoxc0c0ZXk5TDdlZFd1dzNrVzdzLS1SMjllZHNBOWxnYWl3RGNzZVJENHhYRC1oeDhrNTZiejFqZHRoRTdVdzNLUjFKVjVwYjFWMV9NZDRMcFR2RHc1THI1R2VfdHlIWjFVcXAwcTJLRmFDWlpiNDlyRnhXN2s?oc=5"
+    },
+    {
+      "brand": "TVS",
+      "market": "IN-2W",
+      "headline": "TVS Motor unveils Orbiter electric scooter in Nepal with 158 km range",
+      "publishedAt": "2026-07-23T09:50:25.000Z",
+      "publisher": "ET Auto",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPRUdFeEd2NkZxZHJybWlscnpWUlFrdG9YRENFV2xTV3ZxdWliQ0x4ZGM3UG8tX1VyWVJFQlhrczlTVVdQRHpRUWhOcW9BanlNZ2sxX19SM1lKX05YNmUtTG00eUtROVhXQTVfVUN6TnF6WlZuVjd1TTNaVmVGb3ZlZDM3bWZESU1HbnUzMDFLOTY4SUJNQ19KZmJJSnhxejRaSUdybjFSVFhYSTVHWnpNWlZzeWRpSnhvLWJyTXVDZlpLOXl3aEZhN2FBV1h4cTN1NzhQZGxmQ2J4SUV6LWtxRGlYSmcxZ9IB6wFBVV95cUxPbl9rc3BLb3FRdHY5WTZfRm9LTmxpVm8yaGxsYmY4RmFONEh1ZDM0Q2lwMzFTcUo5YW5hVWxZeDNvNVVQX2tCRE9LRnVhc3lSY1dDSEswMFVleU5BSU1lZ3p4c3Qzc3liSGQ0ZkVSUEk3aXlkazJoXzJmNTBqYWRKMU9CS3NUdF9uamRIWWQ2M2dfQXdlZGtDSl9EWVQxSEZSUmF0RDAzamFUeDZwLUhYcUNFaHNxeFBfM2xkM2s0ejF1ME5mZXRFNnpzcGxqdjdJNTloZmxFR1JSYTlKa2VKRHRJTkFvTTJuT0tj?oc=5"
     },
     {
       "brand": "Yamaha Motor Corporation",
@@ -2713,6 +2692,15 @@
       "publisher": "Autocar India",
       "source": "Google News",
       "sourceUrl": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOSWFzeHdMVUs5UmJiVVFIbFNpMXoyNjdqOU9HaGFfM2FEYVQ1YUFmekVHRVRBTzJiQ1dDNVdUNWZPYjFqcUJYRVF1dXBVbGFxNlFQRVdNMDhocDVlOUxPWExsRnpKaXA1VWQzRUxUbDJxM0hJR2JGTE9wNjlQMmQycy1QelRnbmZ5Q2JFMTR4YkdZcTZyejFPNkl1N3ViM25lNW5pbERSYy3SAa4BQVVfeXFMTWVPVnl2QldaOG8yeGRCZjRjZTRUMElrbW1pQ2hjc1BfdmRLdHlJZ0JnWU5aUmJFa3NVT2cwS3BiYnV2Q3pTV0labG9pNlNaZjRyVS1YNUdiaGRHcTFRd0RoNVRxOVFYdFB3Mm81VWd4YkpnQUtsX1ZJQl9ydFdhNlYxWFg0OVVfaXlERlJYWno5SEJ6OHhqanptZEduQVY1UE5FRW8zd1dvMHlGdTdB?oc=5"
+    },
+    {
+      "brand": "Royal Enfield",
+      "market": "IN-2W",
+      "headline": "Royal Enfield, Bajaj And Hero Adventure Bikes Likely To Debut at EICMA 2026",
+      "publishedAt": "2026-07-15T07:00:00.000Z",
+      "publisher": "BikeAdvice",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMingFBVV95cUxPV3Q1MGE1T0d3YVcwY1lSdjVqRXBpcUFodE8yS2lWZGlkY3VYajdrV2c2R296RHVaa1RTRnZUOGxXbHM1ZXFOOHdMQ1lSbng3c1B2bXYyQUN6SVFfSGttYUdYSHRZRFJTWnpSeVk3UVZjM21ITktXaDhTS3REenlvX0xNY1Qwd0N6aENtbjViaEJiMHFtcDRPdmJWVlMxdw?oc=5"
     },
     {
       "brand": "Suzuki Motorcycle India Pvt Ltd",
@@ -2778,15 +2766,6 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOaDNGOVVPaFhwU3dubDdESmNJZFNTb25aU3NrRThYWFI3a2VPVHJYbGhGMGdpcmlfNDNYblZoN2ZkdnpuT0k1WGVvN0NGTzhUd2lsbGxZOEFnQm8yV3VPQTgzTWJsMjJlZ2tBazBNQjYzUVc2aUo3em9RUC05SEpiYnpiV1pQRTFqWDJfdkJ1S0V4SlE?oc=5"
     },
     {
-      "brand": "Nissan",
-      "market": "IN-4W",
-      "headline": "Nissan Tekton Launched at Rs 10.49 lakh - No Hybrid",
-      "publishedAt": "2026-07-09T07:00:00.000Z",
-      "publisher": "CarLelo",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNNlE5NXZycmdWZGtIV25ieFROOEoweXZPVTh1aEh2LXNHT3c4Yzk2THBOa25qamdMZF9ibGh3UnBXbzFpS3lCR0locmtDZFFZeW8tZUFOTnREMEc1clpsRTk2YnhSQko0TUVQM0xqWE9Ta0FpTVlLNHJjZ0l6VUdXdE0xcw?oc=5"
-    },
-    {
       "brand": "MG",
       "market": "IN-4W",
       "headline": "MG to Launch 2 New EVs and 1 Plug-in Hybrid in India",
@@ -2823,6 +2802,15 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNMmNyVExJZmpsMFdCMDVqaV8yUElUUjgwR2hEbHB5WExCcHBMQXJoampQY3RmVEROZUhBcHFlX3otN041TGlwWjZkdDFQVHVfWVR2WUNBRkhTUUlJVXhZdWtLaTRaX1FvbG10WnpEUlhxVk00YU1UX0pRYXJMd19CUmNTZF9JOHBoVHFWaG00TVB5SkN1YzNYNjVCeE1kNTltSXNDWk1rNNIBrwFBVV95cUxQZUtMSEsxLWFhU2lib19PTzd6YVMwTHVTbkd3bkxHaF91WW1FYjMybU5tYTJ2WVRvbUVEdGFFTmVzQXNrZ0lzYTRYR3FlM2FHdmRnenRSU3NVVkkyVEtmN3ItcWl6QUZBWXZ0TUhGdHZQcFFrUUVjVnVOYjZxWEM0bFdxU2RtU3JKcFQ3YWszYnlTa1dGZ3dLdEtQd0QyOVlfZEdhV1RrYlA0aVh6Nk0w?oc=5"
     },
     {
+      "brand": "KIA",
+      "market": "IN-4W",
+      "headline": "Kia 7-Seater Hybrid SUV and New EV Arriving This July",
+      "publishedAt": "2026-07-06T07:00:00.000Z",
+      "publisher": "CarLelo",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPZzRTWkJlVF9fVjNVbXlvSUlST2lBV1FHWVNyNExBMlRJN2FzQ2RKZ0ZYOE1vVGRxWG5UZkYtMXB3ekNPTkhrMzRZbmJyb1VveE53YTdYYTlLM0ppeWtuRjdkZjVOMF9ZZVROV3V3bkYwVVdoTEZGOXQ1YkYyN0Zrb3NRWV9YVS1felE?oc=5"
+    },
+    {
       "brand": "Maruti Suzuki Nexa",
       "market": "IN-4W",
       "headline": "Maruti Suzuki To Launch 5 New Cars Within The Next 12 Months",
@@ -2839,15 +2827,6 @@
       "publisher": "Gaadiwaadi.com",
       "source": "Google News",
       "sourceUrl": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQQlh0blRzNXEwdkVyT2RBVkpVN3MxZjVWOEt5STQzcndEQVlPYUo1aGhqLVZsN0J2X0xpTENMS3NoWDgyOTZpb2Y4WkFmLU5HMmg3WUVZTVlqS3JOVzYtamt5Yl9OMmQwV1JBWlRUbFp1WWxlZnBheVZzZTdlcWxuSFpfeUxSTVFla2F2U9IBjAFBVV95cUxQQlh0blRzNXEwdkVyT2RBVkpVN3MxZjVWOEt5STQzcndEQVlPYUo1aGhqLVZsN0J2X0xpTENMS3NoWDgyOTZpb2Y4WkFmLU5HMmg3WUVZTVlqS3JOVzYtamt5Yl9OMmQwV1JBWlRUbFp1WWxlZnBheVZzZTdlcWxuSFpfeUxSTVFla2F2Uw?oc=5"
-    },
-    {
-      "brand": "TVS",
-      "market": "IN-2W",
-      "headline": "TVS Motor launches Callisto 110 scooter in Indonesia",
-      "publishedAt": "2026-07-02T08:06:04.000Z",
-      "publisher": "ET Auto",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNZTM2cUdzb0UyY2NGTDVpYVIzZnhHOFBwb0NJWHNETXlvb0REQ1E5S0E5T25WenEycDZyUUl1MzVoTTk1c3ZsNWN3TnBvUktQR3hGc0otVkZEcjlHaFlGVlpMWmRJdFlaM2hkcU9kaXlTYzNTeXZ2X1ZWdTFXeTNWUWhTN0NDSzByclVRSXNWRDNjS3lsSHk3RWVBNUJETUNaTW52RDBadU1UU1NtZ1AwOTVXSVgxRi1DN1ItcGZjc9IBxAFBVV95cUxNWklsQkpCXzNIQ2NkUUg1c0ozelRJcHZaV1A4Sk01c2xGOW9YMDZLdFV4dV9Edkg4Z0JzUG1MS2huTGxOeGxHZ01kQk96RWVRVTRzNFZyQm9paVJKZzEzdjNDTG9BOW8yTnZPTDN1TXFHT05MdjN5X2dTYnRQMDI4U3pkTzgtS0w3UXduaWFCU2JkTVNSYlloRHdlekRTTHI3ZUpES1VwMjY3bVB5dFc1MldIdGlCRkVXbHNWTDdqVkVxVk9C?oc=5"
     },
     {
       "brand": "TVS",
@@ -2904,13 +2883,22 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOY1lVaFJnbjNMT0tfZXM3TGJ4UlJIUkRIVnNwYVNJRHpsZHVUTFlTQi0xQmxGVFBQeDMyZU5KcF9ZVVhyei1vQTVuendycm9WU1lIb0w4Tkl2SFFxeW5lZThCa29va1dPVTdxbHh4ZVhZLURCaWJmX1VRQ1VrVkR3Y2l4d3LSAYoBQVVfeXFMT0ZqVXg4N29xYTI4UzVoaW5CaE5pdUxyUFJsbnNXZ2xwZkVNcE1MVVdkVkxjdGwtNzhsbThiU3FCTHFTM3puVm9pVC0zbms2OUR6Uk9UZURRUmFuOHJ1Ykp0NDlFVkpYUXNUeE9pZXpEQWxac05WeVJ0OWs4RU5XZmlBRC1kekdGcGpR?oc=5"
     },
     {
+      "brand": "Skoda",
+      "market": "IN-4W",
+      "headline": "Skoda Kodiaq RS Bookings Open; FULL India-spec Details Revealed!",
+      "publishedAt": "2026-06-22T07:00:00.000Z",
+      "publisher": "CarDekho",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNb3BkVWJYdlFPbHItV2JoSTJjMk1DX2F3VlVmNkZJei0zUHdGQkRxREhtV3NuTWNfeFZ3SXFIQ2RCd3lsRkpHdXNnLU1rS0JVLW1Sa3RIQ0NZSzNDWkRzZTZ0QXg4YmNMSklmOGZCWlJITm43clpKampWZzd4enF1OWpwOGNiNl9JcjJpVk5DWWRVUEZvX2pNX0N3OGwwcUNqSl9ubjJSTjdTenRfcXfSAbYBQVVfeXFMTlRPSFVldG5wZmMtZXVvRGgxR2FqbUh0SUZ5MWw4YWxPVU9zcFp2UE5XYjdfZzYxZzIteExCNVEzcDBsbC14c2E3NTNDdEVQT3d0cDA4UWFxMWNYajhhdlZQc2ZOUHhWbE90TWMzSTVCY21yOWg5YlU2X2JicXU0NFNnNGk2MkU4M29rTWhqVW9SbnI5d3F2dEtTdXRLbGFwWWQ3TGNUNzk4dXhlckVZeUp2VDVjeVE?oc=5"
+    },
+    {
       "brand": "Citroen",
       "market": "IN-4W",
-      "headline": "2026 Citroen eC3X EV Variant-Wise Prices Revealed",
+      "headline": "Citroen launches updated e-C3X electric crossover with BaaS model",
       "publishedAt": "2026-06-19T07:00:00.000Z",
-      "publisher": "V3Cars",
+      "publisher": "ET Auto",
       "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNNFhXTEhvMmtOX2dFTW80c2s3c3FvVDU2eEFtRzBsU09xMlNES0ZLOXRQRWUtR0lWaDctS3JQSml4UFV1SnUxdndXQnRsczNMU1NPXzEwODlEWm0yNDgtWTRIREQwN3BtbGRJVXRjdDhDcmpKbWVYS0FGRlFMVUZpOA?oc=5"
+      "sourceUrl": "https://news.google.com/rss/articles/CBMihgJBVV95cUxPV01lNmd4RHR3Ul9BQkE1X1JpQTJSRVR6V1BNMk1aNjVuMGNoQldqRndTY3FpRFpjZFlxazFweEVOekZCOXJiZTVJb041dzItNlpKdGo3VVc3bDY4NzdhOE5ta3Y4aTJPMDJiUnpFVTYyZVhjaDBzYUc4WWRkbUVOd2N5c3BGdDFfTHFOeHA4U3RfalZDT0E2cEhoNzFxT3VOdHNFeFU0VWd4Q01FendpakFXUzFrVzZoV1M4dV9OSzU2RmxrRkJweGlBMTJydU4tSlZ3QjVXTTV3eW5NSi0zWF8xV0k2Y0FsdFFsWTVzZ1ZmbUlJeG1PNlZRdUppOUpqdUd0MWZ30gGLAkFVX3lxTE51MXNOYWdpQXNPeTQ4c0UzTVI1S0V4eUlaNE85Y2lTRFNjTHl0d21rb0FwdFN4TEo1ekhzTW9CUFk3R2MyMVdzWGF3Qi04aHg3a2s2TTlnT2NHWWUtR09DWEUxNU1HM0wxTHlBSWVoRGpYNXZwazE3Q3V2LVhTRkpPVUc5UDBDTnNhT3Y5a1ZzUFZSVF9PbENUck1VRUthaW96UEpGcXJXOGNpZ0FKU2h2SG9vSFFtSTZMdlFVN2NLSDRudVBkWmtyN0VPT2FobEdWQ21pS1kyajFzWGxMSk9ydzgyckdDWWFkblYxU0NXV0xhbzRuSkc2MXdaQXFGaFBoc05zY183WjFtZw?oc=5"
     },
     {
       "brand": "General Motors Truck Company",
@@ -2924,15 +2912,6 @@
     {
       "brand": "Citroen",
       "market": "IN-4W",
-      "headline": "Citroen eC3X EV Launched With BaaS Option - Lower Price, More Features",
-      "publishedAt": "2026-06-17T07:00:00.000Z",
-      "publisher": "V3Cars",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMingFBVV95cUxPTXdTR29NcWxaM0ZwZUNYM3lsZVlqaTFNMGdxRUVXTE1CSmp3OXRaRHA1RWtjalRIY0N2TkhEa1VhMHlNWjJtbWZ1VFZ6bWlGb1poaWd1M3FSclpaQ1RLTXFtQXRxQmFCS0xJUk9PVDhuN0Rnd3BOMXlIaGUweW5POV9fcFpmc0VZbUpSSXhsNjdjU1VKd2ViVW9TOC15dw?oc=5"
-    },
-    {
-      "brand": "Citroen",
-      "market": "IN-4W",
       "headline": "New Citroen e-C3X Launched - Starts at Rs 6.89 Lakh With BaaS",
       "publishedAt": "2026-06-17T07:00:00.000Z",
       "publisher": "CarLelo",
@@ -2940,13 +2919,13 @@
       "sourceUrl": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5ZR21iWTdIVzJxVXNfUV82UlZGcWJJQ1J6VWZzVkFfMFBaSFB5WGlQNEZZRkRXWlRjbGR2MG1meEp3LW5JWXJ6QUE4dW5EQ0lyX05ZeGdPMXRiUXl2cTZFY29BMHhEQQ?oc=5"
     },
     {
-      "brand": "Chevrolet",
-      "market": "US-4W",
-      "headline": "2027 Chevrolet Silverado 1500 Revealed with New V8s",
-      "publishedAt": "2026-06-16T07:00:00.000Z",
-      "publisher": "Kelley Blue Book",
+      "brand": "Citroen",
+      "market": "IN-4W",
+      "headline": "Citroen eC3X EV Launched With BaaS Option - Lower Price, More Features",
+      "publishedAt": "2026-06-17T07:00:00.000Z",
+      "publisher": "V3Cars",
       "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5YZkl0VEgwS3JmT2QzUjZ4cTFUcS0zMUxhNVN5YzA1aHMxdTFVYS12X3BqYnJlb2VtNDU1Z2tfTEdXLU1xdXpReU55NnZiTXJkLXE1dS02S3VEanlFd3VVQXpHLXNhMHVTVVdJWDVZS2RzbFBFODVKM0V1MA?oc=5"
+      "sourceUrl": "https://news.google.com/rss/articles/CBMingFBVV95cUxPTXdTR29NcWxaM0ZwZUNYM3lsZVlqaTFNMGdxRUVXTE1CSmp3OXRaRHA1RWtjalRIY0N2TkhEa1VhMHlNWjJtbWZ1VFZ6bWlGb1poaWd1M3FSclpaQ1RLTXFtQXRxQmFCS0xJUk9PVDhuN0Rnd3BOMXlIaGUweW5POV9fcFpmc0VZbUpSSXhsNjdjU1VKd2ViVW9TOC15dw?oc=5"
     },
     {
       "brand": "Chevrolet",
@@ -2956,6 +2935,15 @@
       "publisher": "Chevrolet Newsroom",
       "source": "Google News",
       "sourceUrl": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNY2pKMzVrWHZVV0pMcHV4a2lPeUdFbmlaMWFHNjh3RHI5T0pCM1ktb3E1VzY5UlhsQml3MV9QSnY2WmF2NzZRUmMzZXNMTGh3NWFuSUxWUWlyRnh6VFlWRzd1QUNoMDZweUZiUm5pYm5kSjNGNVU0ZGpXYlVrX0U0UlJOMnBRcU9IY2ZnMm9RYktEVGQyLXpOU2J5a3RPNmRUT0RCSVhXczBzeDJ2QTQ0dVFfclJ2MXdiaGZKU0NFTmE2UQ?oc=5"
+    },
+    {
+      "brand": "Chevrolet",
+      "market": "US-4W",
+      "headline": "2027 Chevrolet Silverado 1500 Revealed with New V8s",
+      "publishedAt": "2026-06-16T07:00:00.000Z",
+      "publisher": "Kelley Blue Book",
+      "source": "Google News",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5YZkl0VEgwS3JmT2QzUjZ4cTFUcS0zMUxhNVN5YzA1aHMxdTFVYS12X3BqYnJlb2VtNDU1Z2tfTEdXLU1xdXpReU55NnZiTXJkLXE1dS02S3VEanlFd3VVQXpHLXNhMHVTVVdJWDVZS2RzbFBFODVKM0V1MA?oc=5"
     },
     {
       "brand": "Chevrolet",
@@ -2974,15 +2962,6 @@
       "publisher": "Electrek",
       "source": "Google News",
       "sourceUrl": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOc25vVlZ6czdrNmxSR3M4YUZjRzNWRWYzUzk0QVhpX1h3dnY1NVJwZ280a1lOaUZCODlCcVBLNUtIcmdSWl91OXNFNzFuZDVUWHNhcE5XLVAtTnFScVBGZkxGYl9mTWJfaVU1U0ExUTBMMERHSWdyTnhZb3BCS1NZdHZINXJwUQ?oc=5"
-    },
-    {
-      "brand": "Mercedes-Benz",
-      "market": "IN-4W",
-      "headline": "New Mercedes-Benz S-Class Launched In India, Check Out Price, Features And Powertrain Details HERE",
-      "publishedAt": "2026-06-15T07:00:00.000Z",
-      "publisher": "CarDekho",
-      "source": "Google News",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxNOWZ3dTVfVTBIVElEb05HMW9kMkU2eU5wRlZtZmJhblo1cTBsQUotNklFYi1nX18ybk9neHRtdlMyTEcza09ROGxPU3ZrWU5qanE4WUtSYlRzTnFEelVsdVFBQUtfQkJYQWYxU0Iwc1RMTHo0S2VEbDZTN1RVRmd0MnptTkthcGVzNFhXRlE4aVIzZTQ3R3FfQnVHWEo4T3NzTlVlSk5PNm5ab2ZZVlk4cWI1MTllQkxBb2JUOUdpT1p1WWlGa01CeHZrTGZYSDV6TDJ5dlQ5bUFpZ9IB4gFBVV95cUxQZVJWUGJJU1BFcUNEMk1nMjdrMWRVU1JoWHN5WWRTZnpMN3FjSUROUWpxNWRJM04zRndac29rMWNUbG1NR25KcnNGY1FaTk5iZ3NSNzRoMWJteVA4ZThlOURCSHgxVlRrajBYN21zcDZmZEtlWTd3VTlvSEVOMURYWUFLMTVZT0xXWWVKVjRFRml1a3hQSkRnajhBZGtJUmxFY2VIX0Q3QlRNaWtfYnRjQmVmNElpcU9tX3hvMHVjaW9icklXcVZFNWhjMEN4LUE1VERwSFQtVENMTGVZMzMyN0FR?oc=5"
     },
     {
       "brand": "Maruti Suzuki Nexa",
