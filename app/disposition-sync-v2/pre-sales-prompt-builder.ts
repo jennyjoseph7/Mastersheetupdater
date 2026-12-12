@@ -109,6 +109,8 @@ export interface LlmParseResult {
   isCorrect: boolean;
   correctedDisposition: string | null;
   preferredShowroom: string | null;
+  summaryMatches: boolean;
+  transcriptSummary: string | null;
   confidence: string;
   reason: string;
 }
@@ -209,13 +211,13 @@ Current Disposition: "Not Interested"
 → isCorrect: false, correctedDisposition: "Purchased elsewhere"
 Reason: The transcript contains KEY PHRASES "I already bought a car" and "from a different showroom" which belong to "Purchased elsewhere", not "Not Interested". The KEY PHRASES match is the decisive signal.`;
 
-  const userPrompt = `VALID DISPOSITIONS:\n${dispDefs}\n\nEXAMPLES (learn from these patterns):\n${examples}\n\nNow evaluate these rows. For EACH row, respond with ONE JSON object:\n{"rowIndex":0,"isCorrect":true,"correctedDisposition":null,"preferredShowroom":null,"confidence":"high","reason":"The summary clearly matches the disposition."}\n\nAlso include "preferredShowroom": the customer's preferred dealership showroom or branch location if explicitly mentioned in the summary or conversation transcript (e.g. "Bannerghatta Road", "Marathahalli"). Return null if not mentioned.\n\nRows:\n${USER_DATA_DELIMITER}\n${promptLines}\n${USER_DATA_END_DELIMITER}\n\nRespond as a JSON array of objects, one per row in the same order. ONLY valid JSON.`;
+  const userPrompt = `VALID DISPOSITIONS:\n${dispDefs}\n\nEXAMPLES (learn from these patterns):\n${examples}\n\nNow evaluate these rows. For EACH row, respond with ONE JSON object:\n{"rowIndex":0,"isCorrect":true,"correctedDisposition":null,"preferredShowroom":null,"summaryMatches":true,"transcriptSummary":null,"confidence":"high","reason":"The summary clearly matches the disposition."}\n\nAlso include:\n- "preferredShowroom": the customer's preferred dealership showroom or branch location if explicitly mentioned in the summary or conversation transcript (e.g. "Bannerghatta Road", "Marathahalli"). Return null if not mentioned.\n- "summaryMatches" and "transcriptSummary": If Conversation History is present (non-empty and detailed), summarize the transcript in 1-2 factual sentences ("transcriptSummary") and compare it against the Summary ("summaryMatches": true if they match in intent/outcome, false if they contradict or key details differ). If Conversation History is empty or too short/inconclusive, set "summaryMatches": true and "transcriptSummary": null.\n\nRows:\n${USER_DATA_DELIMITER}\n${promptLines}\n${USER_DATA_END_DELIMITER}\n\nRespond as a JSON array of objects, one per row in the same order. ONLY valid JSON.`;
 
   return {
     system: systemMsg,
     user: userPrompt,
     temperature: 0.3,
-    maxTokens: 1800,
+    maxTokens: 2400,
   };
 }
 
@@ -226,6 +228,8 @@ export function parseLlmResponse(text: string, batchIndex: number, batchSize: nu
       isCorrect: Boolean(item.isCorrect),
       correctedDisposition: item.correctedDisposition || null,
       preferredShowroom: item.preferredShowroom || null,
+      summaryMatches: item.summaryMatches !== false,
+      transcriptSummary: typeof item.transcriptSummary === 'string' && item.transcriptSummary.trim() ? item.transcriptSummary.trim() : null,
       confidence: item.confidence || 'medium',
       reason: item.reason || '',
     }));
@@ -267,7 +271,7 @@ export function parseLlmResponse(text: string, batchIndex: number, batchSize: nu
     try {
       const parsed = JSON.parse(line.trim());
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        results.push({ rowIndex: (batchIndex * batchSize) + results.length, isCorrect: Boolean(parsed.isCorrect), correctedDisposition: parsed.correctedDisposition || null, preferredShowroom: parsed.preferredShowroom || null, confidence: parsed.confidence || 'medium', reason: parsed.reason || '' });
+        results.push({ rowIndex: (batchIndex * batchSize) + results.length, isCorrect: Boolean(parsed.isCorrect), correctedDisposition: parsed.correctedDisposition || null, preferredShowroom: parsed.preferredShowroom || null, summaryMatches: parsed.summaryMatches !== false, transcriptSummary: typeof parsed.transcriptSummary === 'string' && parsed.transcriptSummary.trim() ? parsed.transcriptSummary.trim() : null, confidence: parsed.confidence || 'medium', reason: parsed.reason || '' });
       }
     } catch { /* skip unparseable lines */ }
   }

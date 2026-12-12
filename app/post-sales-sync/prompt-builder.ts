@@ -156,7 +156,9 @@ EXAMPLES (learn from these patterns):
 ${examples}
 
 Now evaluate these rows. For EACH row, respond with ONE JSON object:
-{"rowIndex":0,"isCorrect":true,"correctedDisposition":null,"confirmedDate":null,"confidence":"high","reason":"The summary clearly matches the disposition."}
+{"rowIndex":0,"isCorrect":true,"correctedDisposition":null,"confirmedDate":null,"summaryMatches":true,"transcriptSummary":null,"confidence":"high","reason":"The summary clearly matches the disposition."}
+
+Also include "summaryMatches" and "transcriptSummary": if Conversation History is present (non-empty and detailed), summarize the transcript in 1-2 factual sentences ("transcriptSummary") and compare it against the Summary ("summaryMatches": true if they match in intent/outcome, false if they contradict or key details differ). If Conversation History is empty or too short/inconclusive, set "summaryMatches": true and "transcriptSummary": null.
 
 Rows:
 ${USER_DATA_DELIMITER}
@@ -169,14 +171,14 @@ Respond as a JSON array of objects, one per row in the same order. ONLY valid JS
     system: systemMsg,
     user: userPrompt,
     temperature: 0.3,
-    maxTokens: 1800,
+    maxTokens: 2400,
   };
 }
 
-export function parseLlmResponse(text: string, batchIndex: number, batchSize: number, batch?: any[]): { rowIndex: number; isCorrect: boolean; correctedDisposition: string | null; confirmedDate: string | null; confidence: string; reason: string }[] {
+export function parseLlmResponse(text: string, batchIndex: number, batchSize: number, batch?: any[]): { rowIndex: number; isCorrect: boolean; correctedDisposition: string | null; confirmedDate: string | null; summaryMatches: boolean; transcriptSummary: string | null; confidence: string; reason: string }[] {
   // Parse the LLM response text into structured result objects.
   // rowIndex is set to the sequential position in the full candidates array.
-  const parseItems = (items: any[]): { rowIndex: number; isCorrect: boolean; correctedDisposition: string | null; confirmedDate: string | null; confidence: string; reason: string }[] => {
+  const parseItems = (items: any[]): { rowIndex: number; isCorrect: boolean; correctedDisposition: string | null; confirmedDate: string | null; summaryMatches: boolean; transcriptSummary: string | null; confidence: string; reason: string }[] => {
     return items.map((item: any, idx: number) => {
       let isCorrect = Boolean(item.isCorrect);
       let correctedDisposition = item.correctedDisposition || null;
@@ -222,6 +224,8 @@ export function parseLlmResponse(text: string, batchIndex: number, batchSize: nu
         isCorrect,
         correctedDisposition,
         confirmedDate,
+        summaryMatches: item.summaryMatches !== false,
+        transcriptSummary: typeof item.transcriptSummary === 'string' && item.transcriptSummary.trim() ? item.transcriptSummary.trim() : null,
         confidence: item.confidence || 'medium',
         reason,
       };

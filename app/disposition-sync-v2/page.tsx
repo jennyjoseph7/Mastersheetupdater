@@ -11,6 +11,7 @@ import { useBatchProgress } from '@/hooks/useBatchProgress';
 import { readFileAsArrayBuffer, clean, esc, canonicalHeader, excelSafe, validateFileSync, colLetter } from '@/lib/data-pipeline';
 import { detectHistory, formatHistoryForPrompt } from '@/lib/ai/history-helpers';
 import { runLlmBatches } from '@/lib/ai/llm-batch-runner';
+import { verifyMismatchedSummaries } from '@/lib/ai/transcript-summary-verify';
 import * as XLSX from 'xlsx';
 import {
   DEALER_CONFIGS, COMMON_COLUMNS, BUSINESS_CONFIG,
@@ -644,7 +645,7 @@ export default function DispositionSyncV2Page() {
 
     // Cache check
     const cacheInput = candidates.map(c => `${c.summary}||${c.history}||${c.currentDisp}||${c.model}||${c.outcome}||${c.callDuration}||${c.leadSource}`).join('|');
-    const cacheKey = 'disp-validate-v11-history-' + hashStr(cacheInput);
+    const cacheKey = 'disp-validate-v12-history-' + hashStr(cacheInput);
     const cached = force ? null : (typeof window !== 'undefined' ? localStorage.getItem(cacheKey) : null);
     let cachedParsed: any[] | null = null;
     if (cached) {
@@ -654,6 +655,7 @@ export default function DispositionSyncV2Page() {
     if (cachedParsed) {
       const correctedResults: Record<number, string> = {};
       const locationResults: Record<number, string> = {};
+      const summaryOverrides: Record<number, string> = {};
       for (const item of cachedParsed) {
         if (item.isCorrect === false && item.correctedDisposition) {
           correctedResults[item.rowIndex] = item.correctedDisposition;
@@ -661,8 +663,11 @@ export default function DispositionSyncV2Page() {
         if (item.preferredShowroom) {
           locationResults[item.rowIndex] = item.preferredShowroom;
         }
+        if (item.updatedSummary) {
+          summaryOverrides[item.rowIndex] = item.updatedSummary;
+        }
       }
-      applyCorrections(candidates, correctedResults, locationResults, new Set(candidates.map(c => c.index)));
+      applyCorrections(candidates, correctedResults, locationResults, new Set(candidates.map(c => c.index)), summaryOverrides);
       const correctedCount = Object.keys(correctedResults).length;
       if (correctedCount > 0) aiProgress.markCorrected(correctedCount);
       aiProgress.complete(correctedCount > 0
@@ -674,6 +679,7 @@ export default function DispositionSyncV2Page() {
 
     const correctedResults: Record<number, string> = {};
     const locationResults: Record<number, string> = {};
+    const summaryOverrides: Record<number, string> = {};
 
     runLlmBatches({
       items: candidates,
@@ -693,9 +699,7 @@ export default function DispositionSyncV2Page() {
         aiProgress.setDone(done, message);
       },
       signal: abortController.signal,
-    }).then((result) => {
-      log('AI validation done, corrected:', Object.keys(correctedResults).length);
-
+    }).then(async (result) => {
       if (result.aborted || !aiValidationRef.current) {
         aiProgress.abort('AI validation cancelled.');
         aiValidationRef.current = false;
@@ -704,36 +708,93 @@ export default function DispositionSyncV2Page() {
       }
 
       const evaluatedIndices = new Set<number>();
+      const mismatchedForVerify: { rowIndex: number; summary: string; history: string }[] = [];
       for (let ri = 0; ri < candidates.length; ri++) {
         if (result.results.has(ri)) evaluatedIndices.add(candidates[ri].index);
+        const dec = result.results.get(ri) as any;
+        if (dec && dec.isCorrect === false && dec.correctedDisposition) {
+          correctedResults[candidates[ri].index] = dec.correctedDisposition;
+        }
+        if (dec && dec.preferredShowroom) {
+          locationResults[candidates[ri].index] = dec.preferredShowroom;
+        }
+        if (dec && dec.summaryMatches === false && candidates[ri].history.trim().length >= 30) {
+          mismatchedForVerify.push({ rowIndex: candidates[ri].index, summary: candidates[ri].summary, history: candidates[ri].history });
+        }
       }
 
-      for (let ri = 0; ri < candidates.length; ri++) {
-        const dec = result.results.get(ri);
-        if (dec && (dec as any).isCorrect === false && (dec as any).correctedDisposition) {
-          correctedResults[candidates[ri].index] = (dec as any).correctedDisposition;
+      if (mismatchedForVerify.length > 0 && !abortController.signal.aborted) {
+        const confirmedNew = await verifyMismatchedSummaries({
+          items: mismatchedForVerify,
+          buildHeaders: buildGrydHeaders,
+          onProgress: (msg) => aiProgress.setDone(candidates.length, msg),
+          signal: abortController.signal,
+        });
+        if (confirmedNew.size > 0 && !abortController.signal.aborted) {
+          const revalCandidates = candidates
+            .filter(c => confirmedNew.has(c.index))
+            .map(c => {
+              const newSumm = confirmedNew.get(c.index)!;
+              summaryOverrides[c.index] = newSumm;
+              return { ...c, summary: newSumm };
+            });
+          aiProgress.setDone(candidates.length, `Re-validating ${revalCandidates.length} row(s) with updated transcript summaries…`);
+          const revalRes = await runLlmBatches({
+            items: revalCandidates,
+            batchSize: BATCH_SIZE,
+            maxConcurrent: 4,
+            minGapMs: 100,
+            maxRetries: 2,
+            requestTimeoutMs: 90000,
+            buildPrompt: (batch, batchIndex) => buildPreSalesValidationPrompt(batch as any[], batchIndex, BATCH_SIZE),
+            buildHeaders: buildGrydHeaders,
+            parseResponse: (text, _batch, batchIndex) => parseLlmResponse(text, batchIndex, BATCH_SIZE),
+            signal: abortController.signal,
+          });
+          if (!revalRes.aborted) {
+            revalCandidates.forEach((rc, idx) => {
+              const dec = revalRes.results.get(idx) as any;
+              if (!dec) return;
+              if (dec.isCorrect === false && dec.correctedDisposition) {
+                correctedResults[rc.index] = dec.correctedDisposition;
+              } else {
+                delete correctedResults[rc.index];
+              }
+              if (dec.preferredShowroom) {
+                locationResults[rc.index] = dec.preferredShowroom;
+              }
+            });
+          }
         }
-        if (dec && (dec as any).preferredShowroom) {
-          locationResults[candidates[ri].index] = (dec as any).preferredShowroom;
-        }
+      }
+
+      if (abortController.signal.aborted || !aiValidationRef.current) {
+        aiProgress.abort('AI validation cancelled.');
+        aiValidationRef.current = false;
+        abortRef.current = null;
+        return;
       }
 
       const cacheArray = candidates.map((c, idx) => {
-        const dec = result.results.get(idx);
-        const showroom = dec ? (dec as any).preferredShowroom || null : null;
-        if (dec && (dec as any).isCorrect === false && (dec as any).correctedDisposition) {
-          return { rowIndex: c.index, isCorrect: false, correctedDisposition: (dec as any).correctedDisposition, preferredShowroom: showroom };
+        const dec = result.results.get(idx) as any;
+        const showroom = locationResults[c.index] || dec?.preferredShowroom || null;
+        const updatedSummary = summaryOverrides[c.index] || null;
+        if (correctedResults[c.index] !== undefined) {
+          return { rowIndex: c.index, isCorrect: false, correctedDisposition: correctedResults[c.index], preferredShowroom: showroom, updatedSummary };
         }
-        return { rowIndex: c.index, isCorrect: true, correctedDisposition: null, preferredShowroom: showroom };
+        return { rowIndex: c.index, isCorrect: true, correctedDisposition: null, preferredShowroom: showroom, updatedSummary };
       });
       try { if (typeof window !== 'undefined') localStorage.setItem(cacheKey, JSON.stringify(cacheArray)); } catch { /* ignore */ }
 
-      applyCorrections(candidates, correctedResults, locationResults, evaluatedIndices);
+      applyCorrections(candidates, correctedResults, locationResults, evaluatedIndices, summaryOverrides);
       const correctedCount = Object.keys(correctedResults).length;
+      const summaryCount = Object.keys(summaryOverrides).length;
+      log('AI validation done, corrected:', correctedCount, 'summaries updated:', summaryCount);
       if (correctedCount > 0) aiProgress.markCorrected(correctedCount);
+      const summaryNote = summaryCount > 0 ? ` ${summaryCount} summary(s) updated.` : '';
       aiProgress.complete(correctedCount > 0
-        ? `AI validation complete — ${correctedCount} disposition(s) corrected. Check the Updated Disposition column.`
-        : 'AI validation complete — all dispositions appear correct.');
+        ? `AI validation complete — ${correctedCount} disposition(s) corrected.${summaryNote} Check the Updated Disposition column.`
+        : `AI validation complete — all dispositions appear correct.${summaryNote}`);
       aiValidationRef.current = false;
       abortRef.current = null;
     }).catch((err) => {
@@ -807,7 +868,7 @@ export default function DispositionSyncV2Page() {
       parseResponse: (text, _batch, batchIndex) => parseLlmResponse(text, batchIndex, BATCH_SIZE),
       onProgress: (done, _total, message) => aiProgress.setDone(done, message),
       signal: abortController.signal,
-    }).then((result) => {
+    }).then(async (result) => {
       if (result.aborted || !aiValidationRef.current) {
         aiProgress.abort('AI validation cancelled.');
         aiValidationRef.current = false;
@@ -817,8 +878,12 @@ export default function DispositionSyncV2Page() {
 
       const dispCorrections = new Map<number, string>();
       const showroomUpdates = new Map<number, string>();
+      const summaryUpdates = new Map<number, string>();
       const leadDispById = new Map<string, string>();
       const leadDispByPhone = new Map<string, string>();
+      const leadSummById = new Map<string, string>();
+      const leadSummByPhone = new Map<string, string>();
+      const mismatchedForVerify: { rowIndex: number; summary: string; history: string }[] = [];
 
       candidates.forEach((c, ri) => {
         const dec = result.results.get(ri) as any;
@@ -830,7 +895,66 @@ export default function DispositionSyncV2Page() {
         if (dec && dec.preferredShowroom) {
           showroomUpdates.set(c.fuIndex, dec.preferredShowroom);
         }
+        if (dec && dec.summaryMatches === false && c.history.trim().length >= 30) {
+          mismatchedForVerify.push({ rowIndex: ri, summary: c.summary, history: c.history });
+        }
       });
+
+      if (mismatchedForVerify.length > 0 && !abortController.signal.aborted) {
+        const confirmedNew = await verifyMismatchedSummaries({
+          items: mismatchedForVerify,
+          buildHeaders: buildGrydHeaders,
+          onProgress: (msg) => aiProgress.setDone(candidates.length, msg),
+          signal: abortController.signal,
+        });
+        if (confirmedNew.size > 0 && !abortController.signal.aborted) {
+          const revalCandidates = candidates
+            .map((c, ri) => ({ c, ri }))
+            .filter(({ ri }) => confirmedNew.has(ri))
+            .map(({ c, ri }) => {
+              const newSumm = confirmedNew.get(ri)!;
+              summaryUpdates.set(c.fuIndex, newSumm);
+              if (c.leadId) leadSummById.set(c.leadId, newSumm);
+              if (c.phoneKey) leadSummByPhone.set(c.phoneKey, newSumm);
+              return { ...c, summary: newSumm };
+            });
+          const revalRes = await runLlmBatches({
+            items: revalCandidates,
+            batchSize: BATCH_SIZE,
+            maxConcurrent: 4,
+            minGapMs: 100,
+            maxRetries: 2,
+            requestTimeoutMs: 90000,
+            buildPrompt: (batch, batchIndex) => buildPreSalesValidationPrompt(batch as any[], batchIndex, BATCH_SIZE),
+            buildHeaders: buildGrydHeaders,
+            parseResponse: (text, _batch, batchIndex) => parseLlmResponse(text, batchIndex, BATCH_SIZE),
+            signal: abortController.signal,
+          });
+          if (!revalRes.aborted) {
+            revalCandidates.forEach((rc, idx) => {
+              const dec = revalRes.results.get(idx) as any;
+              if (!dec) return;
+              if (dec.isCorrect === false && dec.correctedDisposition) {
+                dispCorrections.set(rc.fuIndex, dec.correctedDisposition);
+                if (rc.leadId) leadDispById.set(rc.leadId, dec.correctedDisposition);
+                if (rc.phoneKey) leadDispByPhone.set(rc.phoneKey, dec.correctedDisposition);
+              } else {
+                dispCorrections.delete(rc.fuIndex);
+                if (rc.leadId) leadDispById.delete(rc.leadId);
+                if (rc.phoneKey) leadDispByPhone.delete(rc.phoneKey);
+              }
+              if (dec.preferredShowroom) showroomUpdates.set(rc.fuIndex, dec.preferredShowroom);
+            });
+          }
+        }
+      }
+
+      if (abortController.signal.aborted || !aiValidationRef.current) {
+        aiProgress.abort('AI validation cancelled.');
+        aiValidationRef.current = false;
+        abortRef.current = null;
+        return;
+      }
 
       let removedCount = 0;
       let updatedCount = 0;
@@ -839,28 +963,35 @@ export default function DispositionSyncV2Page() {
         else removedCount++;
       });
 
-      if (dispCorrections.size > 0 || showroomUpdates.size > 0) {
+      if (dispCorrections.size > 0 || showroomUpdates.size > 0 || summaryUpdates.size > 0) {
         setFollowUpRows(prev => prev.flatMap((row, idx) => {
           const nextDisp = dispCorrections.get(idx);
           const nextLoc = showroomUpdates.get(idx);
+          const nextSumm = summaryUpdates.get(idx);
           if (nextDisp && !isFollowUpOrConverted({ manual_disposition_detail: nextDisp })) {
             return [];
           }
-          if (!nextDisp && !nextLoc) return [row];
+          if (!nextDisp && !nextLoc && !nextSumm) return [row];
           return [{
             ...row,
             ...(nextDisp ? { disposition_detail: nextDisp } : {}),
             ...(nextLoc && !row.location ? { location: nextLoc } : {}),
+            ...(nextSumm ? { summary: nextSumm } : {}),
           }];
         }));
       }
 
-      if (leadDispById.size > 0 || leadDispByPhone.size > 0) {
+      if (leadDispById.size > 0 || leadDispByPhone.size > 0 || leadSummById.size > 0 || leadSummByPhone.size > 0) {
         setProcessedData(prev => prev.map(r => {
           const pKey = normalizePhone(r.phone || '') || (r.phone || '').trim();
           const corr = (r.lead_id && leadDispById.get(r.lead_id)) || (pKey && leadDispByPhone.get(pKey));
-          if (!corr) return r;
-          return { ...r, updated_disposition: corr, manual_disposition_detail: corr, _ai_status: 'corrected' };
+          const nextSumm = (r.lead_id && leadSummById.get(r.lead_id)) || (pKey && leadSummByPhone.get(pKey));
+          if (!corr && !nextSumm) return r;
+          return {
+            ...r,
+            ...(corr ? { updated_disposition: corr, manual_disposition_detail: corr, _ai_status: 'corrected' } : {}),
+            ...(nextSumm ? { summary: nextSumm, session_summary: nextSumm } : {}),
+          };
         }));
       }
 
@@ -880,21 +1011,23 @@ export default function DispositionSyncV2Page() {
     });
   }
 
-  function applyCorrections(candidates: { index: number }[], correctedResults: Record<number, string>, locationResults: Record<number, string>, evaluatedIndices?: Set<number>) {
+  function applyCorrections(candidates: { index: number }[], correctedResults: Record<number, string>, locationResults: Record<number, string>, evaluatedIndices?: Set<number>, summaryOverrides: Record<number, string> = {}) {
     setProcessedData(prev => {
       const updated = prev.map((r, idx) => {
         const showroom = locationResults[idx];
+        const nextSumm = summaryOverrides[idx];
+        const summPatch: Record<string, string> = nextSumm ? { summary: nextSumm, session_summary: nextSumm } : {};
         if (correctedResults[idx] !== undefined) {
-          return { ...r, updated_disposition: correctedResults[idx], manual_disposition_detail: correctedResults[idx], _ai_status: 'corrected', ...(showroom ? { preferred_showroom: showroom } : {}) };
+          return { ...r, ...summPatch, updated_disposition: correctedResults[idx], manual_disposition_detail: correctedResults[idx], _ai_status: 'corrected', ...(showroom ? { preferred_showroom: showroom } : {}) };
         }
         if (evaluatedIndices) {
           if (evaluatedIndices.has(idx) && !r._ai_status) {
-            return { ...r, _ai_status: 'verified', ...(showroom ? { preferred_showroom: showroom } : {}) };
+            return { ...r, ...summPatch, _ai_status: 'verified', ...(showroom ? { preferred_showroom: showroom } : {}) };
           }
         } else if (candidates.some(c => c.index === idx) && !r._ai_status) {
-          return { ...r, _ai_status: 'verified', ...(showroom ? { preferred_showroom: showroom } : {}) };
+          return { ...r, ...summPatch, _ai_status: 'verified', ...(showroom ? { preferred_showroom: showroom } : {}) };
         }
-        return showroom ? { ...r, preferred_showroom: showroom } : r;
+        return (showroom || nextSumm) ? { ...r, ...summPatch, ...(showroom ? { preferred_showroom: showroom } : {}) } : r;
       });
       // ponytail: recompute follow-up table using updated manual_disposition_detail + preferred_showroom
       setFollowUpRows(extractFollowUpRows(updated));

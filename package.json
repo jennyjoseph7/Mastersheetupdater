@@ -11,7 +11,8 @@
     "start": "next start",
     "lint": "tsc --noEmit",
     "test": "node ./scripts/test-objective-extraction.mjs",
-    "test:credit": "node ./scripts/test-objective-extraction.mjs"
+    "test:credit": "node ./scripts/test-objective-extraction.mjs",
+    "test:all": "npm run lint && node ./scripts/test-worker.mjs && node ./scripts/test-frontend-ai.mjs && npm run build"
   },
   "repository": {
     "type": "git",

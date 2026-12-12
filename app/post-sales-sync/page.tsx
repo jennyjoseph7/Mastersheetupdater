@@ -16,6 +16,7 @@ import { classifyDisposition, isServiceBooked, isServiceCompleted, isNotInterest
 import { getOutputColumnsForDealer, buildSessionMap, buildQualityReport, scoreFileRole, evaluateFileRoles, get, formatDate, convertEpochToIST, parseAutoEngageDate, extractSessionData } from './quality-utils';
 import { buildDispoValidationPrompt, parseLlmResponse, hashStr } from './prompt-builder';
 import { runLlmBatches } from '@/lib/ai/llm-batch-runner';
+import { verifyMismatchedSummaries } from '@/lib/ai/transcript-summary-verify';
 import styles from './post-sales-sync.module.css';
 
 const DEALERSHIPS: Record<string, { name: string; workflow: string; mode: string; leadColumns: string[]; sessionColumns: string[] }> = {
@@ -806,7 +807,7 @@ export default function PostSalesSyncPage() {
 
     // Cache check
     const cacheInput = candidates.map(c => `${c.summary}||${c.history}||${c.currentDisp}||${c.callDate}||${c.outcome}||${c.vehicleModel}||${c.campaignId}||${c.dealerName}||${c.supportedLanguages}`).join('|');
-    const cacheKey = 'ps-disp-validate-v18-history-' + hashStr(cacheInput);
+    const cacheKey = 'ps-disp-validate-v19-history-' + hashStr(cacheInput);
     if (isRerun && typeof window !== 'undefined') {
       try { localStorage.removeItem(cacheKey); } catch { /* ignore */ }
     }
@@ -821,6 +822,7 @@ export default function PostSalesSyncPage() {
       const correctedResults: Record<number, string> = {};
       const confirmedDates: Record<number, string> = {};
       const aiReasons: Record<number, string> = {};
+      const summaryOverrides: Record<number, string> = {};
       for (const item of cachedParsed) {
         if (item.isCorrect === false && item.correctedDisposition) {
           correctedResults[item.rowIndex] = item.correctedDisposition;
@@ -831,8 +833,11 @@ export default function PostSalesSyncPage() {
         if (item.reason) {
           aiReasons[item.rowIndex] = item.reason;
         }
+        if (item.updatedSummary) {
+          summaryOverrides[item.rowIndex] = item.updatedSummary;
+        }
       }
-      applyCorrections(candidates, correctedResults, confirmedDates, aiReasons);
+      applyCorrections(candidates, correctedResults, confirmedDates, aiReasons, summaryOverrides);
       if (Object.keys(correctedResults).length > 0) aiProgress.markCorrected(Object.keys(correctedResults).length);
       aiProgress.complete(Object.keys(correctedResults).length > 0
         ? `AI validation complete (from cache) — ${Object.keys(correctedResults).length} disposition(s) corrected.`
@@ -843,6 +848,17 @@ export default function PostSalesSyncPage() {
 
     const correctedResults: Record<number, string> = {};
     const confirmedDates: Record<number, string> = {};
+    const summaryOverrides: Record<number, string> = {};
+    const buildGrydHeaders = () => {
+      const cfg = (typeof window !== 'undefined' ? (window as any).JEJO_CONFIG : null) || {};
+      return {
+        'X-GRYD-TOKEN': getAuth('gryd_token'),
+        'X-GRYD-SESSION-ID': getAuth('gryd_session_id'),
+        'X-GRYD-ENTERPRISE-ID': getAuth('gryd_enterprise_id') || 'autocrm',
+        'X-GRYD-SIGNUP-TOKEN': cfg.grydSignupToken || '',
+        'X-GRYD-APPLICATION-ID': 'autocrm',
+      };
+    };
 
     runLlmBatches({
       items: candidates,
@@ -871,16 +887,7 @@ export default function PostSalesSyncPage() {
         if (!prompt) return null;
         return { system: prompt.system, user: prompt.user, temperature: prompt.temperature, maxTokens: prompt.maxTokens };
       },
-      buildHeaders: () => {
-        const cfg = (typeof window !== 'undefined' ? (window as any).JEJO_CONFIG : null) || {};
-        return {
-          'X-GRYD-TOKEN': getAuth('gryd_token'),
-          'X-GRYD-SESSION-ID': getAuth('gryd_session_id'),
-          'X-GRYD-ENTERPRISE-ID': getAuth('gryd_enterprise_id') || 'autocrm',
-          'X-GRYD-SIGNUP-TOKEN': cfg.grydSignupToken || '',
-          'X-GRYD-APPLICATION-ID': 'autocrm',
-        };
-      },
+      buildHeaders: buildGrydHeaders,
       parseResponse: (text, batch, batchIndex) => {
         return parseLlmResponse(text, batchIndex, BATCH_SIZE, batch);
       },
@@ -888,7 +895,7 @@ export default function PostSalesSyncPage() {
         aiProgress.setDone(done, message);
       },
       signal: abortController.signal,
-    }).then((result) => {
+    }).then(async (result) => {
       if (result.aborted || !aiValidationRef.current) {
         aiProgress.abort('AI validation cancelled.');
         aiValidationRef.current = false;
@@ -898,48 +905,117 @@ export default function PostSalesSyncPage() {
 
       // Collect corrections from runner results
       const aiReasons: Record<number, string> = {};
+      const mismatchedForVerify: { rowIndex: number; summary: string; history: string }[] = [];
       for (let ri = 0; ri < candidates.length; ri++) {
-        const dec = result.results.get(ri);
+        const dec = result.results.get(ri) as any;
         if (dec) {
-          if ((dec as any).isCorrect === false && (dec as any).correctedDisposition) {
-            correctedResults[candidates[ri].index] = (dec as any).correctedDisposition;
+          if (dec.isCorrect === false && dec.correctedDisposition) {
+            correctedResults[candidates[ri].index] = dec.correctedDisposition;
           }
-          if ((dec as any).confirmedDate) {
-            confirmedDates[candidates[ri].index] = (dec as any).confirmedDate;
+          if (dec.confirmedDate) {
+            confirmedDates[candidates[ri].index] = dec.confirmedDate;
           }
-          if ((dec as any).reason) {
-            aiReasons[candidates[ri].index] = (dec as any).reason;
+          if (dec.reason) {
+            aiReasons[candidates[ri].index] = dec.reason;
+          }
+          if (dec.summaryMatches === false && candidates[ri].history.trim().length >= 30) {
+            mismatchedForVerify.push({ rowIndex: candidates[ri].index, summary: candidates[ri].summary, history: candidates[ri].history });
           }
         }
       }
 
+      if (mismatchedForVerify.length > 0 && !abortController.signal.aborted) {
+        const confirmedNew = await verifyMismatchedSummaries({
+          items: mismatchedForVerify,
+          buildHeaders: buildGrydHeaders,
+          onProgress: (msg) => aiProgress.setDone(candidates.length, msg),
+          signal: abortController.signal,
+        });
+        if (confirmedNew.size > 0 && !abortController.signal.aborted) {
+          const revalCandidates = candidates
+            .filter(c => confirmedNew.has(c.index))
+            .map(c => {
+              const newSumm = confirmedNew.get(c.index)!;
+              summaryOverrides[c.index] = newSumm;
+              return { ...c, summary: newSumm };
+            });
+          aiProgress.setDone(candidates.length, `Re-validating ${revalCandidates.length} row(s) with updated transcript summaries…`);
+          const revalRes = await runLlmBatches({
+            items: revalCandidates,
+            batchSize: BATCH_SIZE,
+            maxConcurrent: 4,
+            minGapMs: 100,
+            maxRetries: 2,
+            requestTimeoutMs: 120000,
+            buildPrompt: (batch, batchIndex) => {
+              const prompt = buildDispoValidationPrompt(
+                batch.map((c: any) => ({
+                  summary: c.summary,
+                  history: c.history,
+                  currentDisp: c.currentDisp,
+                  dealerName: c.dealerName,
+                  supportedLanguages: c.supportedLanguages,
+                  vehicleModel: c.vehicleModel,
+                  outcome: c.outcome,
+                  callDate: c.callDate,
+                  campaignId: c.campaignId,
+                  rowIndex: c.index,
+                })),
+                batchIndex,
+                BATCH_SIZE
+              );
+              if (!prompt) return null;
+              return { system: prompt.system, user: prompt.user, temperature: prompt.temperature, maxTokens: prompt.maxTokens };
+            },
+            buildHeaders: buildGrydHeaders,
+            parseResponse: (text, batch, batchIndex) => parseLlmResponse(text, batchIndex, BATCH_SIZE, batch),
+            signal: abortController.signal,
+          });
+          if (!revalRes.aborted) {
+            revalCandidates.forEach((rc, idx) => {
+              const dec = revalRes.results.get(idx) as any;
+              if (!dec) return;
+              if (dec.isCorrect === false && dec.correctedDisposition) {
+                correctedResults[rc.index] = dec.correctedDisposition;
+              } else {
+                delete correctedResults[rc.index];
+              }
+              if (dec.confirmedDate) confirmedDates[rc.index] = dec.confirmedDate;
+              if (dec.reason) aiReasons[rc.index] = dec.reason;
+            });
+          }
+        }
+      }
+
+      if (abortController.signal.aborted || !aiValidationRef.current) {
+        aiProgress.abort('AI validation cancelled.');
+        aiValidationRef.current = false;
+        abortRef.current = null;
+        return;
+      }
+
       // Save to cache
       const cacheArray = candidates.map((c, idx) => {
-        const dec = result.results.get(idx);
-        let corrected = null;
-        let isCorrect = true;
-        let confirmedDate = null;
-        let reason = '';
-        if (dec) {
-          if ((dec as any).isCorrect === false && (dec as any).correctedDisposition) {
-            isCorrect = false;
-            corrected = (dec as any).correctedDisposition;
-          }
-          confirmedDate = (dec as any).confirmedDate || null;
-          reason = (dec as any).reason || '';
-        }
-        return { rowIndex: c.index, isCorrect, correctedDisposition: corrected, confirmedDate, reason };
+        const dec = result.results.get(idx) as any;
+        const corrected = correctedResults[c.index] ?? null;
+        const isCorrect = corrected === null;
+        const confirmedDate = confirmedDates[c.index] || dec?.confirmedDate || null;
+        const reason = aiReasons[c.index] || dec?.reason || '';
+        const updatedSummary = summaryOverrides[c.index] || null;
+        return { rowIndex: c.index, isCorrect, correctedDisposition: corrected, confirmedDate, reason, updatedSummary };
       });
       try { if (typeof window !== 'undefined') localStorage.setItem(cacheKey, JSON.stringify(cacheArray)); } catch { /* ignore */ }
 
-      applyCorrections(candidates, correctedResults, confirmedDates, aiReasons);
+      applyCorrections(candidates, correctedResults, confirmedDates, aiReasons, summaryOverrides);
       const correctedCount = Object.keys(correctedResults).length;
+      const summaryCount = Object.keys(summaryOverrides).length;
       const isWaDealer = dealerKey === 'fortune_toyota_wa' || dealerKey === 'perfect_rider_wa';
       if (correctedCount > 0) aiProgress.markCorrected(correctedCount);
+      const summaryNote = summaryCount > 0 ? ` ${summaryCount} summary(s) updated.` : '';
       aiProgress.complete(correctedCount > 0
-        ? `AI validation complete — ${correctedCount} disposition(s) corrected. Check the ${isWaDealer ? 'Disposition' : 'Updated Disposition'} column.`
-        : 'AI validation complete — all dispositions appear correct.');
-      log('AI validation done, corrected:', correctedCount);
+        ? `AI validation complete — ${correctedCount} disposition(s) corrected.${summaryNote} Check the ${isWaDealer ? 'Disposition' : 'Updated Disposition'} column.`
+        : `AI validation complete — all dispositions appear correct.${summaryNote}`);
+      log('AI validation done, corrected:', correctedCount, 'summaries updated:', summaryCount);
       aiValidationRef.current = false;
       abortRef.current = null;
     }).catch((err) => {
@@ -953,13 +1029,20 @@ export default function PostSalesSyncPage() {
     candidates: { index: number }[],
     correctedResults: Record<number, string>,
     confirmedDates: Record<number, string>,
-    aiReasons: Record<number, string> = {}
+    aiReasons: Record<number, string> = {},
+    summaryOverrides: Record<number, string> = {}
   ) {
     const current = processedDataRef.current.length > 0 ? processedDataRef.current : processedData;
     const isWaDealer = dealerKey === 'fortune_toyota_wa' || dealerKey === 'perfect_rider_wa';
     const updated = current.map((r, idx) => {
       let newR = { ...r };
       let modified = false;
+
+      if (summaryOverrides[idx] !== undefined) {
+        newR.session_summary = summaryOverrides[idx];
+        if ('summary' in newR) newR.summary = summaryOverrides[idx];
+        modified = true;
+      }
 
       if (correctedResults[idx] !== undefined) {
         if (isWaDealer) {
