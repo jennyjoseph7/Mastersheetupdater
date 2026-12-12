@@ -45,7 +45,11 @@ export function buildDispoValidationPrompt(rows: AiValidationRow[], batchIndex: 
     return line;
   }).join('\n\n---\n\n');
 
-  const systemMsg = `You are a fair and accurate disposition auditor for an automotive post-sales (service/feedback) campaign. Your job is to evaluate whether the "Current Disposition" accurately describes the call. You are provided with two evidence sources: 1) a Summary (short description), and 2) a Conversation History (full transcript with timestamps). The Conversation History is the STRONGEST evidence if it is detailed and clear. However, if the Conversation History is empty, extremely short (e.g., just greeting exchange), or inconclusive, you MUST rely on the Summary and Current Disposition — do not flag them as incorrect unless there is a clear contradiction. Be balanced: if the current disposition reasonably fits the call context, mark it as correct (isCorrect: true). Only flag isCorrect: false when there is a clear mismatch, contradiction, or a significantly more accurate disposition available.
+  const systemMsg = `You are a fair, multilingual disposition auditor for an automotive post-sales (service/feedback) campaign. Your job is to evaluate whether the "Current Disposition" accurately describes the call. You are provided with two evidence sources: 1) a Summary (short description), and 2) a Conversation History (full transcript with timestamps).
+MULTILINGUAL & INCOMPLETE TRANSCRIPT DECODING:
+- Conversation History may be in English, Telugu, Kannada, Hindi, Tamil, Malayalam, code-mixed languages (e.g. English+Telugu, English+Kannada), Romanized transliteration (Tenglish/Kanglish/Hinglish), or incomplete/broken ASR fragments.
+- Decode Agent + Customer turns together into clear English meaning ("transcriptSummary") before comparing against Summary or judging disposition. If the transcript is empty or just greetings/noise, rely on Summary and set summaryMatches: true; if clear customer intent exists even in broken native phrases, trust the decoded transcript.
+Be balanced: if the current disposition reasonably fits the call context, mark it as correct (isCorrect: true). Only flag isCorrect: false when there is a clear mismatch, contradiction, or a significantly more accurate disposition available.
 
 IMPORTANT DISPOSITION RULES:
 1. Generic dispositions like "contacted", "connected", "completed", "answered" are raw call statuses, NOT specific dispositions. If the summary or transcript indicates a specific outcome (such as customer requesting a callback, busy, serviced, etc.), you MUST set isCorrect: false and set correctedDisposition to the matching specific disposition (e.g. "Requested Callback").
@@ -179,15 +183,21 @@ export function parseLlmResponse(text: string, batchIndex: number, batchSize: nu
   // Parse the LLM response text into structured result objects.
   // rowIndex is set to the sequential position in the full candidates array.
   const parseItems = (items: any[]): { rowIndex: number; isCorrect: boolean; correctedDisposition: string | null; confirmedDate: string | null; summaryMatches: boolean; transcriptSummary: string | null; confidence: string; reason: string }[] => {
-    return items.map((item: any, idx: number) => {
+    const slotCount = batch?.length || items.length;
+    const mapped = new Array<{ rowIndex: number; isCorrect: boolean; correctedDisposition: string | null; confirmedDate: string | null; summaryMatches: boolean; transcriptSummary: string | null; confidence: string; reason: string }>(slotCount);
+    items.forEach((item: any, idx: number) => {
+      const localIdx = typeof item?.rowIndex === 'number' && item.rowIndex >= 0 && item.rowIndex < slotCount && !mapped[item.rowIndex]
+        ? item.rowIndex
+        : idx;
+      if (localIdx < 0 || localIdx >= slotCount) return;
       let isCorrect = Boolean(item.isCorrect);
       let correctedDisposition = item.correctedDisposition || null;
       let confirmedDate = item.confirmedDate || null;
       let reason = item.reason || '';
 
       // ponytail: deterministic guards against LLM misclassifications or keeping generic "contacted"
-      if (batch && batch[idx]) {
-        const row = batch[idx];
+      if (batch && batch[localIdx]) {
+        const row = batch[localIdx];
         const combined = `${row.summary || ''} ${row.history || ''}`.toLowerCase();
         const currentDisp = String(row.currentDisp || '').trim().toLowerCase();
         const isCallback = /\b(?:requested\s+a\s+callback|requested\s+callback|callback\s+requested|asked\s+for\s+(?:a\s+)?callback|call\s*back\s+at\s+a\s+more\s+convenient\s+time|customer\s+requested\s+(?:a\s+)?call\s*back|initiated\s+a\s+follow-up\s+call)\b/i.test(combined);
@@ -219,8 +229,8 @@ export function parseLlmResponse(text: string, batchIndex: number, batchSize: nu
         }
       }
 
-      return {
-        rowIndex: (batchIndex * batchSize) + idx,
+      mapped[localIdx] = {
+        rowIndex: (batchIndex * batchSize) + localIdx,
         isCorrect,
         correctedDisposition,
         confirmedDate,
@@ -229,6 +239,16 @@ export function parseLlmResponse(text: string, batchIndex: number, batchSize: nu
         confidence: item.confidence || 'medium',
         reason,
       };
+    });
+    return Array.from({ length: slotCount }, (_, idx) => mapped[idx] || {
+      rowIndex: (batchIndex * batchSize) + idx,
+      isCorrect: true,
+      correctedDisposition: null,
+      confirmedDate: null,
+      summaryMatches: true,
+      transcriptSummary: null,
+      confidence: 'low',
+      reason: '',
     });
   };
 
@@ -248,8 +268,7 @@ export function parseLlmResponse(text: string, batchIndex: number, batchSize: nu
 
   // Try to extract JSON array from markdown code block or raw text
   const cleaned = text.replace(/```json\s*/gi, '').replace(/```/g, '').trim();
-  const unescaped = cleaned.replace(/\\"/g, '"');
-  const match = unescaped.match(/\[[\s\S]*\]/);
+  const match = cleaned.match(/\[[\s\S]*\]/);
   if (match) {
     try {
       const parsed = JSON.parse(match[0]);

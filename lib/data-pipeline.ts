@@ -237,4 +237,21 @@ export async function validateFile(file: File): Promise<FileValidationResult> {
   return { valid: true };
 }
 
+export function formatDispositionReport(dispositions: string[], dateLabel?: string): string {
+  const counts = new Map<string, number>();
+  for (const raw of dispositions) {
+    const label = String(raw || '').trim();
+    if (!label) continue;
+    counts.set(label, (counts.get(label) || 0) + 1);
+  }
+  const now = new Date();
+  const fallbackDate = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+  const headerDate = (dateLabel || '').trim() || fallbackDate;
+  const lines = Array.from(counts.entries())
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([disp, count]) => `${disp} – ${count}`);
+  return `Disposition Report (${headerDate})\n\n${lines.join('\n')}`;
+}
+
+
 

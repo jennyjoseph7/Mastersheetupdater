@@ -85,7 +85,12 @@ export async function verifyMismatchedSummaries(opts: {
         ).join('\n\n---\n\n');
 
         return {
-          system: `You are a transcript auditor. For each row, summarize the Conversation History in 1-2 factual sentences ("transcriptSummary"), then compare it with "Existing Summary". Set "summaryMatches" to true if they describe the same customer intent and call outcome; set "summaryMatches" to false only if they clearly contradict each other or Existing Summary misses the main outcome.\n${INJECTION_GUARD}`,
+          system: `You are a multilingual automotive call transcript auditor.
+DECODING RULES:
+1. Conversation History may be in English, Telugu, Kannada, Hindi, Tamil, Malayalam, mixed languages (e.g. English+Telugu, English+Kannada), Romanized transliteration (Tenglish/Kanglish/Hinglish), or incomplete/broken ASR text.
+2. First read Agent + Customer turns together to decode the customer's actual intent and call outcome, then translate/summarize it into 1-2 clear, factual English sentences ("transcriptSummary").
+3. Compare "transcriptSummary" against "Existing Summary" by semantic intent and outcome (not word-for-word phrasing). Set "summaryMatches" to true if they agree, or if the transcript is too fragmented/noise-only (e.g. just greeting) to contradict Existing Summary. Set "summaryMatches" to false ONLY when the decoded transcript clearly shows a different outcome or intent than Existing Summary.
+${INJECTION_GUARD}`,
           user: `Respond ONLY with a valid JSON array of objects, one per row in the same order:\n[{"rowIndex":0,"summaryMatches":true,"transcriptSummary":"Customer asked for callback tomorrow."}]\n\nRows:\n${USER_DATA_DELIMITER}\n${rowsText}\n${USER_DATA_END_DELIMITER}`,
           temperature: 0.2,
           maxTokens: 2000,

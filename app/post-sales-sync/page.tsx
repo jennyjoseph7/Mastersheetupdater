@@ -8,7 +8,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 import ProcessingOverlay from '@/components/ProcessingOverlay';
 import BatchProgressBar from '@/components/BatchProgressBar';
 import { useBatchProgress } from '@/hooks/useBatchProgress';
-import { readFileAsArrayBuffer, clean, esc, normalizePhone, canonicalHeader, isPhoneLike, excelSafe, validateFileSync, colLetter } from '@/lib/data-pipeline';
+import { readFileAsArrayBuffer, clean, esc, normalizePhone, canonicalHeader, isPhoneLike, excelSafe, validateFileSync, colLetter, formatDispositionReport } from '@/lib/data-pipeline';
 import * as XLSX from 'xlsx';
 import XLSXStyle from 'xlsx-js-style';
 import { $log } from '@/lib/logger';
@@ -1337,8 +1337,27 @@ export default function PostSalesSyncPage() {
 
               {/* Main Output Table */}
               <div className={styles['table-wrapper']} style={{ display: 'block' }}>
-                <div className={styles['table-header']}>
+                <div className={styles['table-header']} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div><div className={styles['table-title']}>Zoho Master Sheet Preview</div><div className={styles['table-caption']}>{processedData.length > previewLimit ? `Showing first ${previewLimit} of ${processedData.length} rows` : `${processedData.length} rows`}</div></div>
+                  <button
+                    type="button"
+                    className={`${styles.btn} ${styles['btn-secondary']}`}
+                    onClick={() => {
+                      const disps = processedData
+                        .filter(r => String(r.exclusion_flag || '').toUpperCase() !== 'YES')
+                        .map(r => r.updated_disposition || r.disposition_detail || r.disposition)
+                        .filter(Boolean);
+                      const dateVal = processedData.find(r => r.call_date)?.call_date || '';
+                      const report = formatDispositionReport(disps, dateVal);
+                      navigator.clipboard.writeText(report).then(() => {
+                        setStatusMsg('Copied WhatsApp Disposition Report.');
+                        setStatusType('ok');
+                      }).catch(() => {});
+                    }}
+                    style={{ padding: '0.25rem 0.6rem', fontSize: '0.75rem', height: 'auto' }}
+                  >
+                    Copy WhatsApp Report
+                  </button>
                 </div>
                 <div className={styles['table-scroll']}>
                   <table>

@@ -4,7 +4,7 @@ export const ALL_DISPOSITIONS: Record<string, string> = {
 
   // ── Pre-Sales (Canonical AutoBot Master Taxonomy + Legacy Aliases) ──
 
-  "Converted": "The customer completes the purpose of the campaign and provides the necessary information. KEY PHRASES: \"I will come in for the service\", \"please book my appointment\", \"yes I am interested please schedule it\", \"I want to book a service appointment\", \"please confirm my booking\", \"I will come to the service center tomorrow\", \"yes please go ahead and schedule the service\", \"I would like to avail this service\", \"book my slot for next week\", \"I am ready to come in for the service\", \"yes please proceed with the booking\", \"I am coming to the workshop this weekend\", \"I want to schedule a service visit\", \"I will be there at the appointed time\", \"thank you I will come for the service\"",
+  "Converted": "The customer completes the purpose of the sales campaign by confirming a vehicle booking, purchase, or confirmed showroom/test-drive conversion. KEY PHRASES: \"I want to book this vehicle\", \"please confirm my booking\", \"I am ready to buy\", \"go ahead with the booking\", \"I will book the car this week\"",
 
   "Feedback Provided": "The customer provides feedback, rating, or review about the vehicle, dealership, or inquiry experience. KEY PHRASES: \"I want to give feedback\", \"service was good\", \"rating is 5 stars\", \"feedback about sales team\", \"overall experience was satisfactory\", \"my review of the dealership\"",
 
@@ -144,74 +144,43 @@ export function buildPreSalesValidationPrompt(
     return line;
   }).join('\n\n---\n\n');
 
-  const systemMsg = `You are a fair and accurate disposition auditor for automotive Pre-Sales campaigns. Your job is to evaluate whether the "Current Disposition" accurately describes the call. You are provided with two evidence sources: 1) a Summary (short description), and 2) a Conversation History (full transcript with timestamps). The Conversation History is the STRONGEST evidence if it is detailed and clear. However, if the Conversation History is empty, extremely short (e.g., just greeting exchange), or inconclusive, you MUST rely on the Summary and Current Disposition — do not flag them as incorrect unless there is a clear contradiction.
+  const examples = `Example 1: Transcript "call me in the evening", Current "Requested Callback" → isCorrect: true
+Example 2: Transcript "How much does it cost?", Current "General Inquiry" → isCorrect: false, correctedDisposition: "Enquired for Pricing"
+Example 3: Transcript "Book test drive Saturday 10 AM", Current "Enquired for Test Drive" → isCorrect: false, correctedDisposition: "Test Drive Booked"
+Example 4: Transcript "I will think and let you know", Current "Not Interested" → isCorrect: false, correctedDisposition: "Will decide later, exploring options"
+Example 5: Transcript "Already bought Honda last week", Current "Not Interested" → isCorrect: false, correctedDisposition: "Purchased elsewhere"
+Example 6: Transcript "Please call back tomorrow", Current "contacted" → isCorrect: false, correctedDisposition: "Requested Callback"`;
+
+  const systemMsg = `You are a strict, multilingual disposition auditor for automotive Pre-Sales outbound calls. Evaluate whether "Current Disposition" is the MOST SPECIFIC, ACCURATE disposition supported by the Conversation History (strongest evidence) and Summary.
+MULTILINGUAL & INCOMPLETE TRANSCRIPT DECODING:
+- Conversation History may be in English, Telugu, Kannada, Hindi, Tamil, Malayalam, code-mixed languages (e.g. English+Telugu, English+Kannada), Romanized transliteration (Tenglish/Kanglish/Hinglish), or incomplete/broken ASR fragments.
+- Decode Agent + Customer turns together into clear English meaning ("transcriptSummary") before judging the disposition. Do not guess if the transcript is only greetings/noise; if clear intent exists even in broken native phrases, trust the decoded transcript.
+INTENT & HOT/WARM/COLD RULES:
+1. Generic raw statuses ("contacted", "connected", "completed", "answered") are NEVER valid final dispositions — ALWAYS set isCorrect: false and pick the matching specific disposition.
+2. Converted / Hot leads (confirmed booking, test drive booked, showroom visit booked, ready to buy) and Warm / Follow-up leads (any active interest, enquiry for price/EMI/offers/specs/exchange/stock/brochure/other model, showroom visit planned, callback requested, or deferred purchase decision) MUST be classified to their specific Hot/Warm disposition — NEVER leave them as vague "General Inquiry", "Follow Up Required", or "Others" when a more specific intent is clear.
+3. Cold / Terminal leads (explicit refusal, purchased elsewhere, wrong number, disconnected, voicemail, silence) must be classified accurately so they are not treated as Warm/Hot.
+4. Only mark isCorrect: true when Current Disposition is already the most accurate match.
 ${INJECTION_GUARD}
 
-General guidance for automotive outbound calls — use the KEY PHRASES to detect the correct disposition:`;
+VALID DISPOSITIONS:
+${dispDefs}
 
-  const examples = `Example 1 (CORRECT):
-Transcript: "Customer: Hello? Agent: Hello, I am calling from Yamaha to discuss the FZ vehicle. Customer: Yes, I am busy right now, call me in the evening. Agent: Sure, thank you."
-Current Disposition: "Requested Callback"
-→ isCorrect: true, correctedDisposition: null
-Reason: The transcript clearly shows the customer asked for a callback, matching the disposition.
+EXAMPLES:
+${examples}`;
 
-Example 2 (CORRECT - SHORT TRANSCRIPT):
-Transcript: "Customer: Hello?"
-Summary: "Spoke to customer Rajesh. He said he is not interested in buying a car right now and hung up."
-Current Disposition: "Not Interested"
-→ isCorrect: true, correctedDisposition: null
-Reason: The transcript is too short/inconclusive, but the Summary explicitly states the customer is not interested, which matches the disposition.
+  const userPrompt = `Evaluate these rows. For EACH row (0 to ${batch.length - 1}), respond with ONE JSON object:
+{"rowIndex":0,"isCorrect":true,"correctedDisposition":null,"preferredShowroom":null,"summaryMatches":true,"transcriptSummary":null,"confidence":"high","reason":"The summary clearly matches the disposition."}
 
-Example 3 (CORRECT - EMPTY TRANSCRIPT):
-Transcript: ""
-Summary: "Voicemail. Left a message."
-Current Disposition: "Voicemail"
-→ isCorrect: true, correctedDisposition: null
-Reason: Transcript is empty, but the Summary matches the disposition perfectly.
+Also include:
+- "preferredShowroom": customer's preferred showroom/branch if explicitly mentioned (e.g. "Bannerghatta Road"), else null.
+- "summaryMatches" and "transcriptSummary": if Conversation History is present (non-empty and detailed), summarize the transcript in 1-2 factual sentences ("transcriptSummary") and compare it against Summary ("summaryMatches": true if same intent/outcome, false if they contradict or key details differ). If Conversation History is empty or too short/inconclusive, set "summaryMatches": true and "transcriptSummary": null.
 
-Example 4 (INCORRECT):
-Transcript: "Customer: I will think about it and call you back next week."
-Current Disposition: "Not Interested"
-→ isCorrect: false, correctedDisposition: "Will decide later, exploring options"
-Reason: Customer did not reject the offer — they deferred the decision. Not Interested is for explicit refusal.
+Rows:
+${USER_DATA_DELIMITER}
+${promptLines}
+${USER_DATA_END_DELIMITER}
 
-Example 5 (INCORRECT):
-Transcript: "Customer: How much does the FZ model cost? Agent: It is 1.2 Lakhs. Customer: Can you send details?"
-Current Disposition: "General Inquiry"
-→ isCorrect: false, correctedDisposition: "Enquired for Pricing"
-Reason: Customer specifically asked for pricing/costs, so "Enquired for Pricing" is more specific and accurate than "General Inquiry".
-
-Example 6 (INCORRECT):
-Transcript: "Customer: The vehicle is too expensive, I will buy a Honda instead."
-Current Disposition: "Rejected"
-→ isCorrect: false, correctedDisposition: "Comparing with another brand"
-Reason: Customer is comparing the model with a competitor brand, so "Comparing with another brand" is the most specific disposition.
-
-Example 7 (INCORRECT):
-Transcript: "Agent: Hello? Customer: Hello. [Call disconnected/dropped]"
-Current Disposition: "Follow Up Required"
-→ isCorrect: false, correctedDisposition: "Call Disconnected"
-Reason: The call disconnected abruptly. "Call Disconnected" is the correct status, rather than "Follow Up Required".
-
-Example 8 (CORRECT):
-Transcript: "Customer: I already bought a Pulsar last week from another dealer."
-Current Disposition: "Purchased elsewhere"
-→ isCorrect: true, correctedDisposition: null
-Reason: The transcript confirms the customer bought the vehicle elsewhere, matching the disposition.
-
-Example 9 (KEY PHRASE MATCHING — CORRECT):
-Transcript: "Customer: I am just looking around, I haven't decided yet."
-Current Disposition: "Will decide later, exploring options"
-→ isCorrect: true, correctedDisposition: null
-Reason: The transcript contains KEY PHRASES "I am just looking around" and "I haven't decided yet" which both belong to "Will decide later, exploring options". This is a direct KEY PHRASES match.
-
-Example 10 (KEY PHRASE MATCHING — INCORRECT):
-Transcript: "Customer: I already bought a car from a different showroom last week."
-Current Disposition: "Not Interested"
-→ isCorrect: false, correctedDisposition: "Purchased elsewhere"
-Reason: The transcript contains KEY PHRASES "I already bought a car" and "from a different showroom" which belong to "Purchased elsewhere", not "Not Interested". The KEY PHRASES match is the decisive signal.`;
-
-  const userPrompt = `VALID DISPOSITIONS:\n${dispDefs}\n\nEXAMPLES (learn from these patterns):\n${examples}\n\nNow evaluate these rows. For EACH row, respond with ONE JSON object:\n{"rowIndex":0,"isCorrect":true,"correctedDisposition":null,"preferredShowroom":null,"summaryMatches":true,"transcriptSummary":null,"confidence":"high","reason":"The summary clearly matches the disposition."}\n\nAlso include:\n- "preferredShowroom": the customer's preferred dealership showroom or branch location if explicitly mentioned in the summary or conversation transcript (e.g. "Bannerghatta Road", "Marathahalli"). Return null if not mentioned.\n- "summaryMatches" and "transcriptSummary": If Conversation History is present (non-empty and detailed), summarize the transcript in 1-2 factual sentences ("transcriptSummary") and compare it against the Summary ("summaryMatches": true if they match in intent/outcome, false if they contradict or key details differ). If Conversation History is empty or too short/inconclusive, set "summaryMatches": true and "transcriptSummary": null.\n\nRows:\n${USER_DATA_DELIMITER}\n${promptLines}\n${USER_DATA_END_DELIMITER}\n\nRespond as a JSON array of objects, one per row in the same order. ONLY valid JSON.`;
+Respond as a JSON array of ${batch.length} objects in order (rowIndex 0..${batch.length - 1}). ONLY valid JSON.`;
 
   return {
     system: systemMsg,
@@ -221,61 +190,78 @@ Reason: The transcript contains KEY PHRASES "I already bought a car" and "from a
   };
 }
 
-export function parseLlmResponse(text: string, batchIndex: number, batchSize: number): LlmParseResult[] {
+export function parseLlmResponse(text: string, batchIndex: number, batchSize: number, batch?: any[]): LlmParseResult[] {
   const parseItems = (items: any[]): LlmParseResult[] => {
-    return items.map((item: any, idx: number) => ({
+    const slotCount = batch?.length || items.length;
+    const mapped = new Array<LlmParseResult>(slotCount);
+    items.forEach((item: any, idx: number) => {
+      const localIdx = typeof item?.rowIndex === 'number' && item.rowIndex >= 0 && item.rowIndex < slotCount && !mapped[item.rowIndex]
+        ? item.rowIndex
+        : idx;
+      if (localIdx < 0 || localIdx >= slotCount) return;
+      let isCorrect = Boolean(item.isCorrect);
+      let correctedDisposition = item.correctedDisposition || null;
+      let reason = item.reason || '';
+
+      mapped[localIdx] = {
+        rowIndex: (batchIndex * batchSize) + localIdx,
+        isCorrect,
+        correctedDisposition,
+        preferredShowroom: item.preferredShowroom || null,
+        summaryMatches: item.summaryMatches !== false,
+        transcriptSummary: typeof item.transcriptSummary === 'string' && item.transcriptSummary.trim() ? item.transcriptSummary.trim() : null,
+        confidence: item.confidence || 'medium',
+        reason,
+      };
+    });
+    return Array.from({ length: slotCount }, (_, idx) => mapped[idx] || {
       rowIndex: (batchIndex * batchSize) + idx,
-      isCorrect: Boolean(item.isCorrect),
-      correctedDisposition: item.correctedDisposition || null,
-      preferredShowroom: item.preferredShowroom || null,
-      summaryMatches: item.summaryMatches !== false,
-      transcriptSummary: typeof item.transcriptSummary === 'string' && item.transcriptSummary.trim() ? item.transcriptSummary.trim() : null,
-      confidence: item.confidence || 'medium',
-      reason: item.reason || '',
-    }));
+      isCorrect: true,
+      correctedDisposition: null,
+      preferredShowroom: null,
+      summaryMatches: true,
+      transcriptSummary: null,
+      confidence: 'low',
+      reason: '',
+    });
   };
 
-  // Try direct JSON parse first
   let cleaned = text.trim();
-  try {
-    const fullParsed = JSON.parse(cleaned);
-    if (Array.isArray(fullParsed)) return parseItems(fullParsed);
-    if (typeof fullParsed === 'string') {
-      const inner = JSON.parse(fullParsed);
-      if (Array.isArray(inner)) return parseItems(inner);
-    }
-  } catch { /* fall through */ }
-
-  // Strip markdown fences
-  cleaned = cleaned.replace(/```(?:json)?\s*/gi, '').replace(/```/g, '').replace(/\\"/g, '"').trim();
-
-  // Try JSON.parse on cleaned text
-  try {
-    const parsed = JSON.parse(cleaned);
-    if (Array.isArray(parsed)) return parseItems(parsed);
-  } catch { /* fall through */ }
-
-  // Try to extract a JSON array via regex
-  const match = cleaned.match(/\[[\s\S]*?\]/);
-  if (match) {
+  const tryParseArray = (raw: string): any[] | null => {
     try {
-      const parsed = JSON.parse(match[0]);
-      if (Array.isArray(parsed)) return parseItems(parsed);
+      const fullParsed = JSON.parse(raw);
+      if (Array.isArray(fullParsed)) return fullParsed;
+      if (typeof fullParsed === 'string') {
+        const inner = JSON.parse(fullParsed);
+        if (Array.isArray(inner)) return inner;
+      }
     } catch { /* fall through */ }
+    return null;
+  };
+
+  let arr = tryParseArray(cleaned);
+  if (arr) return parseItems(arr);
+
+  cleaned = cleaned.replace(/```(?:json)?\s*/gi, '').replace(/```/g, '').trim();
+  arr = tryParseArray(cleaned);
+  if (arr) return parseItems(arr);
+
+  const match = cleaned.match(/\[[\s\S]*\]/);
+  if (match) {
+    arr = tryParseArray(match[0]);
+    if (arr) return parseItems(arr);
   }
 
   // Try line-by-line: scan for individual JSON objects
   const lines = cleaned.split('\n').filter(l => l.trim());
-  const results: LlmParseResult[] = [];
+  const results: any[] = [];
   for (const line of lines) {
     try {
       const parsed = JSON.parse(line.trim());
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        results.push({ rowIndex: (batchIndex * batchSize) + results.length, isCorrect: Boolean(parsed.isCorrect), correctedDisposition: parsed.correctedDisposition || null, preferredShowroom: parsed.preferredShowroom || null, summaryMatches: parsed.summaryMatches !== false, transcriptSummary: typeof parsed.transcriptSummary === 'string' && parsed.transcriptSummary.trim() ? parsed.transcriptSummary.trim() : null, confidence: parsed.confidence || 'medium', reason: parsed.reason || '' });
-      }
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) results.push(parsed);
     } catch { /* skip unparseable lines */ }
   }
-  if (results.length > 0) return results;
+  if (results.length > 0) return parseItems(results);
 
   console.warn('[parseLlmResponse] Failed to parse LLM response for batch', batchIndex, 'text:', text.slice(0, 200));
   return [];

@@ -42,16 +42,19 @@ async function run() {
     files: [
       path.join(ROOT, 'lib/ai/llm-batch-runner.ts'),
       path.join(ROOT, 'lib/ai/transcript-summary-verify.ts'),
+      path.join(ROOT, 'lib/data-pipeline.ts'),
       path.join(ROOT, 'app/disposition-sync-v2/pre-sales-prompt-builder.ts'),
       path.join(ROOT, 'app/post-sales-sync/prompt-builder.ts'),
     ],
   }, null, 2));
   execFileSync('npx', ['tsc', '--project', tempTsConfig], { stdio: 'inherit' });
+  fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(OUT_DIR, 'node_modules'));
   rewriteAtAlias(OUT_DIR);
 
   const require = createRequire(import.meta.url);
   const { runLlmBatches } = require(`${OUT_DIR}/lib/ai/llm-batch-runner.js`);
   const { verifyMismatchedSummaries } = require(`${OUT_DIR}/lib/ai/transcript-summary-verify.js`);
+  const { formatDispositionReport } = require(`${OUT_DIR}/lib/data-pipeline.js`);
   const preSales = require(`${OUT_DIR}/app/disposition-sync-v2/pre-sales-prompt-builder.js`);
   const postSales = require(`${OUT_DIR}/app/post-sales-sync/prompt-builder.js`);
 
@@ -192,6 +195,23 @@ async function run() {
     assert.equal(parsed[0].correctedDisposition, 'Requested Callback');
     assert.equal(parsed[0].summaryMatches, false);
     assert.equal(parsed[0].transcriptSummary, 'Customer requested callback tomorrow.');
+    passed++;
+  }
+
+  // 6. parseLlmResponse handles escaped quotes, [0:05] brackets, and rowIndex alignment
+  {
+    const raw = '```json\n[{"rowIndex":1,"isCorrect":false,"correctedDisposition":"Requested Callback","reason":"At [0:05] customer said \\"call me back\\""}]\n```';
+    const parsed = preSales.parseLlmResponse(raw, 0, 8, [{ currentDisp: 'General Inquiry' }, { currentDisp: 'Follow Up Required' }]);
+    assert.equal(parsed.length, 2);
+    assert.equal(parsed[0].isCorrect, true);
+    assert.equal(parsed[1].correctedDisposition, 'Requested Callback');
+    passed++;
+  }
+
+  // 7. formatDispositionReport formats WhatsApp report sorted by count
+  {
+    const report = formatDispositionReport(['Requested Callback', 'Test Drive Booked', 'Test Drive Booked'], '11/12/2026');
+    assert.equal(report, 'Disposition Report (11/12/2026)\n\nTest Drive Booked – 2\nRequested Callback – 1');
     passed++;
   }
 

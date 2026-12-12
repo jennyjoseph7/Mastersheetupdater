@@ -8,7 +8,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 import ProcessingOverlay from '@/components/ProcessingOverlay';
 import BatchProgressBar from '@/components/BatchProgressBar';
 import { useBatchProgress } from '@/hooks/useBatchProgress';
-import { readFileAsArrayBuffer, clean, esc, canonicalHeader, excelSafe, validateFileSync, colLetter } from '@/lib/data-pipeline';
+import { readFileAsArrayBuffer, clean, esc, canonicalHeader, excelSafe, validateFileSync, colLetter, formatDispositionReport } from '@/lib/data-pipeline';
 import { detectHistory, formatHistoryForPrompt } from '@/lib/ai/history-helpers';
 import { runLlmBatches } from '@/lib/ai/llm-batch-runner';
 import { verifyMismatchedSummaries } from '@/lib/ai/transcript-summary-verify';
@@ -175,32 +175,16 @@ export default function DispositionSyncV2Page() {
   }
 
   function isFollowUpOrConverted(r: Record<string, string>): boolean {
-    const eff = getEffectiveDisp(r).toLowerCase();
+    const eff = getEffectiveDisp(r);
+    const effLower = eff.toLowerCase();
+    const pri = getDispositionPriority(eff);
+    const isHotOrWarm = pri === 10 || (pri >= 6 && pri <= 8) || effLower.includes('converted') || effLower.includes('follow up') || effLower.includes('follow-up');
     const hasOverride = Boolean(r.manual_disposition_detail?.trim() || r.updated_disposition?.trim());
-    const effMatch =
-      eff.includes('converted') ||
-      eff.includes('follow up') ||
-      eff.includes('follow-up') ||
-      eff.includes('test drive') ||
-      eff.includes('callback') ||
-      eff.includes('call back') ||
-      eff.includes('showroom visit') ||
-      eff.includes('will decide later') ||
-      eff.includes('pricing') ||
-      eff.includes('price') ||
-      eff.includes('offer');
-    if (hasOverride) return effMatch;
+    if (hasOverride) return isHotOrWarm;
 
     const disp = (r.disposition || '').toLowerCase();
     const conv = (r.conversion || '').toLowerCase();
-    return (
-      conv === 'yes' ||
-      disp === 'converted' ||
-      effMatch ||
-      disp.includes('pricing') ||
-      disp.includes('price') ||
-      disp.includes('offer')
-    );
+    return conv === 'yes' || disp === 'converted' || isHotOrWarm;
   }
 
   function extractFollowUpRows(data: Record<string, string>[]): Record<string, string>[] {
@@ -508,6 +492,15 @@ export default function DispositionSyncV2Page() {
     await copyText(text, 'Copied converted & follow-up rows.');
   }
 
+  async function copyFollowUpWhatsAppReport() {
+    if (!followUpRows.length) { setStatusMsg('No converted/follow-up rows for report.'); setStatusType('warn'); return; }
+    const report = formatDispositionReport(
+      followUpRows.map(r => r.disposition_detail),
+      followUpRows.find(r => r.call_date)?.call_date
+    );
+    await copyText(report, 'Copied WhatsApp Disposition Report.');
+  }
+
   async function copyQualityReport() {
     if (!qualityReport) return;
     const lines = [
@@ -693,7 +686,7 @@ export default function DispositionSyncV2Page() {
       },
       buildHeaders: buildGrydHeaders,
       parseResponse: (text, batch, batchIndex) => {
-        return parseLlmResponse(text, batchIndex, BATCH_SIZE);
+        return parseLlmResponse(text, batchIndex, BATCH_SIZE, batch);
       },
       onProgress: (done, total, message, pct) => {
         aiProgress.setDone(done, message);
@@ -748,7 +741,7 @@ export default function DispositionSyncV2Page() {
             requestTimeoutMs: 90000,
             buildPrompt: (batch, batchIndex) => buildPreSalesValidationPrompt(batch as any[], batchIndex, BATCH_SIZE),
             buildHeaders: buildGrydHeaders,
-            parseResponse: (text, _batch, batchIndex) => parseLlmResponse(text, batchIndex, BATCH_SIZE),
+            parseResponse: (text, batch, batchIndex) => parseLlmResponse(text, batchIndex, BATCH_SIZE, batch),
             signal: abortController.signal,
           });
           if (!revalRes.aborted) {
@@ -927,7 +920,7 @@ export default function DispositionSyncV2Page() {
             requestTimeoutMs: 90000,
             buildPrompt: (batch, batchIndex) => buildPreSalesValidationPrompt(batch as any[], batchIndex, BATCH_SIZE),
             buildHeaders: buildGrydHeaders,
-            parseResponse: (text, _batch, batchIndex) => parseLlmResponse(text, batchIndex, BATCH_SIZE),
+            parseResponse: (text, batch, batchIndex) => parseLlmResponse(text, batchIndex, BATCH_SIZE, batch),
             signal: abortController.signal,
           });
           if (!revalRes.aborted) {
@@ -1429,6 +1422,7 @@ export default function DispositionSyncV2Page() {
                       >
                         {aiProgress.state.show && !aiProgress.state.completed && !aiProgress.state.aborted ? 'Validating…' : 'Validate with AI'}
                       </button>
+                      <button className={`${styles.btn} ${styles['btn-secondary']}`} onClick={copyFollowUpWhatsAppReport} style={{ padding: '0.25rem 0.6rem', fontSize: '0.75rem', height: 'auto' }}>Copy WhatsApp Report</button>
                       <button className={`${styles.btn} ${styles['btn-primary']}`} onClick={copyFollowUpData} style={{ padding: '0.25rem 0.6rem', fontSize: '0.75rem', height: 'auto' }}>Copy Converted & Follow-up</button>
                     </div>
                   </div>
