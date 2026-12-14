@@ -293,12 +293,15 @@ export default function PostSalesSyncPage() {
         const phone = normalizePhone(get(row, ['phone_number', 'phone', 'mobile', 'contact_number', 'mobile_number']));
         if (!phone) continue;
         leads.push({ row, phone });
+        const leadDateCols = ['updated', 'updated_at', 'last_updated', 'updated_date', 'modified', 'modified_at', 'call_date', 'created', 'created_at'];
         const existing = leadsByPhone[phone];
         if (!existing) {
           leadsByPhone[phone] = { row, phone };
         } else {
-          const newTs = parseAutoEngageDate(get(row, ['updated', 'updated_at', 'last_updated', 'updated_date', 'modified', 'modified_at', 'created', 'created_at']))?.getTime() || 0;
-          const oldTs = parseAutoEngageDate(get(existing.row, ['updated', 'updated_at', 'last_updated', 'updated_date', 'modified', 'modified_at', 'created', 'created_at']))?.getTime() || 0;
+          const newVal = leadDateCols.map(k => get(row, [k])).find(v => v && parseAutoEngageDate(v)) || '';
+          const oldVal = leadDateCols.map(k => get(existing.row, [k])).find(v => v && parseAutoEngageDate(v)) || '';
+          const newTs = parseAutoEngageDate(newVal)?.getTime() || 0;
+          const oldTs = parseAutoEngageDate(oldVal)?.getTime() || 0;
           if (newTs >= oldTs) leadsByPhone[phone] = { row, phone };
         }
       }
@@ -397,7 +400,7 @@ export default function PostSalesSyncPage() {
             disposition_detail: sd.disposition || '',
             call_triggered: get(sessionRow, ['call_triggered', 'triggered', 'trigger_type', 'call_trigger', 'is_triggered']) || callTriggeredText,
             outcome: classification.outcome,
-            call_date: formatDate(get(row, ['updated', 'updated_at', 'last_updated', 'updated_date', 'modified', 'modified_at']) || sd.startTime || ''),
+            call_date: formatDate((['updated', 'updated_at', 'last_updated', 'updated_date', 'modified', 'modified_at', 'call_date'].map(k => get(row, [k])).find(v => v && parseAutoEngageDate(v)) || sd.startTime || '')),
             duration: sd.duration || '',
             summary: sd.summary || '',
             session_summary: sd.summary || '',

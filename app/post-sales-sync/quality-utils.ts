@@ -612,6 +612,17 @@ export function buildQualityReport(params: {
   if (unknownRows.length) samples.push({ title: 'Unknown outcomes', rows: unknownRows.slice(0, 5).map(r => `${r.phone_number}: ${r.disposition_detail || '(blank)'}`) });
   const missingFieldsMissing = missingOutputFields.filter(c => c.count > 0);
   if (missingFieldsMissing.length) samples.push({ title: 'Missing output fields', rows: missingFieldsMissing.map(c => `${c.label}: ${c.count} row(s)`) });
+  const dateHeaderRe = /updated|date|created|time|modified|trigger/i;
+  const leadDateCols = Object.keys(leadRows[0] || {}).filter(k => k !== '__raw' && dateHeaderRe.test(k));
+  const sessionDateCols = Object.keys(sessionRows[0] || {}).filter(k => k !== '__raw' && dateHeaderRe.test(k));
+  samples.push({
+    title: 'Date column diagnostics',
+    rows: [
+      `Files swapped: ${roleInfo.filesSwapped ? 'YES' : 'NO'} (default=${roleInfo.defaultScore}, swapped=${roleInfo.swappedScore})`,
+      `Lead date cols: ${leadDateCols.join(', ') || '(none)'}`,
+      `Session date cols: ${sessionDateCols.join(', ') || '(none)'}`,
+    ],
+  });
   if (!samples.length) samples.push({ title: 'No samples', rows: ['No invalid, duplicate, unmatched, or unknown rows to sample.'] });
 
   return {
