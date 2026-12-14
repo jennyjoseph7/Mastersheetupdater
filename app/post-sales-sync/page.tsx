@@ -342,14 +342,19 @@ export default function PostSalesSyncPage() {
         if (!maxDate || d > maxDate) maxDate = d;
       }
       const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-      let callTriggeredText = '';
-      if (minDate && maxDate) {
-        const day = minDate.getDate();
-        const suffix = ['th', 'st', 'nd', 'rd'][(day % 10) - 1] || 'th';
-        const tMin = `${minDate.getHours()}:${String(minDate.getMinutes()).padStart(2, '0')}`;
-        const tMax = `${maxDate.getHours()}:${String(maxDate.getMinutes()).padStart(2, '0')}`;
-        callTriggeredText = `${day}${suffix} ${monthNames[minDate.getMonth()]} Calls Triggered From ${tMin} - ${tMax}`;
-      }
+      const formatTime12 = (dt: Date) => {
+        const h = dt.getHours() % 12 || 12;
+        const m = String(dt.getMinutes()).padStart(2, '0');
+        return `${h}:${m}${dt.getHours() >= 12 ? 'pm' : 'am'}`;
+      };
+      const formatTriggeredWindow = (startDt: Date, endDt: Date) => {
+        const day = startDt.getDate();
+        const s = ['th', 'st', 'nd', 'rd'];
+        const v = day % 100;
+        const suffix = s[(v - 20) % 10] || s[v] || s[0];
+        return `${day}${suffix} ${monthNames[startDt.getMonth()]} Calls Triggered From ${formatTime12(startDt)} - ${formatTime12(endDt)}`;
+      };
+      const callTriggeredText = (minDate && maxDate) ? formatTriggeredWindow(minDate, maxDate) : '';
 
       // Session-driven join: iterate over ALL sessions, output ONE row per call attempt
       for (const [phone, sessions] of Object.entries(sessionGroups)) {
@@ -365,6 +370,11 @@ export default function PostSalesSyncPage() {
           const leadIdVal = startId > 0 ? `L-${startId + output.length}` : '';
           const interested = classification.outcome === 'Connected' ? 'YES' : '';
           const satisfied = (classification.outcome === 'Connected' && isFeedbackOrEscalation({ disposition_detail: sd.disposition, summary: sd.summary, session_status: sd.status })) ? 'YES' : '';
+
+          const leadDateVal = ['updated', 'updated_at', 'last_updated', 'updated_date', 'modified', 'modified_at', 'call_date'].map(k => get(row, [k])).find(v => v && parseAutoEngageDate(v)) || '';
+          const dateSrc = leadDateVal || sd.startTime || '';
+          const rowDateObj = dateSrc ? parseAutoEngageDate(dateSrc) : null;
+          const rowTriggered = rowDateObj ? formatTriggeredWindow(rowDateObj, rowDateObj) : '';
 
           output.push({
             lead_id: leadIdVal,
@@ -398,9 +408,9 @@ export default function PostSalesSyncPage() {
             session_status: sd.status || '',
             disposition: sd.disposition || '',
             disposition_detail: sd.disposition || '',
-            call_triggered: get(sessionRow, ['call_triggered', 'triggered', 'trigger_type', 'call_trigger', 'is_triggered']) || callTriggeredText,
+            call_triggered: rowTriggered || get(sessionRow, ['call_triggered', 'triggered', 'trigger_type', 'call_trigger', 'is_triggered']) || callTriggeredText,
             outcome: classification.outcome,
-            call_date: formatDate((['updated', 'updated_at', 'last_updated', 'updated_date', 'modified', 'modified_at', 'call_date'].map(k => get(row, [k])).find(v => v && parseAutoEngageDate(v)) || sd.startTime || '')),
+            call_date: formatDate(dateSrc),
             duration: sd.duration || '',
             summary: sd.summary || '',
             session_summary: sd.summary || '',
