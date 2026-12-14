@@ -13,7 +13,7 @@ import * as XLSX from 'xlsx';
 import XLSXStyle from 'xlsx-js-style';
 import { $log } from '@/lib/logger';
 import { classifyDisposition, isServiceBooked, isServiceCompleted, isNotInterested, isFeedbackOrEscalation, extractPerfectRidersLocation, extractPerfectRidersCRE } from './classify-utils';
-import { getOutputColumnsForDealer, buildSessionMap, buildQualityReport, scoreFileRole, evaluateFileRoles, get, formatDate, convertEpochToIST, parseAutoEngageDate, extractSessionData } from './quality-utils';
+import { getOutputColumnsForDealer, buildSessionMap, buildQualityReport, scoreFileRole, evaluateFileRoles, get, formatDate, convertEpochToIST, parseAutoEngageDate, extractSessionData, detectDate } from './quality-utils';
 import { buildDispoValidationPrompt, parseLlmResponse, hashStr } from './prompt-builder';
 import { runLlmBatches } from '@/lib/ai/llm-batch-runner';
 import { verifyMismatchedSummaries } from '@/lib/ai/transcript-summary-verify';
@@ -293,7 +293,14 @@ export default function PostSalesSyncPage() {
         const phone = normalizePhone(get(row, ['phone_number', 'phone', 'mobile', 'contact_number', 'mobile_number']));
         if (!phone) continue;
         leads.push({ row, phone });
-        leadsByPhone[phone] = { row, phone };
+        const existing = leadsByPhone[phone];
+        if (!existing) {
+          leadsByPhone[phone] = { row, phone };
+        } else {
+          const newTs = parseAutoEngageDate(get(row, ['updated', 'updated_at', 'last_updated', 'updated_date', 'modified', 'modified_at', 'created', 'created_at']))?.getTime() || 0;
+          const oldTs = parseAutoEngageDate(get(existing.row, ['updated', 'updated_at', 'last_updated', 'updated_date', 'modified', 'modified_at', 'created', 'created_at']))?.getTime() || 0;
+          if (newTs >= oldTs) leadsByPhone[phone] = { row, phone };
+        }
       }
 
       // Filter session rows by date range
@@ -301,7 +308,7 @@ export default function PostSalesSyncPage() {
       if (fromDate) {
         const from = new Date(fromDate + 'T00:00:00');
         filteredSessionRows = filteredSessionRows.filter(r => {
-          const d = get(r, ['start_time', 'start_date', 'call_start_time', 'call_time', 'created', 'created_at', 'date', 'timestamp', 'call_date', 'updated', 'updated_at']);
+          const d = detectDate(r);
           if (!d) return false;
           const dt = parseAutoEngageDate(d);
           return dt && dt >= from;
@@ -310,7 +317,7 @@ export default function PostSalesSyncPage() {
       if (toDate) {
         const to = new Date(toDate + 'T23:59:59');
         filteredSessionRows = filteredSessionRows.filter(r => {
-          const d = get(r, ['start_time', 'start_date', 'call_start_time', 'call_time', 'created', 'created_at', 'date', 'timestamp', 'call_date', 'updated', 'updated_at']);
+          const d = detectDate(r);
           if (!d) return false;
           const dt = parseAutoEngageDate(d);
           return dt && dt <= to;
@@ -326,7 +333,7 @@ export default function PostSalesSyncPage() {
       // Call Triggered text — use filtered session rows date range as fallback
       let minDate: Date | null = null, maxDate: Date | null = null;
       for (const r of filteredSessionRows) {
-        const d = parseAutoEngageDate(get(r, ['start_time', 'start_date', 'call_start_time', 'call_time', 'created', 'created_at', 'date', 'timestamp', 'call_date', 'updated', 'updated_at']));
+        const d = parseAutoEngageDate(detectDate(r));
         if (!d) continue;
         if (!minDate || d < minDate) minDate = d;
         if (!maxDate || d > maxDate) maxDate = d;
@@ -351,7 +358,7 @@ export default function PostSalesSyncPage() {
         for (const sessionRow of sessions) {
           const sd = extractSessionData(sessionRow);
           const classification = classifyDisposition(sd.disposition, sd.status, sd.summary);
-          const vehicleModel = get(row, ['vehicle_model', 'existing_vehicle_model', 'model', 'car_model']);
+          const vehicleModel = get(row, ['vehicle_model', 'existing_vehicle_model', 'interested_vehicle_model', 'interested_vehicle_name', 'model_preference', 'model', 'car_model']);
           const leadIdVal = startId > 0 ? `L-${startId + output.length}` : '';
           const interested = classification.outcome === 'Connected' ? 'YES' : '';
           const satisfied = (classification.outcome === 'Connected' && isFeedbackOrEscalation({ disposition_detail: sd.disposition, summary: sd.summary, session_status: sd.status })) ? 'YES' : '';
@@ -383,14 +390,14 @@ export default function PostSalesSyncPage() {
             odometer_reading: get(row, ['odometer_reading', 'odometer', 'kms']),
             last_service_type: get(row, ['last_service_type', 'service_type']),
             manual_disposition: get(row, ['manual_disposition', 'manual disposition', 'manual_disposition_detail', 'manual_disposition_details', 'manual_disposition_status', 'manual_dispo', 'manual_status']),
-            origin: sessionRow['origin'] || '',
-            lead_timeline: row['lead_timeline'] || '',
+            origin: get(sessionRow, ['origin', 'channel']) || get(row, ['origin', 'lead_origin', 'source']),
+            lead_timeline: get(row, ['lead_timeline']) || get(sessionRow, ['lead_timeline']),
             session_status: sd.status || '',
             disposition: sd.disposition || '',
             disposition_detail: sd.disposition || '',
             call_triggered: get(sessionRow, ['call_triggered', 'triggered', 'trigger_type', 'call_trigger', 'is_triggered']) || callTriggeredText,
             outcome: classification.outcome,
-            call_date: formatDate(sd.startTime || ''),
+            call_date: formatDate(get(row, ['updated', 'updated_at', 'last_updated', 'updated_date', 'modified', 'modified_at']) || sd.startTime || ''),
             duration: sd.duration || '',
             summary: sd.summary || '',
             session_summary: sd.summary || '',
@@ -398,8 +405,9 @@ export default function PostSalesSyncPage() {
             sentiment_score: sd.sentiment || '',
             call_recording: sd.recording || '',
             recording_duration: sd.recordingDuration || '',
-            last_session_id: sd.lastSessionId || '',
-            session_id: get(sessionRow, ['session_id', 'Session_ID', 'id', 'call_id', 'last_session_id']),
+            last_session_id: sd.lastSessionId || get(row, ['last_session_id', 'session_id']),
+            session_id: get(sessionRow, ['session_id', 'Session_ID', 'id', 'call_id', 'last_session_id']) || get(row, ['last_session_id', 'session_id']),
+            purpose_of_visit: get(row, ['purpose_of_visit', 'visit_purpose', 'service_type', 'cohort']) || sd.serviceType || '',
             number_of_attempts: `=COUNTIF(${phoneCol}:${phoneCol};${phone})`,
             interested,
             satisfied,

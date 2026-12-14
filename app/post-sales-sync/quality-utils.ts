@@ -382,7 +382,12 @@ export function get(row: Record<string, string> | undefined, candidates: string[
 }
 
 export function detectDate(row: Record<string, string>): string {
-  return get(row, ['start_time', 'start_date', 'call_start_time', 'call_time', 'created', 'created_at', 'date', 'timestamp', 'call_date', 'updated', 'updated_at']);
+  const candidates = ['start_time', 'start_date', 'call_start_time', 'call_time', 'session_triggered', 'triggered_at', 'call_triggered', 'triggered', 'created', 'created_at', 'date', 'timestamp', 'call_date', 'updated', 'updated_at'];
+  for (const c of candidates) {
+    const val = get(row, [c]);
+    if (val && parseAutoEngageDate(val)) return val;
+  }
+  return '';
 }
 
 export function detectRecording(row: Record<string, string>): string {
@@ -467,7 +472,7 @@ export function parseAutoEngageDate(str: string): Date | null {
 export function formatDate(str: string): string {
   const d = parseAutoEngageDate(str);
   if (!d) return clean(str);
-  return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}/${d.getFullYear()}`;
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
 }
 
 export function convertEpochToIST(val: unknown): string {
