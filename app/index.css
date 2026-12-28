@@ -206,6 +206,7 @@
 .landing-page .tool-card.purple .tool-pin { color: #c084fc; }
 .landing-page .tool-card.cyan .tool-pin { color: #22d3ee; }
 .landing-page .tool-card.amber .tool-pin { color: #fbbf24; }
+.landing-page .tool-card.fuchsia .tool-pin { color: #e879f9; }
 
 .landing-page .tool-card-top {
   display: flex;
@@ -257,6 +258,7 @@
 .landing-page .tool-card.lime:hover { border-color: rgba(132,204,22,0.4); box-shadow: 0 24px 70px rgba(132,204,22,0.1); }
 .landing-page .tool-card.cyan:hover { border-color: rgba(6,182,212,0.4); box-shadow: 0 24px 70px rgba(6,182,212,0.1); }
 .landing-page .tool-card.amber:hover { border-color: rgba(245,158,11,0.4); box-shadow: 0 24px 70px rgba(245,158,11,0.1); }
+.landing-page .tool-card.fuchsia:hover { border-color: rgba(232,121,249,0.4); box-shadow: 0 24px 70px rgba(232,121,249,0.1); }
 
 /* ── TOOL ICON ─────────────────────────────────────────────── */
 .landing-page .tool-icon {
@@ -281,6 +283,7 @@
 .landing-page .tool-icon.lime { background: rgba(132,204,22,0.14); border: 1px solid rgba(132,204,22,0.3); color: #84cc16; }
 .landing-page .tool-icon.cyan { background: rgba(6,182,212,0.14); border: 1px solid rgba(6,182,212,0.3); color: #06b6d4; }
 .landing-page .tool-icon.amber { background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.3); color: #f59e0b; }
+.landing-page .tool-icon.fuchsia { background: rgba(232,121,249,0.14); border: 1px solid rgba(232,121,249,0.3); color: #e879f9; }
 
 [data-theme="light"] .landing-page .tool-icon.green { border-color: rgba(22,163,74,0.25); }
 [data-theme="light"] .landing-page .tool-icon.pink { border-color: rgba(219,39,119,0.25); }
@@ -290,6 +293,7 @@
 [data-theme="light"] .landing-page .tool-icon.lime { border-color: rgba(101,163,13,0.25); color: #65a30d; }
 [data-theme="light"] .landing-page .tool-icon.cyan { border-color: rgba(8,145,178,0.25); color: #0891b2; }
 [data-theme="light"] .landing-page .tool-icon.amber { border-color: rgba(217,119,6,0.25); color: #d97706; }
+[data-theme="light"] .landing-page .tool-icon.fuchsia { background: rgba(192,38,211,0.1); border-color: rgba(192,38,211,0.25); color: #c026d3; }
 
 /* ── TOOL NAME / DESC / ARROW ──────────────────────────────── */
 .landing-page .tool-name {

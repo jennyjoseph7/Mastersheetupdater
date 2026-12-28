@@ -47,6 +47,12 @@ const TOOLS = [
     icon: <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>,
   },
   {
+    href: '/executive-deck', name: 'Executive Deck',
+    desc: 'Credit + data → 4-slide PPTX & PDF',
+    color: 'fuchsia',
+    icon: <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M4 5a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V5z" /><path strokeLinecap="round" strokeLinejoin="round" d="M8 21h8m-4-4v4M8 9h3m-3 4h8" /></svg>,
+  },
+  {
     href: '/keerthi-report', name: 'Keerthi Report',
     desc: 'Custom 4-sheet client report',
     color: 'cyan',
