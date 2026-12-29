@@ -151,7 +151,6 @@ export const BUSINESS_CONFIG: BusinessConfig = {
     file1RequiredGroups: [
       { label: 'Phone', candidates: ['phone_number', 'phone', 'mobile'] },
       { label: 'Disposition', candidates: ['disposition', 'disposition_details'] },
-      { label: 'Updated date', candidates: ['updated', 'call_date'] },
     ],
     file1RecommendedGroups: [
       { label: 'Full name', candidates: ['person_name', 'full_name', 'name'] },
@@ -166,7 +165,7 @@ export const BUSINESS_CONFIG: BusinessConfig = {
     ],
     file2RecommendedGroups: [
       { label: 'Phone', candidates: ['phone_number', 'phone', 'mobile', 'contact', 'contact_number'] },
-      { label: 'Date/time', candidates: ['created', 'start_time', 'date', 'timestamp', 'call_date'] },
+      { label: 'Date/time', candidates: ['updated', 'created', 'start_time', 'date', 'timestamp', 'call_date'] },
       { label: 'Summary', candidates: ['summary', 'call_summary', 'conversation_summary', 'notes'] },
       { label: 'Recording', candidates: ['call_recording', 'recording', 'recording_url', 'call_url', 'audio_url'] },
       { label: 'Sentiment', candidates: ['sentiment_score', 'sentiment', 'score'] },
@@ -176,7 +175,7 @@ export const BUSINESS_CONFIG: BusinessConfig = {
     ],
     file2RequiredGroups: [
       { label: 'Phone', candidates: ['phone_number', 'phone', 'mobile', 'contact', 'contact_number'] },
-      { label: 'Date/time', candidates: ['created', 'start_time', 'date', 'timestamp', 'call_date'] },
+      { label: 'Date/time', candidates: ['updated', 'created', 'start_time', 'date', 'timestamp', 'call_date'] },
     ],
   },
 };
@@ -551,7 +550,7 @@ export function detectRecording(obj: Record<string, string>): string {
 }
 
 export function detectDate(obj: Record<string, string>): string {
-  const candidates = ['created', 'date', 'start_time', 'timestamp', 'call_date'];
+  const candidates = ['updated', 'created', 'date', 'start_time', 'timestamp', 'call_date'];
   for (const c of candidates) {
     if (obj[c] && isDateStr(obj[c])) return obj[c];
   }
