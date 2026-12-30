@@ -371,8 +371,7 @@ export default function PostSalesSyncPage() {
           const interested = classification.outcome === 'Connected' ? 'YES' : '';
           const satisfied = (classification.outcome === 'Connected' && isFeedbackOrEscalation({ disposition_detail: sd.disposition, summary: sd.summary, session_status: sd.status })) ? 'YES' : '';
 
-          const leadDateVal = ['updated', 'updated_at', 'last_updated', 'updated_date', 'modified', 'modified_at', 'call_date'].map(k => get(row, [k])).find(v => v && parseAutoEngageDate(v)) || '';
-          const dateSrc = leadDateVal || sd.startTime || '';
+          const dateSrc = sd.startTime || '';
           const rowDateObj = dateSrc ? parseAutoEngageDate(dateSrc) : null;
           const rowTriggered = rowDateObj ? formatTriggeredWindow(rowDateObj, rowDateObj) : '';
 

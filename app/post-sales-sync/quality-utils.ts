@@ -382,7 +382,7 @@ export function get(row: Record<string, string> | undefined, candidates: string[
 }
 
 export function detectDate(row: Record<string, string>): string {
-  const candidates = ['start_time', 'start_date', 'call_start_time', 'call_time', 'session_triggered', 'triggered_at', 'call_triggered', 'triggered', 'created', 'created_at', 'date', 'timestamp', 'call_date', 'updated', 'updated_at'];
+  const candidates = ['updated', 'start_time', 'start_date', 'call_start_time', 'call_time', 'session_triggered', 'triggered_at', 'call_triggered', 'triggered', 'created', 'created_at', 'date', 'timestamp', 'call_date', 'updated_at'];
   for (const c of candidates) {
     const val = get(row, [c]);
     if (val && parseAutoEngageDate(val)) return val;
